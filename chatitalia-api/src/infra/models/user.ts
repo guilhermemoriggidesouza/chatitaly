@@ -33,6 +33,9 @@ export type WhatsConfig = {
 
 export type User = {
     userId: string,
+    // E-mail principal do Clerk. Salvo no cadastro e no `user.updated` do
+    // webhook; usuários antigos: npm run users:sync-emails.
+    email?: string,
     level: string,
     lessons: Lesson[],
     whatsConfig?: WhatsConfig | null,

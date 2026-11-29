@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useUserStore } from '../stores/userStore'
+import { TRIAL_DAYS } from '../data/plans'
 
 // Rotas em que o convite não aparece: a página de planos, a de retorno da
 // assinatura (lá o premium está sendo ativado) e a página de venda (ela
 // mesma já é o convite, com o teste de 1 dia).
 const HIDDEN_ON = ['/plans', '/enable-premium', '/don-no-whatsapp']
-// "Agora não" vale até fechar a aba; na próxima visita o convite volta.
-const DISMISSED_KEY = 'whatsapp-invite-dismissed'
+// Fechar o convite ("Agora não", Esc, clicar fora ou "Quero receber") o
+// esconde por 1 dia, em todas as abas do navegador: guarda quando foi fechado.
+const DISMISSED_AT_KEY = 'whatsapp-invite-dismissed-at'
+const HIDE_FOR_MS = 24 * 60 * 60 * 1000
 
 const wasDismissed = () => {
   try {
-    return sessionStorage.getItem(DISMISSED_KEY) === '1'
+    const dismissedAt = Number(localStorage.getItem(DISMISSED_AT_KEY))
+    return Boolean(dismissedAt) && Date.now() - dismissedAt < HIDE_FOR_MS
   } catch {
     return false
   }
@@ -41,9 +45,9 @@ function WhatsAppInvite({ children }) {
 
   const dismiss = () => {
     try {
-      sessionStorage.setItem(DISMISSED_KEY, '1')
+      localStorage.setItem(DISMISSED_AT_KEY, String(Date.now()))
     } catch {
-      /* sem sessionStorage: some só até recarregar */
+      /* sem localStorage: some só até recarregar */
     }
     setDismissed(true)
   }
@@ -67,7 +71,7 @@ function WhatsAppInvite({ children }) {
         }}
       >
         <div className="wa-invite-content">
-          <span className="wa-invite-badge">14 dias grátis</span>
+          <span className="wa-invite-badge">{TRIAL_DAYS} dias grátis</span>
           <h2 id="wa-invite-title">Receba o italiano no seu WhatsApp</h2>
           <p>
             Cadastre seu celular e receba no WhatsApp uma pergunta do Don Italiano sobre a sua lição e o

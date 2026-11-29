@@ -13,8 +13,15 @@ import { levelsForBook } from '../data/book-levels'
 
 const router = express.Router();
 
-// Webhook do Clerk (evento `user.created`). Não tem sessão de usuário:
-// a autenticidade é garantida pela assinatura Svix, verificada abaixo.
+// E-mail principal de um usuário no formato do webhook do Clerk (snake_case).
+function primaryEmailFromWebhook(data: any): string | undefined {
+    const emails: any[] = data?.email_addresses ?? []
+    const primary = emails.find((item) => item.id === data?.primary_email_address_id) ?? emails[0]
+    return primary?.email_address?.toLowerCase() || undefined
+}
+
+// Webhook do Clerk (eventos `user.created` e `user.updated`). Não tem sessão
+// de usuário: a autenticidade é garantida pela assinatura Svix, verificada abaixo.
 router.post('/create', async (req: Request, res: Response) => {
     const secret = process.env.CLERK_WEBHOOK_SECRET
     if (!secret) {
@@ -40,12 +47,21 @@ router.post('/create', async (req: Request, res: Response) => {
         return
     }
 
+    // Aluno trocou o e-mail no Clerk: atualiza a cópia na nossa base.
+    if (evt.type === 'user.updated') {
+        const email = primaryEmailFromWebhook(evt.data)
+        if (email) await mongoDb.updateOne('users', { userId: evt.data.id }, { $set: { email } })
+        res.status(200).send({ updated: Boolean(email) })
+        return
+    }
+
     if (evt.type !== 'user.created') {
         res.status(200).send({ ignored: evt.type })
         return
     }
 
     const data = evt.data
+    const email = primaryEmailFromWebhook(data)
 
     const existing = await mongoDb.findOne('users', { userId: data.id })
     if (existing) {
@@ -82,6 +98,7 @@ router.post('/create', async (req: Request, res: Response) => {
         userId: data.id,
         level: `A1`,
         name: `${data.first_name ?? ''} ${data.last_name ?? ''}`.trim(),
+        ...(email ? { email } : {}),
         bookId: bookId,
         lessons: lessons.map(lesson => ({ name: lesson.title, lessonId: lesson.lessonId, themeIds: [] } as lessonUser)),
         ...(whatsConfig ? { whatsConfig } : {}),
