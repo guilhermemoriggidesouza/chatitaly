@@ -17,7 +17,7 @@ export const COMPANY = {
   // Cidade e estado do foro (ex.: "Campinas/SP").
   forum: '',
   // Data da última atualização dos termos e da política (ex.: "16/10/2026").
-  lastUpdated: '07/11/2026',
+  lastUpdated: '01/12/2026',
 }
 
 export const fill = (value) => value || '[preencher]'
