@@ -3,7 +3,7 @@ import { create } from 'zustand'
 const initialPayload = {
   toListen: '',
   lessonId: '',
-  audio: '', // data URI de áudio (TTS do servidor); se vazio, usa speechSynthesis
+  audio: '',
 }
 
 export const useDonStore = create((set) => ({

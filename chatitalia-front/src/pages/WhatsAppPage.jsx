@@ -4,7 +4,6 @@ import PremiumRequired from '../components/PremiumRequired'
 import { getWhatsConfig, saveWhatsConfig, sendWhatsTest } from '../infra/httpClient'
 import { formatSavedPhone, isPhoneComplete, maskPhone, PHONE_PREFIX } from '../services/phoneMask'
 
-// Segunda a domingo; os valores seguem o backend (0 = domingo ... 6 = sábado).
 const WEEKDAYS = [
   { value: 1, short: 'Seg', label: 'Segunda' },
   { value: 2, short: 'Ter', label: 'Terça' },
@@ -15,13 +14,11 @@ const WEEKDAYS = [
   { value: 0, short: 'Dom', label: 'Domingo' },
 ]
 
-// Os dois envios que o aluno pode habilitar.
 const SCHEDULES = [
   { type: 'verbs', title: 'Verbo do dia', description: 'Um verbo com a conjugação e um desafio para praticar.' },
   { type: 'lesson', title: 'Pergunta do dia', description: 'O Don pergunta sobre o tema que você está estudando e corrige a sua resposta.' },
 ]
 
-// Fuso do navegador: é o valor inicial pra quem ainda não escolheu.
 const browserTimezone = () => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo'
@@ -30,7 +27,6 @@ const browserTimezone = () => {
   }
 }
 
-// "America/Sao_Paulo" -> "America/Sao_Paulo (GMT-3)".
 const timezoneLabel = (timezone) => {
   try {
     const offset = new Intl.DateTimeFormat('pt-BR', { timeZone: timezone, timeZoneName: 'shortOffset' })
@@ -42,7 +38,6 @@ const timezoneLabel = (timezone) => {
   }
 }
 
-// Todos os fusos que o navegador conhece; os do Brasil vêm primeiro.
 const BRAZIL_TIMEZONES = [
   'America/Sao_Paulo',
   'America/Manaus',
@@ -67,10 +62,6 @@ const TIMEZONES = [...new Set([...BRAZIL_TIMEZONES, browserTimezone(), ...allTim
 const HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 const emptySchedule = () => ({ enabled: false, weekDays: [], hour: '' })
 
-// Máscara de hora: só dígitos, com os dois pontos no meio ("0830" -> "08:30").
-// `previous` é o valor antes da tecla: se a pessoa apagou só os dois pontos
-// (os dígitos continuam iguais), apaga também o dígito antes deles — senão a
-// máscara recolocaria os dois pontos e o campo pareceria travado.
 const maskHour = (value, previous = '') => {
   let digits = value.replace(/\D/g, '').slice(0, 4)
   if (value.length < previous.length && digits === previous.replace(/\D/g, '')) {
@@ -79,22 +70,18 @@ const maskHour = (value, previous = '') => {
   return digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits
 }
 
-// O assinante configura aqui o celular e os envios de verbos e lições.
-// Quem não é premium vê o aviso com o link pra assinatura.
 export default function WhatsAppPage() {
   const [loading, setLoading] = useState(true)
   const [locked, setLocked] = useState(false)
   const [saving, setSaving] = useState(false)
   const [phone, setPhone] = useState(PHONE_PREFIX)
-  // Celular já salvo no servidor: é pra ele que o teste de envio vai.
   const [savedPhone, setSavedPhone] = useState('')
   const [testing, setTesting] = useState(false)
-  const [testFeedback, setTestFeedback] = useState(null) // { type: 'success' | 'error', text }
+  const [testFeedback, setTestFeedback] = useState(null)
   const [timezone, setTimezone] = useState(browserTimezone)
   const [schedules, setSchedules] = useState({ verbs: emptySchedule(), lesson: emptySchedule() })
-  const [feedback, setFeedback] = useState(null) // { type: 'success' | 'error', text }
+  const [feedback, setFeedback] = useState(null)
 
-  // whatsConfig nulo = nada configurado: tudo fica sem valor.
   const fillFrom = (whatsConfig) => {
     setPhone(formatSavedPhone(whatsConfig?.phone))
     setSavedPhone(whatsConfig?.phone || '')
@@ -141,7 +128,6 @@ export default function WhatsAppPage() {
     })
   }
 
-  // Manda uma mensagem de teste pro número salvo (a API limita a uma por minuto).
   const handleTest = async () => {
     setTesting(true)
     setTestFeedback(null)
@@ -297,8 +283,6 @@ export default function WhatsAppPage() {
                       className="configure-whatsapp-hour"
                       value={schedule.hour}
                       onChange={(event) => updateSchedule(type, { hour: maskHour(event.target.value, schedule.hour) })}
-                      // Ao entrar no campo o horário inteiro fica selecionado:
-                      // é só digitar por cima pra trocar.
                       onFocus={(event) => event.target.select()}
                       placeholder="08:30"
                     />

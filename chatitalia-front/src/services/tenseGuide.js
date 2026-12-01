@@ -1,6 +1,3 @@
-// Colinha dos tempos verbais mostrada no modal "O que cada tempo significa".
-// Mesma ordem e mesmos nomes da página de conjugação (services/conjugator.js).
-// Nos exemplos, o trecho entre *asteriscos* é o verbo conjugado (vai em destaque).
 export const TENSE_GUIDE = [
   {
     id: 'indicativo',

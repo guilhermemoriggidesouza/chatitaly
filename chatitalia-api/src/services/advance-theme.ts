@@ -8,13 +8,6 @@ export type AdvanceResult = {
   completed: { themeId?: string; theme?: string; lessonId?: string };
 };
 
-/**
- * Marca o tema atual como concluído para o usuário:
- *  - adiciona o themeId em lessons.$.themeIds
- *  - guarda uma nota curta (considerations) em lessons.$.themeConsiderations
- *  - se era o último tema da lição, monta o resumo em lessons.$.finalConsiderations
- * (era a tool `advance_learning`, agora é service).
- */
 export async function advanceTheme(
   db: Datastore,
   current: CurrentCtx,

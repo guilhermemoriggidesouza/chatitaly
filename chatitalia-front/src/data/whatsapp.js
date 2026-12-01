@@ -1,12 +1,8 @@
-// O Don Italiano no WhatsApp: textos usados na landing e na página de venda.
-
-// Vídeo do anúncio (vertical, 9:16) e a capa enquanto não toca.
 export const WHATSAPP_VIDEO = {
   src: '/video/anuncio-don-whatsapp.mp4',
   poster: '/screenshots/shot-whatsapp.jpg',
 }
 
-// Como funciona, em 3 passos.
 export const WHATSAPP_STEPS = [
   {
     title: 'Você escolhe a hora',
@@ -22,7 +18,6 @@ export const WHATSAPP_STEPS = [
   },
 ]
 
-// O que o assinante recebe no WhatsApp.
 export const WHATSAPP_FEATURES = [
   {
     icon: '🖼️',
@@ -46,7 +41,6 @@ export const WHATSAPP_FEATURES = [
   },
 ]
 
-// Exemplo de correção no padrão do Don (aparece como conversa de WhatsApp).
 export const WHATSAPP_SAMPLE_CHAT = {
   student: 'Io sono 30 anni e mi piace di cucinare',
   don: [

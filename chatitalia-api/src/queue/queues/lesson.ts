@@ -39,7 +39,7 @@ export async function addLessonJob(data: LessonJobData, priority?: number) {
             removeOnComplete: true,
             removeOnFail: false,
             priority: priority || 0,
-            timeout: 600000, // 10 minutes
+            timeout: 600000,
         });
 
         logger.info({ jobId: job.id, lessonId: data.lessonId }, 'Job added');
@@ -50,7 +50,6 @@ export async function addLessonJob(data: LessonJobData, priority?: number) {
     }
 }
 
-// Queue event listeners
 lessonQueue.on('error', (error) => {
     logger.error({ error }, 'Queue error');
 });

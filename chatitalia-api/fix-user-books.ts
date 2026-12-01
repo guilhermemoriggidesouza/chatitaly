@@ -2,10 +2,6 @@ import { config } from 'dotenv'; config({ path: '.env.prod' });
 import { MongoClient } from 'mongodb';
 import { writeFileSync } from 'node:fs';
 
-// Associa o livro de produção (e as lições dele) a quem ficou sem lições por
-// causa do bookId fixo do webhook. Não toca em quem já tem lições.
-//   simulação: npx ts-node --transpile-only fix-user-books.ts
-//   aplicar:   npx ts-node --transpile-only fix-user-books.ts --apply
 const APPLY = process.argv.includes('--apply');
 
 (async () => {

@@ -6,15 +6,12 @@ import { requireAuth } from '../middleware/auth';
 import { normalizePhone, phoneVariants } from '../infra/waha';
 import { addTestMessage } from '../queue/queues/whatsapp';
 
-// Configuração do WhatsApp do assinante (Mongo). O webhook do WAHA fica em
-// routes/whatsapp-webhook.ts.
 const router = express.Router();
 
 const HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const SCHEDULE_TYPES: WhatsSchedule['type'][] = ['verbs', 'lesson'];
 
-// Fuso IANA válido (ex.: America/Sao_Paulo)? Quem decide é o próprio Node.
 function isValidTimezone(timezone: string): boolean {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: timezone });
@@ -24,9 +21,6 @@ function isValidTimezone(timezone: string): boolean {
   }
 }
 
-// Valida os agendamentos vindos da tela: no máximo um por tipo, cada um com
-// pelo menos um dia e um horário válido. null/vazio = nada habilitado.
-// Devolve `undefined` se o conteúdo for inválido.
 function parseConfigs(raw: any): WhatsSchedule[] | null | undefined {
   if (raw === null || raw === undefined) return null;
   if (!Array.isArray(raw)) return undefined;
@@ -49,8 +43,6 @@ function parseConfigs(raw: any): WhatsSchedule[] | null | undefined {
   return configs.length ? configs : null;
 }
 
-// Configuração do WhatsApp do assinante (tela /whatsapp do site). GET devolve
-// `whatsConfig: null` enquanto ele não configurou nada.
 router.get('/config', requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
   const user = await mongoDb.findOne('users', { userId });
@@ -66,8 +58,6 @@ router.get('/config', requireAuth(), async (req: Request, res: Response) => {
   res.json({ whatsConfig: user.whatsConfig ?? null });
 });
 
-// Teste de envio (botão "Testar envio" da tela Configurar WhatsApp): manda
-// uma mensagem pro celular salvo na configuração. Um teste por minuto.
 const TEST_COOLDOWN_MS = 60 * 1000;
 const TEST_MESSAGE = [
   '✅ *Teste do YourLesson IA*',
@@ -93,7 +83,6 @@ router.post('/config/test', requireAuth(), async (req: Request, res: Response) =
     return;
   }
 
-  // Marca o horário só se o último teste foi há mais de um minuto.
   const cutoff = new Date(Date.now() - TEST_COOLDOWN_MS).toISOString();
   const claim = await mongoDb.updateOne(
     'users',

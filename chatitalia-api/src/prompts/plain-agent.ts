@@ -5,28 +5,20 @@ import { formatCeliOralRubric, getCeliReference } from "../data/celi"
 
 export const PlannerResponseSchema = z.object({
     plannerLogic: z.enum(["advance", "final_response"]),
-    // Pra qual node o grafo vai depois: "answer" (pergunta/pedido de ajuda,
-    // sem conteúdo da lição) ou "conversational" (prática no tema, com a lição inteira).
     responseRoute: z.enum(["answer", "conversational"]),
     finalConsiderations: z.string(),
 })
 
 export type PlannerResponseType = z.infer<typeof PlannerResponseSchema>;
 
-// Mínimo de frases de prática do aluno NO TEMA antes de permitir 'advance'.
-// Fonte única da verdade: só aparece uma vez no prompt.
 export const MIN_USER_MESSAGES_TO_ADVANCE = 2;
 
-// Uma linha de "régua" por FAIXA (A = A1/A2, B = B1/B2, C = C1/C2), usada
-// enquanto o nível do aluno não tem referência do CELI (data/celi).
 const BAR_BY_BAND: Record<string, string> = {
     A: "beginner — severe grammar mistakes and Portuguese interference are EXPECTED. Enough if you can grasp the meaning and it is on the theme's topic. Do NOT require the theme's target structure.",
     B: "intermediate — the sentence must be mostly coherent AND actually PRACTICE the theme's target structure, not just mention the topic.",
     C: "advanced — fluent and precise, and it uses the theme's target structure with near-native command (only rare minor slips).",
 };
 
-// 3 exemplos por faixa: 1 'advance' claro + 2 'final_response' (os dois modos de
-// falha mais comuns). Só os da faixa do aluno entram no prompt.
 const EXAMPLES_BY_BAND: Record<string, string[]> = {
     A: [
         `advance/conversational — msgs 4, theme "il cibo", message: "mi piace molto pasta e al sabato cucino per la mia famiglia" (comprehensible, on-topic, reached the minimum).`,
@@ -53,12 +45,8 @@ export const buildSystemPrompt = (
     const level = (context.level || "A1").toUpperCase();
     const band = level.startsWith("B") ? "B" : level.startsWith("C") ? "C" : "A";
     const hasTheme = Boolean(context.themeId && context.lessonId);
-    // Nível com referência do CELI: a régua é a escala oficial da prova oral.
-    // Sem referência (níveis ainda não cadastrados), vale a régua da faixa.
     const celi = getCeliReference(level);
 
-    // Parte fixa primeiro (fica no cache de prompt); a contagem de mensagens,
-    // que muda a cada fala, vai no fim.
     const cached = [
         `You are an Italian Learning Planner. Two decisions:`,
         `1. "plannerLogic": "advance" (the student has practiced this theme enough and well enough) or "final_response" (keep practicing).`,

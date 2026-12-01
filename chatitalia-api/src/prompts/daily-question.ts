@@ -6,8 +6,6 @@ export const DailyQuestionSchema = z.object({
 
 export type DailyQuestionType = z.infer<typeof DailyQuestionSchema>;
 
-// Few-shots: boa = fica no tema e faz o aluno falar da própria vida usando o
-// vocabulário/gramática do tema.
 const QUESTION_EXAMPLES = [
     `theme "la famiglia" -> question: "Com'è la tua famiglia? Quante persone siete a casa?"`,
     `theme "il cibo" -> question: "Che cosa hai mangiato ieri a cena, e con chi?"`,
@@ -16,8 +14,6 @@ const QUESTION_EXAMPLES = [
     `theme "i numeri e l'età" -> question: "Quanti anni hanno le persone della tua famiglia?"`,
 ];
 
-// Ângulos da pergunta. Um por dia, em rodízio: dá variedade enquanto o aluno
-// continua no mesmo tema, sem precisar guardar as perguntas já enviadas.
 const ANGLES = [
     `the student's daily routine`,
     `something the student did recently`,
@@ -28,8 +24,6 @@ const ANGLES = [
     `a comparison between Brazil and Italy`,
 ];
 
-// Pergunta do dia enviada no WhatsApp: o Don pergunta algo sobre o tema que
-// o aluno está estudando. `dayNumber` escolhe o ângulo do dia.
 export const buildDailyQuestionSystemPrompt = (
     level: string | undefined,
     theme: string,

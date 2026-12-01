@@ -4,10 +4,6 @@ import logger from '../logger';
 
 type IdSource = 'params' | 'query' | 'body';
 
-/**
- * Exige uma sessão Clerk válida. Precisa rodar depois de `clerkMiddleware()`.
- * Responde 401 (sem redirect) quando não há usuário autenticado.
- */
 export function requireAuth() {
   return (req: Request, res: Response, next: NextFunction) => {
     const { userId } = getAuth(req);
@@ -20,10 +16,6 @@ export function requireAuth() {
   };
 }
 
-/**
- * Garante que o `userId` recebido na requisição (params/query/body) é o mesmo
- * usuário autenticado pelo Clerk. Deve rodar depois de `requireAuth()`.
- */
 export function requireSelf(field: string = 'userId', source: IdSource = 'params') {
   return (req: Request, res: Response, next: NextFunction) => {
     const { userId: authUserId } = getAuth(req);

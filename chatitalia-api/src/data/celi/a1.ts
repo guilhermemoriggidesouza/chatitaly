@@ -1,9 +1,5 @@
 import { CeliReference } from './types';
 
-// CELI Impatto (A1) — Università per Stranieri di Perugia (CVCL).
-// Resumo das competências exigidas e das escalas de correção oficiais, usado
-// como referência interna nos prompts (geração de lição e decisão de avanço).
-// Não publicar este texto no site.
 export const CELI_A1: CeliReference = {
     level: 'A1',
     exam: 'CELI Impatto (A1)',

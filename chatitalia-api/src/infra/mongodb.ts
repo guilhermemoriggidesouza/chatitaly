@@ -2,8 +2,6 @@ import { MongoClient, Db, Collection } from 'mongodb';
 import { mongodb } from '../config';
 import logger from '../logger';
 
-// Porta de acesso a dados. Quem consome (ex.: os nodes do grafo) depende
-// desta abstração, não da implementação concreta do Mongo.
 export interface Datastore {
   find<T = any>(collection: string, filter?: Record<string, any>): Promise<T>;
   findOne(collection: string, filter?: Record<string, any>): Promise<any>;
@@ -115,5 +113,4 @@ export class MongoDBConnection implements Datastore {
   }
 }
 
-// Default singleton instance
 export const mongoDb = new MongoDBConnection();

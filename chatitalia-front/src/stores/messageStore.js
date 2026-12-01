@@ -5,8 +5,6 @@ const initialMessages = [
 
 const USER_INTERACTIONS_LIMIT = 10
 
-// Acumula o histórico, mas NUNCA adiciona uma mensagem repetida
-// (mesmo role + mesmo content já presente no array).
 const appendUnique = (state, role, content) => {
   const alreadyExists = state.messages.some(
     (message) => message.role === role && message.content === content

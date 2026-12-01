@@ -5,9 +5,6 @@ import { COMPANY } from '../data/company'
 const AFTER_SIGNUP = '/lesson-time'
 
 function SignUpPage() {
-  // `?redirect=/plans`: pra onde ir depois de entrar. Só caminhos internos
-  // do site (começando com "/"), nunca outro domínio. Sem redirect, cai
-  // direto na área de lições.
   const [searchParams] = useSearchParams()
   const redirect = searchParams.get('redirect')
   const redirectUrl = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : undefined

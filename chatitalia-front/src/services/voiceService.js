@@ -1,5 +1,3 @@
-// getVoices() costuma vir vazio na 1ª chamada (carrega assíncrono).
-// Mantemos um cache e atualizamos no evento `voiceschanged`.
 let cachedVoices = []
 
 function refreshVoices() {
@@ -13,8 +11,6 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices)
 }
 
-// Melhor voz italiana disponível: 1º uma masculina de verdade, senão qualquer
-// voz `it-*`, senão qualquer voz cujo idioma comece com "it".
 function pickItalianVoice() {
   const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis?.getVoices() || [])
   const isIt = (v) => /^it([-_]|$)/i.test(v.lang || '')
@@ -39,9 +35,6 @@ export const voiceService = {
     recognition.interimResults = true
     recognition.lang = 'it-IT'
 
-    // _manualStop      -> o usuário apertou "Parar" (ou erro fatal de microfone)
-    // _finalText       -> frases já finalizadas (acumuladas entre reinícios)
-    // _committedFinals -> quantos resultados finais já entraram em _finalText
     recognition._manualStop = false
     recognition._finalText = ''
     recognition._committedFinals = 0
@@ -51,9 +44,6 @@ export const voiceService = {
     }
 
     recognition.onresult = (event) => {
-      // O mobile encerra a sessão sozinho e, ao reiniciar, alguns motores
-      // ZERAM o array de results. Detecta isso (ficou menor) e recomeça a
-      // contagem — mas mantém o texto já acumulado como prefixo.
       if (event.results.length < recognition._committedFinals) {
         recognition._committedFinals = 0
       }
@@ -62,8 +52,6 @@ export const voiceService = {
       for (let i = 0; i < event.results.length; i += 1) {
         const chunk = event.results[i][0].transcript
         if (event.results[i].isFinal) {
-          // Só adiciona um final que ainda não foi contabilizado -> nunca
-          // concatena a mesma fala em cima da outra.
           if (i >= recognition._committedFinals) {
             recognition._finalText = `${recognition._finalText} ${chunk}`.replace(/\s+/g, ' ').trim()
             recognition._committedFinals = i + 1
@@ -85,8 +73,6 @@ export const voiceService = {
     }
 
     recognition.onend = (event) => {
-      // O mobile encerra a sessão sozinho após alguns segundos. Se o usuário
-      // não pediu para parar, reinicia e segue gravando (sem limite).
       if (!recognition._manualStop) {
         try {
           recognition.start()
@@ -106,7 +92,6 @@ export const voiceService = {
       return false
     }
 
-    // Corta qualquer fala do Don em andamento para o microfone não captá-la.
     voiceService.stopSpeaking()
 
     recognition._manualStop = false
@@ -117,7 +102,6 @@ export const voiceService = {
       recognition.start()
       return true
     } catch {
-      // start() lança se já houver uma sessão ativa — nesse caso já está gravando.
       return false
     }
   },
@@ -132,7 +116,6 @@ export const voiceService = {
     try {
       recognition.stop()
     } catch {
-      // stop() lança se não houver sessão ativa — ignorar.
     }
   },
 
@@ -154,8 +137,6 @@ export const voiceService = {
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'it-IT'
     utterance.rate = 1
-    // pitch bem baixo (0.4) distorce a voz em vários motores (Samsung/Android).
-    // 0.9 já soa um pouco mais grave sem "esganiçar".
     utterance.pitch = 0.9
 
     const voice = pickItalianVoice()

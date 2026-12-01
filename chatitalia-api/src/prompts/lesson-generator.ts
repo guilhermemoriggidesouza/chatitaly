@@ -1,10 +1,5 @@
 import { CeliReference, formatCeliCompetences } from '../data/celi';
 
-// Gera a lição (Markdown, explicações em pt-BR e exemplos em italiano) a
-// partir do texto das páginas do capítulo. O livro dá o assunto e a ordem;
-// a lição ENSINA esse assunto (explica, exemplifica, monta tabelas), em vez
-// de só resumir. Com referência do CELI do nível do livro, a lição fica
-// alinhada ao que a prova cobra e ganha a seção "No CELI".
 export const buildLessonGeneratorPrompt = (pdfContent: string, celi: CeliReference[] = []) => {
   return [
     `You are an experienced teacher of Italian for Brazilian students. Turn a chapter of an Italian textbook into a lesson the student reads before practicing a conversation about it.`,
@@ -50,9 +45,6 @@ export const buildLessonGeneratorPrompt = (pdfContent: string, celi: CeliReferen
   ].join('\n');
 };
 
-// 2ª passada sobre a lição gerada: o modelo da geração (Haiku) às vezes erra
-// regras (sílaba tônica, acento, conjugação) ao completar o capítulo. Uma
-// revisão focada só em erros pega a maior parte deles.
 export const LESSON_REVIEW_PROMPT = [
   `You are a strict proofreader of Italian-language lessons written for Brazilian students.`,
   `Check every rule, table, example and translation of the lesson for factual mistakes about Italian: wrong stressed syllables, wrong pronunciation rules, wrong accents (grave vs acute), wrong conjugations, genders or agreement, wrong translations, claims that contradict each other, and invented "facts" or anecdotes that are not real Italian usage.`,

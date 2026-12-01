@@ -18,16 +18,14 @@ router.post('/presigned', (req: Request, res: Response) => {
   try {
     const { filename = 'file' } = req.body;
     const token = uuidv4();
-    const expiresIn = 3600000; // 1 hour in ms
+    const expiresIn = 3600000;
     const expiresAt = Date.now() + expiresIn;
 
-    // Store token with metadata
     presignedUrls.set(token, {
       expiresAt,
       filename
     });
 
-    // Generate presigned URL
     const presignedUrl = `${req.protocol}://${req.get('host')}/upload/${token}`;
 
     logger.info(
@@ -46,50 +44,39 @@ router.post('/presigned', (req: Request, res: Response) => {
   }
 });
 
-/**
- * PUT /upload/:token
- * Emulates presigned URL upload
- * Receives file stream and saves it locally with support for large files
- */
 router.put('/:token', (req: Request, res: Response) => {
   try {
     const { token } = req.params;
 
-    // Validate token
     const presignedData = presignedUrls.get(token);
     if (!presignedData) {
       logger.warn({ token }, 'Invalid or expired token');
       return res.status(403).json({ error: 'Invalid or expired presigned URL' });
     }
 
-    // Check expiration
     if (presignedData.expiresAt < Date.now()) {
       presignedUrls.delete(token);
       logger.warn({ token }, 'Token expired');
       return res.status(403).json({ error: 'Presigned URL expired' });
     }
 
-    // Generate file path
     const timestamp = Date.now();
     const filename = presignedData.filename || `file-${timestamp}`;
-    const safeName = filename.replace(/[^a-zA-Z0-9.-]/g, '_'); // Sanitize filename
+    const safeName = filename.replace(/[^a-zA-Z0-9.-]/g, '_');
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
     const filepath = path.join(UPLOAD_DIR, `${timestamp}-${safeName}`);
 
-    // Create write stream for large file support
     const writeStream = fs.createWriteStream(filepath);
     let uploadedSize = 0;
 
-    // Track upload progress
     req.on('data', (chunk) => {
       uploadedSize += chunk.length;
     });
 
-    // Pipe request to file
     req.pipe(writeStream);
 
     writeStream.on('finish', () => {
-      presignedUrls.delete(token); // Invalidate token after use
+      presignedUrls.delete(token);
       logger.info(
         { token, filepath, size: uploadedSize },
         'File uploaded successfully'

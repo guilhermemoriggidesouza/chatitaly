@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { COMPANY } from '../data/company'
 
-// Rodapé do site: landing page e páginas institucionais.
 function SiteFooter() {
   return (
     <footer className="site-footer">

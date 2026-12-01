@@ -1,7 +1,6 @@
 import { config } from '../config';
 import logger from '../logger';
 
-// Formato do áudio pro `input_audio` do modelo.
 const formatFor = (mimetype: string): string => {
   if (mimetype.includes('ogg') || mimetype.includes('opus')) return 'ogg';
   if (mimetype.includes('mpeg') || mimetype.includes('mp3')) return 'mp3';
@@ -10,10 +9,6 @@ const formatFor = (mimetype: string): string => {
   return 'wav';
 };
 
-// A transcrição é feita por um modelo de chat que OUVE o áudio, não
-// pela rota /audio/transcriptions: o OpenRouter ignorava prompt e idioma lá, e
-// "ho venti anni" virava "Ó vinte anos" / "O venchian". Aqui as instruções e a
-// última fala do Don valem de verdade.
 const TRANSCRIBE_SYSTEM = [
   `Sei un trascrittore. Uno studente BRASILIANO che impara l'italiano ha inviato un messaggio vocale (di solito in italiano, a volte con parole in portoghese).`,
   `Trascrivi le parole che ha detto con l'ortografia italiana standard (es. "ho", "hanno", "perché", "residenza"). Scrivi i numeri in lettere ("venti", non "20").`,
@@ -21,26 +16,16 @@ const TRANSCRIBE_SYSTEM = [
   `Rispondi SOLO con la trascrizione, senza virgolette né commenti. Se non si capisce niente, rispondi solo "-".`,
 ].join('\n');
 
-// Palavra solta ("Sì") às vezes volta em chinês/coreano/japonês. O aluno só
-// fala italiano ou português, então isso é tratado como "não entendi".
 const hasAsianScript = (text: string) => /[぀-ヿ㐀-鿿가-힯]/.test(text);
 
-// O modelo principal costuma responder em ~0,5s; passou de 5s, desiste e
-// tenta o reserva (com mais folga), pro aluno não ficar esperando.
 const PRIMARY_TIMEOUT_MS = 5000;
 const FALLBACK_TIMEOUT_MS = 15000;
 
 export class STTService {
-  // `model` força um modelo só, sem reserva (usado pelo eval de modelos).
   constructor(private readonly model?: string) {}
 
-  // Custo (US$) da última transcrição, informado pelo OpenRouter.
   lastCost = 0;
 
-  // `audio` = Buffer do áudio. Padrão WAV (16kHz mono, o que o front envia);
-  // o WhatsApp manda OGG/Opus — aí passe o `mimetype` da mensagem.
-  // `lastDonMessage` = última fala do Don: ajuda a entender o que foi dito.
-  // Devolve '' quando não deu pra entender (o front pede pra regravar).
   async transcribe(audio: Buffer, mimetype: string = 'audio/wav', lastDonMessage?: string): Promise<string> {
     const context = (lastDonMessage || '').slice(0, 600);
 
@@ -74,7 +59,6 @@ export class STTService {
     return text;
   }
 
-  // Uma chamada ao modelo. Lança erro em falha HTTP ou tempo esgotado.
   private async request(
     model: string,
     audio: Buffer,

@@ -1,16 +1,15 @@
 import express, { Request, Response } from 'express';
 import { requireAuth } from '../middleware/auth';
+import { requirePremium } from '../middleware/access';
 import { STTService } from '../infra/stt';
 import logger from '../logger';
 
 const router = express.Router();
 
-// Recebe o áudio (WAV 16kHz mono) no corpo cru e devolve a transcrição.
-// `?context=` = última fala do Don (ajuda a entender o áudio).
-// `express.json` global ignora audio/*, então o stream chega intacto aqui.
 router.post(
   '/',
   requireAuth(),
+  requirePremium(),
   express.raw({ type: () => true, limit: '25mb' }),
   async (req: Request, res: Response) => {
     const audio = req.body as Buffer;

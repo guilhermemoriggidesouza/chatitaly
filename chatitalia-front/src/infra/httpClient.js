@@ -1,9 +1,5 @@
-// Em dev (`npm run dev`) cai no localhost; no build de produção o Vite injeta
-// VITE_API_BASE a partir do .env.production (ou da env do serviço de hosting).
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080'
 
-// Token de sessão do Clerk para as rotas protegidas do backend.
-// `window.Clerk` é populado pelo ClerkProvider (@clerk/react).
 async function authHeaders(extra = {}) {
   let token
   try {
@@ -68,7 +64,6 @@ export async function processPdf(fileUri, level = 'a1', theme = 'general', userI
   return res.json()
 }
 
-// Ingestão do livro no banco vetorial (RAG) — chamar depois de salvar/processar o livro.
 export async function processRag(fileUri, bookId) {
   const res = await fetch(`${API_BASE}/rag/process`, {
     method: 'POST',
@@ -128,8 +123,6 @@ export async function getBooks() {
   return res.json()
 }
 
-// Troca o livro do usuário. APAGA todo o progresso atual e recria as lições
-// a partir do livro escolhido.
 export async function switchUserBook(userId, bookId) {
   const res = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}/book`, {
     method: 'POST',
@@ -144,8 +137,6 @@ export async function switchUserBook(userId, bookId) {
   return res.json()
 }
 
-// Envia o áudio (WAV) e recebe o texto transcrito.
-// `context` = última fala do Don: ajuda a entender o que foi dito.
 export async function transcribeAudio(wavBlob, context = '') {
   const query = context ? `?context=${encodeURIComponent(context.slice(0, 600))}` : ''
   const res = await fetch(`${API_BASE}/transcribe${query}`, {
@@ -188,14 +179,34 @@ export async function getUser(userId) {
     throw new Error('Erro na requisição de user')
   }
 
-  // A rota pode responder 200 com corpo vazio quando o usuário ainda não
-  // existe no Mongo — não estoura o JSON.parse nesse caso.
   const text = await res.text()
   return text ? JSON.parse(text) : null
 }
 
-// Ativa o premium do usuário (página de retorno da assinatura). A API também
-// avisa o admin no WhatsApp.
+export async function saveOnboarding(userId, payload) {
+  const res = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}/onboarding`, {
+    method: 'PUT',
+    headers: await authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  })
+
+  if (res.status === 400) throw new Error('Confira o número com DDD e os motivos marcados.')
+  if (res.status === 409) throw new Error('Este número já está cadastrado em outra conta.')
+  if (res.status === 422) throw new Error('Não encontramos WhatsApp neste número. Confira o DDD e o número.')
+  if (!res.ok) throw new Error('Não foi possível salvar. Tente de novo.')
+
+  return res.json()
+}
+
+export async function markTutorialSeen(userId) {
+  const res = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}/tutorial`, {
+    method: 'POST',
+    headers: await authHeaders(),
+  })
+
+  if (!res.ok) throw new Error('Não foi possível salvar o tutorial.')
+}
+
 export async function enablePremium(userId) {
   const res = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}/premium`, {
     method: 'POST',
@@ -203,13 +214,12 @@ export async function enablePremium(userId) {
   })
 
   if (!res.ok) {
-    throw new Error('Não foi possível ativar a assinatura.')
+    throw new Error('Não foi possível registrar a assinatura.')
   }
 
   return res.json()
 }
 
-// Pedido de cancelamento da assinatura, com o motivo. A API avisa o admin.
 export async function cancelSubscription(userId, { reason, comment }) {
   const res = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}/premium/cancel`, {
     method: 'POST',
@@ -224,15 +234,12 @@ export async function cancelSubscription(userId, { reason, comment }) {
   return res.json()
 }
 
-// Erro padrão das rotas premium: a página troca pelo aviso de assinatura.
 function premiumRequiredError() {
   const error = new Error('Este recurso é para assinantes.')
   error.code = 'premium_required'
   return error
 }
 
-// Configuração do WhatsApp do assinante (celular + envios de verbos/lições).
-// `whatsConfig` vem null enquanto ele não configurou nada.
 export async function getWhatsConfig() {
   const res = await fetch(`${API_BASE}/whatsapp/config`, { headers: await authHeaders() })
 
@@ -244,7 +251,6 @@ export async function getWhatsConfig() {
   return res.json()
 }
 
-// Teste de envio: a API manda uma mensagem pro celular salvo na configuração.
 export async function sendWhatsTest() {
   const res = await fetch(`${API_BASE}/whatsapp/config/test`, {
     method: 'POST',
@@ -280,28 +286,9 @@ export async function saveWhatsConfig(config) {
   return res.json()
 }
 
-// Teste de 1 dia do Don no WhatsApp (público, sem conta). Ao cadastrar, o
-// Don já chama a pessoa; `whatsappUrl` abre a conversa com ele.
-export async function startWhatsTrial({ phone, name, level, consent }) {
-  const res = await fetch(`${API_BASE}/trial`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, name, level, consent }),
-  })
-
-  if (res.status === 400) throw new Error('Confira o seu nome e o número com DDD.')
-  if (res.status === 409) throw new Error('Este número já usou o dia grátis. Assine para continuar com o Don.')
-  if (res.status === 422) throw new Error('Não encontramos WhatsApp neste número. Confira o DDD e o número.')
-  if (!res.ok) throw new Error('Não foi possível liberar o teste agora. Tente de novo em alguns minutos.')
-
-  return res.json()
-}
-
-// Verbos regulares cadastrados (a conjugação é montada no front).
 export async function getVerbs() {
   const res = await fetch(`${API_BASE}/verbs`, { headers: await authHeaders() })
 
-  // A lista de verbos é do plano premium.
   if (res.status === 403) {
     const error = new Error('A lista de verbos faz parte do plano premium.')
     error.code = 'premium_required'
@@ -314,8 +301,6 @@ export async function getVerbs() {
   return res.json()
 }
 
-// Um verbo pelo infinitivo. Rota pública (a página do cartão não exige
-// login). Devolve null se o verbo não está cadastrado.
 export async function getVerb(infinitive) {
   const res = await fetch(`${API_BASE}/verbs/${encodeURIComponent(infinitive)}`)
 
@@ -329,4 +314,4 @@ export async function getVerb(infinitive) {
   return res.json()
 }
 
-export default { API_BASE, generatePresignedUrl, uploadToPresignedUrl, processPdf, processRag, getUserLessons, getLesson, resetLesson, sendChat, getBooks, switchUserBook, transcribeAudio, getVerbs, getVerb, getWhatsConfig, saveWhatsConfig, sendWhatsTest, startWhatsTrial, enablePremium, cancelSubscription }
+export default { API_BASE, generatePresignedUrl, uploadToPresignedUrl, processPdf, processRag, getUserLessons, getLesson, resetLesson, sendChat, getBooks, switchUserBook, transcribeAudio, getVerbs, getVerb, getWhatsConfig, saveWhatsConfig, sendWhatsTest, saveOnboarding, markTutorialSeen, enablePremium, cancelSubscription }

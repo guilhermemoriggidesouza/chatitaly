@@ -3,16 +3,8 @@ import { WhatsConversation, WhatsMessage } from '../infra/models/whatsapp-conver
 import logger from '../logger';
 
 const COLLECTION = 'whatsapp_conversations';
-// Quantas mensagens recentes do dia entram como histórico pro modelo.
 const HISTORY_LIMIT = 30;
 
-// A conversa salva é um extra: nenhuma das duas funções abaixo lança erro.
-// Se o Mongo falhar, o envio e a resposta do Don seguem normalmente — só
-// fica registrado no log.
-
-// Mensagens do dia do aluno, no formato que o grafo do chat espera. Os dias
-// anteriores continuam salvos, só não entram no contexto. Devolve [] se não
-// conseguir ler.
 export async function getConversationHistory(
   userId: string,
   dateKey: string,
@@ -28,7 +20,6 @@ export async function getConversationHistory(
   }
 }
 
-// Guarda mensagens na conversa do dia (cria o documento do dia se não existir).
 export async function appendToConversation(
   userId: string,
   dateKey: string,

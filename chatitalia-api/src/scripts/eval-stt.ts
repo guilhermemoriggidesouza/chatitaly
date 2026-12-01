@@ -4,21 +4,6 @@ import path from 'node:path';
 import { config } from '../config';
 import { STTService } from '../infra/stt';
 
-// Eval da transcrição: roda os áudios reais de evals/stt/ (enviados pelo
-// WhatsApp) em cada modelo e confere se o texto bate com o que foi DITO.
-// Os casos com erro proposital checam que a transcrição NÃO conserta o
-// italiano do aluno (é com esses erros que o Don corrige).
-//
-//   npm run eval:stt                                   -> modelos padrão abaixo
-//   npm run eval:stt -- xiaomi/mimo-v2.6-flash         -> só esses modelos
-//   ROUNDS=5 npm run eval:stt                          -> mais rodadas por áudio
-//
-// Chama a API de verdade (custa centavos). Sai com código 1 se o modelo de
-// produção (config.sttModel) errar algum caso.
-//
-// Novo caso: coloque o áudio em evals/stt/audios/ e adicione em cases.json
-// o que foi dito ("accept" = grafias aceitas).
-
 type Case = { file: string; said: string; accept: string[] };
 
 const DIR = path.resolve(__dirname, '../../evals/stt');
@@ -30,7 +15,6 @@ const DEFAULT_MODELS = [
 ];
 const ROUNDS = Number(process.env.ROUNDS || 3);
 
-// Compara sem maiúscula, pontuação final nem espaços extras.
 const normalize = (text: string) =>
   text.toLowerCase().replace(/[.,!?;:"«»“”]/g, '').replace(/\s+/g, ' ').trim();
 
@@ -79,7 +63,6 @@ async function main() {
   const models = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_MODELS;
   console.log(`Eval STT: ${cases.length} áudios × ${ROUNDS} rodadas × ${models.length} modelos\n`);
 
-  // Modelos em paralelo, áudios em sequência (o tempo medido é de uma chamada sozinha).
   const results = await Promise.all(models.map((model) => evalModel(model, cases)));
 
   for (const result of results) {

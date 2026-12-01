@@ -8,7 +8,6 @@ export const ErrorAgentSchema = z.object({
 
 export type ErrorAgentType = z.infer<typeof ErrorAgentSchema>;
 
-// Few-shots de correções reais: como extrair "errors" corretamente.
 const CORRECTION_EXAMPLES = [
     `student: "io sono 30 anni e mi piace di cucinare per la mia famiglia" -> errors: [{ "original": "io sono 30 anni", "correction": "ho 30 anni", "explanation": "l'età si dice con 'avere'" }, { "original": "mi piace di cucinare", "correction": "mi piace cucinare", "explanation": "dopo 'mi piace' non si mette 'di' davanti all'infinito" }].`,
     `student: "ieri ho andato al ristorante" -> errors: [{ "original": "ho andato", "correction": "sono andato", "explanation": "'andare' vuole l'ausiliare 'essere'" }].`,
@@ -16,8 +15,6 @@ const CORRECTION_EXAMPLES = [
     `student: "sono andato in italia tre volte" -> errors: [] (the sentence is already correct and natural — never invent a correction just to fill "errors").`,
 ];
 
-// Mensagem de ÁUDIO: o texto é a transcrição automática da fala. O aluno não
-// escolheu a grafia, então palavras que SOAM iguais nunca são erro dele.
 const SPOKEN_RULES = [
     `### HARD RULE — this message was SPOKEN (audio), the text is an automatic transcription`,
     `The student did NOT write this text: a speech-to-text machine did. The student cannot make spelling mistakes by speaking, so spelling is NEVER an error. NEVER add an "errors" item for any of these:`,
@@ -30,8 +27,6 @@ const SPOKEN_RULES = [
     `If "original" and "correction" would sound the same when read aloud, it is NOT an error. If the ONLY thing "wrong" is writing, "errors" MUST be [].`,
 ];
 
-// Mensagem DIGITADA (WhatsApp/celular): grafia de quem digita rápido ainda
-// não é o que o Don corrige; ele corrige o italiano.
 const TYPED_RULES = [
     `### HARD RULE — the student TYPED this message quickly on a phone`,
     `Do NOT correct casual typing. NEVER add an "errors" item for any of these:`,
@@ -43,8 +38,6 @@ const TYPED_RULES = [
     `If the ONLY thing "wrong" is case / punctuation / accents, "errors" MUST be [].`,
 ];
 
-// Só verifica os erros do aluno na ÚLTIMA mensagem. Separado do plain-agent
-// (que decide advance/final_response) para cada um ter um job único e curto.
 export const buildErrorSystemPrompt = (
     context: ContextState,
 ) => {

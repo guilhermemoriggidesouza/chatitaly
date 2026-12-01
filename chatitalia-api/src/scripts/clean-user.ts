@@ -1,24 +1,12 @@
 import 'dotenv/config';
 import { mongoDb } from '../infra/mongodb';
 
-// Limpa um usuário no banco, pelo userId (o que chega nos avisos do WhatsApp).
-//
-//   Padrão — tira o premium: o usuário volta ao plano gratuito e o WhatsApp
-//   é desligado (sem envios agendados e sem conversa com o Don). Lições,
-//   progresso e a conta continuam.
-//   --delete — apaga o usuário inteiro do banco (documento em `users` e as
-//   conversas do WhatsApp). A conta no Clerk NÃO é apagada.
-//
-// Sem --apply só mostra o que faria.
-//   local: npm run user:clean -- <userId> [--delete] [--apply]
-//   prod:  npm run user:clean:prod -- <userId> [--delete] [--apply]
 const args = process.argv.slice(2);
 const userId = args.find((arg) => !arg.startsWith('--'));
 const DELETE = args.includes('--delete');
 const APPLY = args.includes('--apply');
 
-// Campos do plano pago e do WhatsApp.
-const PREMIUM_FIELDS = ['premium', 'premiumEnabledAt', 'premiumCancelRequest', 'whatsConfig', 'whatsLastSent'];
+const PREMIUM_FIELDS = ['premium', 'premiumEnabledAt', 'premiumRequestedAt', 'premiumCancelRequest', 'whatsLastSent'];
 
 (async () => {
   if (!userId) {
@@ -54,13 +42,16 @@ const PREMIUM_FIELDS = ['premium', 'premiumEnabledAt', 'premiumCancelRequest', '
     }
 
     if (!present.length) {
-      console.log('nada a limpar: o usuário já está no plano gratuito, sem WhatsApp.');
+      console.log('nada a limpar: o usuário já está sem assinatura.');
       return;
     }
     console.log(`vai remover os campos: ${present.join(', ')}`);
     if (!APPLY) return;
-    await mongoDb.updateOne('users', { userId }, { $unset: Object.fromEntries(present.map((field) => [field, ''])) });
-    console.log('feito: o usuário voltou ao plano gratuito.');
+    await mongoDb.updateOne('users', { userId }, {
+      $unset: Object.fromEntries(present.map((field) => [field, ''])),
+      ...(user.whatsConfig ? { $set: { 'whatsConfig.configs': null } } : {}),
+    });
+    console.log('feito: o usuário está sem assinatura.');
   } finally {
     await mongoDb.disconnect();
   }

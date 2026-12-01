@@ -2,13 +2,6 @@ import 'dotenv/config';
 import { mongoDb } from '../infra/mongodb';
 import { orderedBooks } from '../data/book-levels';
 
-// Liga todos os usuários ao 1º livro (nível A1) e às lições dele, com o
-// progresso zerado. Use depois de books:reset + upload do livro novo.
-// Usuários que já estão nesse livro não são tocados.
-//
-// Sem --apply só mostra o que faria.
-//   local: npm run users:assign-book [-- --apply]
-//   prod:  npm run users:assign-book:prod [-- --apply]
 const APPLY = process.argv.includes('--apply');
 
 (async () => {

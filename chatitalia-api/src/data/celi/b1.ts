@@ -1,8 +1,5 @@
 import { CeliReference } from './types';
 
-// CELI 2 (B1) — Università per Stranieri di Perugia (CVCL).
-// Resumo das competências exigidas e das escalas oficiais (escrita e oral),
-// usado como referência interna nos prompts. Não publicar este texto no site.
 export const CELI_B1: CeliReference = {
     level: 'B1',
     exam: 'CELI 2 (B1)',
@@ -34,7 +31,6 @@ export const CELI_B1: CeliReference = {
         'orale: role-play in una situazione quotidiana, capendo le domande e rispondendo in modo appropriato',
     ],
 
-    // Escala da lettera/e-mail (prova B.3, de 0 a 5 por competência).
     writingRubric: [
         'lessico: 5 = sempre adeguato, rari errori ortografici; 4 = semplice, quasi sempre adeguato, talvolta ripetitivo; 3 = semplice ma a tratti inadeguato, diversi (massimo sei) errori; 2 = limitato, errori frequenti; 0-1 = povero, senso non compiuto',
         'grammatica: 5 = strutture semplici, rari errori, buon collegamento tra frasi; 4 = pochi errori, frasi a volte poco collegate; 3 = diversi (massimo sei) errori che non compromettono la comunicazione, correlazione dei tempi rispettata; 2 = errori frequenti, correlazione dei tempi spesso non rispettata; 0-1 = testo poco comprensibile',
@@ -44,8 +40,6 @@ export const CELI_B1: CeliReference = {
 
     advanceBar: 'it would get at least "3 punti" in EACH dimension of the rubric (lexical, sociolinguistic and grammatical)',
 
-    // Escala oral oficial (1 a 5 por competência). A competência fonética fica
-    // de fora: o Don só vê texto/transcrição.
     oralRubric: [
         {
             dimension: 'competenza lessicale',

@@ -1,4 +1,3 @@
-// Lista de vantagens de um plano, com o ícone de check.
 function PlanFeatureList({ items }) {
   return (
     <ul className="plans-features">

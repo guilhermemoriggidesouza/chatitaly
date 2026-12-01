@@ -16,7 +16,6 @@ installProcessGuards();
   try {
     await mongoDb.connect();
 
-    // Neo4j é só o RAG: se estiver fora, o worker sobe do mesmo jeito.
     try {
       await connectNeo4j();
     } catch (error) {

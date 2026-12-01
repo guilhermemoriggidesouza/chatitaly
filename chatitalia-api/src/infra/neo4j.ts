@@ -1,9 +1,6 @@
 import neo4j, { Driver } from 'neo4j-driver';
 import logger from '../logger';
 
-// Conexão com o Neo4j. Por enquanto só o RAG do livro usa isso (ver
-// services/rag-service.ts), mas fica genérico pra outros usos.
-// Exportadas pra rag-constants.ts montar o config do Neo4jVectorStore sem duplicar.
 export const NEO4J_URI = process.env.NEO4J_URI || 'bolt://localhost:7687';
 export const NEO4J_USER = process.env.NEO4J_USER || 'neo4j';
 export const NEO4J_PASSWORD = process.env.NEO4J_PASSWORD || 'changeme123';
@@ -33,7 +30,6 @@ export async function disconnectNeo4j(): Promise<void> {
   }
 }
 
-// Roda uma query Cypher e devolve os registros já como objetos simples.
 export async function runCypher<T = any>(cypher: string, params: Record<string, any> = {}): Promise<T[]> {
   if (!driver) {
     throw new Error('Neo4j not connected. Call connectNeo4j() first.');

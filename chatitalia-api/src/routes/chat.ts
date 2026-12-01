@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import logger from '../logger';
 import { requireAuth, requireSelf } from '../middleware/auth';
+import { requirePremium } from '../middleware/access';
 import { buildGraph } from '../graphs/build-graph';
 import { mongoDb } from '../infra/mongodb';
 import { TTSService } from '../infra/tts';
@@ -8,7 +9,7 @@ import { buildSpeechText } from '../prompts/language-mix';
 
 const router = express.Router();
 
-router.post('/', requireAuth(), requireSelf('userId', 'body'), async (req: Request, res: Response) => {
+router.post('/', requireAuth(), requireSelf('userId', 'body'), requirePremium(), async (req: Request, res: Response) => {
   try {
     const userId = String(req.body.userId ?? '');
     const [user] = await mongoDb.find<any[]>('users', { userId });
@@ -27,7 +28,6 @@ router.post('/', requireAuth(), requireSelf('userId', 'body'), async (req: Reque
         theme: req.body.theme,
         level,
         studentName: user?.name,
-        // 'audio' quando a mensagem veio da gravação (transcrição); senão texto.
         inputMode: req.body.inputMode === 'audio' ? 'audio' as const : 'text' as const,
       }
     };
@@ -42,11 +42,9 @@ router.post('/', requireAuth(), requireSelf('userId', 'body'), async (req: Reque
 
     let donAudio = '';
     try {
-      // Áudio sempre em italiano; o texto (A1/A2) pode vir em português.
       const speechText = buildSpeechText(response?.finalResponse);
       donAudio = await new TTSService().synthesize(speechText);
     } catch {
-      /* segue sem áudio */
     }
 
     res.json(donAudio ? { ...response, donAudio } : response);

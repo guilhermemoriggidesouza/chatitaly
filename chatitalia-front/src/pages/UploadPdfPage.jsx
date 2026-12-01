@@ -58,7 +58,6 @@ export default function UploadPdfPage() {
       const response = await processPdf(normalizedFileUri)
       setProcessResult(response)
 
-      // Assim que o livro é salvo, ingere ele no banco vetorial (RAG).
       if (response?.bookId) {
         setRagProcessing(true)
         try {

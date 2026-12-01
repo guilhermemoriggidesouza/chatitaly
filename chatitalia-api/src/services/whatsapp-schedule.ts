@@ -17,16 +17,12 @@ const HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Envios que o assinante já ganha ao assinar: verbo do dia às 8:00 e
-// pergunta do dia às 8:30, de segunda a sexta. Ele muda na tela /whatsapp.
 export const DEFAULT_WHATS_TIMEZONE = 'America/Sao_Paulo';
 export const DEFAULT_WHATS_CONFIGS: WhatsSchedule[] = [
   { type: 'verbs', weekDays: [1, 2, 3, 4, 5], hour: '08:00' },
   { type: 'lesson', weekDays: [1, 2, 3, 4, 5], hour: '08:30' },
 ];
 
-// "Agora" no fuso do aluno: dia da semana, minutos desde 00:00 e a data local.
-// Null se o fuso for inválido.
 export function localNow(timezone: string, date: Date = new Date()) {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
@@ -51,8 +47,6 @@ export function localNow(timezone: string, date: Date = new Date()) {
   }
 }
 
-// Está na hora desse envio? Dia marcado, horário já chegou (com tolerância de
-// atraso pra quando o worker ficou fora) e ainda não foi enviado hoje.
 export function isDue(
   config: WhatsSchedule,
   timezone: string,
@@ -71,18 +65,10 @@ export function isDue(
   return late >= 0 && late <= scheduleConfig.catchUpMinutes;
 }
 
-// Uma mensagem do envio: o texto (vira legenda quando há imagem), a imagem e
-// o áudio (WAV em base64, na voz do Don) — os dois últimos opcionais.
 export type MessagePart = { text: string; imageBase64?: string; voiceBase64?: string };
 
-// O que o agendador envia: uma ou mais mensagens, em ordem. `readVerbs` vem
-// preenchido no verbo do dia: é a lista de verbos já lidos que deve ser
-// gravada no aluno depois do envio.
 export type ScheduledMessage = { parts: MessagePart[]; readVerbs?: string[] };
 
-// Próximo verbo do aluno: os verbos na ordem do banco (`order`: do mais
-// usado para o menos usado), pulando os que ele já leu. Quando ele já leu
-// todos, recomeça do primeiro. Devolve também a lista de lidos atualizada.
 export async function pickNextVerb(readVerbs: string[] = []): Promise<{ verb: any; readVerbs: string[] } | null> {
   const verbs = (await mongoDb.find<any[]>('verbs', {})).sort(
     (a, b) =>
@@ -94,11 +80,9 @@ export async function pickNextVerb(readVerbs: string[] = []): Promise<{ verb: an
   const unread = verbs.find((verb) => !readVerbs.includes(verb.infinitive));
   if (unread) return { verb: unread, readVerbs: [...readVerbs, unread.infinitive] };
 
-  // Já leu todos: nova volta, a partir do mais usado.
   return { verb: verbs[0], readVerbs: [verbs[0].infinitive] };
 }
 
-// Os tempos do cartão do verbo, na ordem em que os exemplos aparecem.
 const VERB_TENSES: { key: keyof VerbExamplesType; label: string }[] = [
   { key: 'presente', label: 'Presente' },
   { key: 'passatoProssimo', label: 'Pretérito perfeito' },
@@ -108,8 +92,6 @@ const VERB_TENSES: { key: keyof VerbExamplesType; label: string }[] = [
   { key: 'imperativo', label: 'Instrução' },
 ];
 
-// Frases de exemplo do verbo, uma por tempo, geradas numa chamada só ao
-// modelo e salvas no verbo (o mesmo verbo serve pra todos os alunos).
 async function getVerbExamples(verb: any): Promise<VerbExamplesType> {
   if (VERB_TENSES.every(({ key }) => verb.examples?.[key]?.italian)) return verb.examples;
 
@@ -126,9 +108,6 @@ async function getVerbExamples(verb: any): Promise<VerbExamplesType> {
   return response.data;
 }
 
-// Áudio do Don lendo as frases de exemplo do verbo, todas num áudio só.
-// Fica guardado em uploads/verb-audio (o verbo e as frases são os mesmos pra
-// todos). Sem Piper, devolve undefined e vai só o texto.
 async function getVerbAudio(infinitive: string, italianSentences: string[]): Promise<string | undefined> {
   const directory = path.join(process.cwd(), 'uploads', 'verb-audio');
   const file = path.join(directory, `${infinitive}.wav`);
@@ -143,9 +122,6 @@ async function getVerbAudio(infinitive: string, italianSentences: string[]): Pro
   return wavBase64;
 }
 
-// Print do cartão do verbo (página /verbs/card do site). O Chromium é pesado,
-// então a imagem fica guardada em uploads/verb-cards e só é refeita se o
-// arquivo for apagado.
 async function getVerbCardImage(infinitive: string): Promise<string> {
   const directory = path.join(process.cwd(), 'uploads', 'verb-cards');
   const file = path.join(directory, `${infinitive}.png`);
@@ -160,14 +136,8 @@ async function getVerbCardImage(infinitive: string): Promise<string> {
   return image.toString('base64');
 }
 
-// Legenda do WhatsApp tem limite (~1024 caracteres): acima disso, o texto
-// vai numa mensagem separada.
 const CAPTION_LIMIT = 1000;
 
-// Verbo do dia numa mensagem só: o print do cartão com, na legenda, uma frase
-// de exemplo por tempo e o pedido pra praticar — e o áudio do Don lendo as
-// frases (o WhatsApp não junta áudio e imagem na mesma mensagem). Se o print
-// falhar, o texto vai sozinho com o link do cartão.
 export async function buildVerbsMessage(user: User): Promise<ScheduledMessage | null> {
   const next = await pickNextVerb(user.whatsReadVerbs);
   if (!next) return null;
@@ -202,10 +172,6 @@ export async function buildVerbsMessage(user: User): Promise<ScheduledMessage | 
   return { parts: [{ text: `🇮🇹 *Verbo del giorno: ${infinitive}*`, imageBase64 }, { text, voiceBase64 }], readVerbs };
 }
 
-// Tema da pergunta do dia. Os temas possíveis são os de todas as lições até
-// a atual (a primeira que o aluno ainda não concluiu), inclusive: o que ele
-// está estudando e revisão do que já passou. Um por dia, em rodízio, pra
-// não mandar sempre o mesmo tema.
 export async function pickThemeOfTheDay(user: User & { bookId?: string }, dateKey: string) {
   const bookLessons = (await mongoDb.find<any[]>('lessons', { bookId: user.bookId }))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -231,9 +197,6 @@ export async function pickThemeOfTheDay(user: User & { bookId?: string }, dateKe
   return pool[dayNumber % pool.length];
 }
 
-// Pergunta do dia: o Don pergunta algo sobre um tema das lições do aluno,
-// pra ele responder (texto ou áudio) e ser corrigido. O tema e o ângulo da
-// pergunta mudam conforme o dia.
 export async function buildQuestionMessage(
   user: User & { bookId?: string },
   dateKey: string,
@@ -252,9 +215,6 @@ export async function buildQuestionMessage(
     throw new Error(`Failed to generate daily question: ${response.error}`);
   }
 
-  // Explicação curta do tema (gerada com a lição) antes da pergunta, na mesma
-  // mensagem: o aluno relembra o tema e já responde. Tema antigo sem
-  // descrição: vai só a pergunta.
   const text = [
     `🇮🇹 *Domanda del giorno*`,
     `_${current.theme}_`,
@@ -274,7 +234,6 @@ export async function buildQuestionMessage(
 const randomPause = () =>
   new Promise((resolve) => setTimeout(resolve, 1500 + Math.random() * 2500));
 
-// Pausa curta entre as mensagens de um mesmo envio.
 const shortPause = () => new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 1200));
 
 export async function sendPart(chatId: string, part: MessagePart) {
@@ -283,11 +242,7 @@ export async function sendPart(chatId: string, part: MessagePart) {
   if (part.voiceBase64) await wahaService.sendVoice(chatId, part.voiceBase64);
 }
 
-// Roda a cada minuto no worker: acha quem está na hora e envia. Um aluno com
-// erro não impede os outros.
 export async function runScheduleTick(date: Date = new Date()): Promise<{ sent: number; failed: number }> {
-  // Quem assinou e ainda não informou o celular já tem os envios padrão,
-  // mas fica de fora até salvar o número.
   const users = await mongoDb.find<any[]>('users', {
     premium: true,
     'whatsConfig.phone': { $nin: ['', null] },
@@ -305,8 +260,6 @@ export async function runScheduleTick(date: Date = new Date()): Promise<{ sent: 
       const { dateKey } = localNow(timezone, date)!;
       const lastSentField = `whatsLastSent.${config.type}`;
 
-      // Marca ANTES de enviar e só segue se foi este tick que marcou — garante
-      // um envio por dia mesmo com dois ticks/workers concorrentes.
       const claim = await mongoDb.updateOne(
         'users',
         { userId: user.userId, [lastSentField]: { $ne: dateKey } },
@@ -326,9 +279,6 @@ export async function runScheduleTick(date: Date = new Date()): Promise<{ sent: 
         const chatId = await wahaService.findChatId(phone);
         if (!chatId) throw new Error('phone is not on WhatsApp');
 
-        // A primeira mensagem decide: se falhar, nada foi enviado e o envio é
-        // tentado de novo no próximo minuto. As seguintes, se falharem, ficam
-        // só no log — repetir tudo duplicaria o que já chegou.
         const [first, ...rest] = message.parts;
         await sendPart(chatId, first);
         for (const part of rest) {
@@ -337,11 +287,9 @@ export async function runScheduleTick(date: Date = new Date()): Promise<{ sent: 
             logger.warn({ userId: user.userId, type: config.type, error: error.message }, 'Uma das mensagens do envio falhou');
           });
         }
-        // Só depois de enviado: marca o verbo como lido, pro próximo ser outro.
         if (message.readVerbs) {
           await mongoDb.updateOne('users', { userId: user.userId }, { $set: { whatsReadVerbs: message.readVerbs } });
         }
-        // Guarda na conversa do dia, pro Don saber ao que o aluno está respondendo.
         await appendToConversation(user.userId, dateKey, [
           { role: 'assistant', content: message.parts.map((part) => part.text).join('\n\n') },
         ]);
@@ -350,7 +298,6 @@ export async function runScheduleTick(date: Date = new Date()): Promise<{ sent: 
         logger.info({ userId: user.userId, type: config.type }, 'WhatsApp agendado enviado');
       } catch (error: any) {
         failed++;
-        // Desfaz a marca pra tentar de novo no próximo minuto (dentro da tolerância).
         await mongoDb.updateOne(
           'users',
           { userId: user.userId, [lastSentField]: dateKey },
@@ -359,7 +306,6 @@ export async function runScheduleTick(date: Date = new Date()): Promise<{ sent: 
         logger.error({ userId: user.userId, type: config.type, error: error.message }, 'Falha no WhatsApp agendado');
       }
 
-      // Pausa aleatória entre envios: rajada de mensagens é padrão de spam.
       await randomPause();
     }
   }

@@ -16,8 +16,8 @@ export default function TermsPage() {
       <h2>1. O serviço</h2>
       <p>
         O {COMPANY.product} é uma plataforma de estudo de italiano com lições baseadas em livros e conversação
-        com o Don Italiano, um assistente de inteligência artificial. No plano Premium, o Don também envia
-        mensagens e conversa com você pelo WhatsApp.
+        com o Don Italiano, um assistente de inteligência artificial, no site e pelo WhatsApp. O serviço é pago: o
+        acesso exige uma assinatura ativa.
       </p>
 
       <h2>2. Conta</h2>
@@ -34,14 +34,15 @@ export default function TermsPage() {
         substitui um professor ou uma certificação oficial de idioma.
       </p>
 
-      <h2>4. Plano Premium e pagamento</h2>
+      <h2>4. Assinatura e pagamento</h2>
       <ul>
         <li>
-          O plano Premium custa {PREMIUM_PRICE} por mês, com os primeiros {TRIAL_DAYS} dias grátis. A cobrança é
+          A assinatura custa {PREMIUM_PRICE} por mês, com os primeiros {TRIAL_DAYS} dias grátis. O acesso é
+          liberado depois que conferimos a assinatura. A cobrança é
           recorrente e feita pelo Mercado Pago; não armazenamos os dados do seu cartão.
         </li>
         <li>
-          Você pode cancelar a assinatura a qualquer momento pelo Mercado Pago. O acesso Premium vale até o fim do
+          Você pode cancelar a assinatura a qualquer momento pelo Mercado Pago. O acesso vale até o fim do
           período já pago.
         </li>
         <li>
@@ -54,11 +55,11 @@ export default function TermsPage() {
       <h2>5. Mensagens no WhatsApp</h2>
       <ul>
         <li>
-          Só enviamos mensagens para o número que você cadastrar na página Configurar WhatsApp, nos dias e horários
-          que você escolher.
+          O celular é obrigatório para usar o serviço. As mensagens do Don chegam nos dias e horários que você
+          escolher na página Configurar WhatsApp, e a nossa equipe pode falar com você por esse número.
         </li>
         <li>
-          Você pode parar os envios a qualquer momento, desligando-os na mesma página ou removendo o número.
+          Você pode parar os envios a qualquer momento, desligando-os na mesma página ou escrevendo para {email}.
         </li>
         <li>As mensagens trocadas com o Don são usadas para responder e corrigir você (veja a <Link to="/privacidade">política de privacidade</Link>).</li>
       </ul>
@@ -67,7 +68,7 @@ export default function TermsPage() {
       <p>Você concorda em não:</p>
       <ul>
         <li>usar o serviço para fins ilegais, ofensivos ou para assediar outras pessoas;</li>
-        <li>tentar acessar contas ou dados de outros usuários, ou burlar o pagamento do plano Premium;</li>
+        <li>tentar acessar contas ou dados de outros usuários, ou burlar o pagamento da assinatura;</li>
         <li>copiar, revender ou redistribuir o conteúdo das lições;</li>
         <li>sobrecarregar o serviço com uso automatizado ou abusivo.</li>
       </ul>

@@ -1,12 +1,7 @@
 import { z } from 'zod/v3';
 
-// Temas da lição + uma descrição curta de cada um. A descrição vai na pergunta
-// do dia do WhatsApp e é o conteúdo que o Don usa na conversa sobre o tema
-// (no lugar da lição inteira), então precisa ser completa, mas simples.
 export const LessonThemesSchema = z.object({
     themes: z.array(z.object({
-        // "italianName" (e não "theme") deixa claro pro modelo que o nome é em
-        // italiano: com "theme" ele copiava os títulos em português da lição.
         italianName: z.string(),
         description: z.string(),
     })),

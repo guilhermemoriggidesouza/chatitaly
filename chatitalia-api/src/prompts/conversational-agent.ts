@@ -5,17 +5,9 @@ import { buildStudentAddressSection } from "./student-address"
 import { buildLanguageSection, isMixedLanguageLevel } from "./language-mix"
 import { SystemPrompt } from "../infra/llm"
 
-// Aluno praticando no tema (tem themeId+lessonId, não é pergunta): recebe a
-// lição inteira pra ancorar a fala e a pergunta final (no fim de "response")
-// no conteúdo real.
 export const ConversationalAgentSchema = FinalResponse;
 export type ConversationalAgentType = FinalResponseType;
 
-// A1/A2 COM erro: em vez de uma pergunta aberta (que travava o iniciante), o
-// Don termina pedindo pro aluno FALAR a frase dele corrigida. Sem erro (ou
-// B1+), termina com pergunta. Decidido aqui pela lista de erros, não pelo
-// modelo. O modelo só copia a frase em "repeat"; o pedido ("Agora é a sua
-// vez, fale: ...") é montado no node.
 export const isRepeatMode = (level: string | undefined, errors: ErrorsState | undefined): boolean =>
     isMixedLanguageLevel(level) && (errors?.length ?? 0) > 0;
 
@@ -26,16 +18,12 @@ export const ConversationalRepeatSchema = z.object({
 });
 export type ConversationalRepeatType = z.infer<typeof ConversationalRepeatSchema>;
 
-// Few-shots da frase pra repetir: a frase do aluno corrigida, palavra por palavra.
 const REPEAT_EXAMPLES = [
     `student: "io sono venti anni" -> repeat: "Ho venti anni"`,
     `student: "ieri ho andato al mercato con mia madre" -> repeat: "Ieri sono andato al mercato con mia madre"`,
     `student: "la problema è grande" -> repeat: "Il problema è grande"`,
 ];
 
-// Few-shots da pergunta final: boa = fica no tema, parte do que o aluno
-// acabou de dizer e faz ele praticar o vocabulário/gramática do tema falando
-// da própria vida.
 const QUESTION_EXAMPLES = [
     `theme "la famiglia", student: "Ho due fratelli e una sorella" -> question: "Chi è il più grande, e che lavoro fa?"`,
     `theme "il cibo", student: "Mi piace molto la pizza" -> question: "Che cosa metti sulla tua pizza preferita?"`,
@@ -44,9 +32,6 @@ const QUESTION_EXAMPLES = [
     `theme "i numeri e l'età", student: "Ho trenta anni" -> question: "Quanti anni hanno i tuoi genitori?"`,
 ];
 
-// Parte fixa primeiro (persona, regras, conteúdo do tema): é ela que fica no cache de
-// prompt. O que muda a cada mensagem (fala do aluno, erros, troca de tema)
-// vai em `dynamic`, depois.
 export const buildConversationalSystemPrompt = (
     errors: ErrorsState,
     finalConsiderations: string,
@@ -57,7 +42,6 @@ export const buildConversationalSystemPrompt = (
 ): SystemPrompt => {
     const level = (current?.level || "A1").toUpperCase();
     const theme = current?.theme || "—";
-    // Com ou sem erros a resposta tem outra forma — decidido aqui, não pelo modelo.
     const hasErrors = (errors?.length ?? 0) > 0;
     const repeatMode = isRepeatMode(current?.level, errors);
     const closing = repeatMode

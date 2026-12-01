@@ -2,14 +2,10 @@ import { Embeddings } from '@langchain/core/embeddings';
 import { rag } from '../config';
 import logger from '../logger';
 
-// Embeddings locais (transformers.js): sem API/chave, sem custo por token.
-// Modelo multilíngue (100+ línguas, inclui italiano e português) — serve
-// tanto pro conteúdo do livro (italiano) quanto pra fala do aluno (PT/IT).
 let embedderPromise: Promise<any> | null = null;
 
 async function getEmbedder() {
   if (!embedderPromise) {
-    // import dinâmico: @xenova/transformers é ESM-only.
     embedderPromise = import('@xenova/transformers').then(({ pipeline }) =>
       pipeline('feature-extraction', rag.embeddingModel, { quantized: true }),
     );
@@ -43,8 +39,6 @@ export class EmbeddingsService {
 
 export const embeddings = new EmbeddingsService();
 
-// Adapter pro formato que o Neo4jVectorStore (langchain) espera. É só isso:
-// embedDocuments/embedQuery em cima do mesmo EmbeddingsService de sempre.
 export class LangChainEmbeddings extends Embeddings {
   constructor() {
     super({});

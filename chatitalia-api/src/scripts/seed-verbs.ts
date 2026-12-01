@@ -4,13 +4,6 @@ import { VERBS_SEED } from '../data/verbs-seed';
 import { mongoDb } from '../infra/mongodb';
 import logger from '../logger';
 
-// Sincroniza a collection `verbs` com data/verbs-seed.ts: insere os verbos
-// que ainda não existem (pelo infinitivo) e grava em todos o campo `order`,
-// que é a posição na lista (do mais usado para o menos usado). Não apaga
-// nada nem mexe nos outros campos dos que já existem, então pode rodar
-// quantas vezes quiser.
-//   local:    npm run verbs:seed
-//   produção: docker compose -f docker-compose.prod.yml exec api node dist/scripts/seed-verbs.js
 async function seedVerbs() {
   await mongoDb.connect();
 

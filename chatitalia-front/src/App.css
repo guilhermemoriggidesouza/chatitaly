@@ -1,10 +1,3 @@
-/*
- * PALETA / DESIGN NOTE (para humanos e IAs que editarem este arquivo):
- * As cores principais do produto são VERDE, VERMELHO e BRANCO — as cores da
- * bandeira da Itália. Ao criar novos componentes, use estes tokens e mantenha
- * essa identidade: verde (--green-italia*), vermelho (--red-*) e branco (--bg)
- * como base; preto/cinza apenas para texto e sombras neutras.
- */
 :root {
   --bg: #ffffff;
   --surface: #f7f7f7;
@@ -21,12 +14,9 @@
   --shadow-red: rgba(255, 93, 93, 0.3);
   --shadow-red-soft: rgba(247, 166, 166, 0.18);
   --shadow-black: rgba(0, 0, 0, 0.08);
-  /* Verde da bandeira da Itália */
   --green-italia: #009246;
   --green-italia-hover: #007a3b;
   --green-italia-soft: #e6f4ec;
-  /* Tipografia (ver CLAUDE.md): títulos e marca em Bricolage Grotesque 800
-   * com letras mais juntas; o resto do texto em DM Sans. */
   --font-heading: 'Bricolage Grotesque', 'DM Sans', 'Segoe UI', sans-serif;
   --font-heading-tracking: -0.02em;
   --font-sans: 'DM Sans', 'Segoe UI', sans-serif;
@@ -55,9 +45,6 @@ svg {
   font: inherit;
 }
 
-/* Títulos e nome da marca: Bricolage Grotesque ExtraBold, letras mais
- * juntas. Regras mais específicas podem mudar tamanho e espaçamento (ex.:
- * rótulos em caixa alta), mas a fonte é sempre esta. */
 h1,
 h2,
 h3,
@@ -82,7 +69,6 @@ img {
   background: var(--bg);
 }
 
-/* ---------- Navbar ---------- */
 .navbar {
   position: sticky;
   top: 0;
@@ -142,7 +128,6 @@ img {
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Cadeado dos recursos de assinante, nos links do menu. */
 .navbar-lock {
   margin-left: 6px;
   vertical-align: -2px;
@@ -182,7 +167,6 @@ img {
   background: var(--surface-soft);
 }
 
-/* Hamburger button (mobile only) */
 .navbar-toggle {
   display: none;
   flex-direction: column;
@@ -218,7 +202,6 @@ img {
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Mobile drawer */
 .navbar-drawer {
   position: relative;
   z-index: 2;
@@ -427,8 +410,6 @@ img {
 
 .pep-talk {
   width: min(90vw, 640px);
-  /* Espaço até o fim da tela: no celular o cartão encostava (e cortava) no
-     rodapé do navegador. Soma a área segura do iPhone (barra de gestos). */
   margin: 0 auto calc(48px + env(safe-area-inset-bottom));
   padding: 18px 22px;
   border-radius: 18px;
@@ -452,7 +433,6 @@ img {
   line-height: 1.55;
 }
 
-/* Barra de progresso dentro do painel "Contexto da conversa" (canto direito) */
 .learning-context-progress {
   display: grid;
   gap: 6px;
@@ -935,7 +915,6 @@ img {
   font-size: clamp(2rem, 4vw, 3.4rem);
 }
 
-/* Barra de ação que acompanha o scroll da lição (fica logo abaixo da navbar) */
 .lesson-action-bar {
   position: sticky;
   top: 62px;
@@ -1015,7 +994,6 @@ img {
   color: #287044;
 }
 
-/* Barra de progresso da lição (por temas) */
 .lesson-progress-block {
   margin: 18px 0 28px;
   padding: 18px 20px;
@@ -1175,7 +1153,6 @@ img {
   background: rgba(0, 0, 0, 0.03);
 }
 
-/* Carregando (lista de lições e conteúdo): spinner vermelho + texto. */
 .lesson-loading {
   display: flex;
   align-items: center;
@@ -1283,7 +1260,7 @@ img {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 58%; /* place overlapping lower part of the Don image */
+  top: 58%;
   z-index: 30;
   display: grid;
   justify-items: center;
@@ -1335,7 +1312,6 @@ img {
   box-shadow: 0 8px 20px var(--shadow-red);
 }
 
-/* Modal de "tema concluído" — fica por cima de tudo, inclusive do modal do Don */
 .model-gate {
   position: fixed;
   inset: 0;
@@ -1490,7 +1466,6 @@ img {
   border-color: rgba(0, 146, 70, 0.55);
 }
 
-/* Loading spinner */
 .loading-spinner {
   display: inline-block;
   vertical-align: middle;
@@ -1507,7 +1482,6 @@ img {
   to { transform: rotate(360deg); }
 }
 
-/* Disabled button state */
 .record-button[disabled],
 .record-button.is-loading {
   opacity: 0.65;
@@ -1587,7 +1561,6 @@ img {
   }
 }
 
-/* Tablet / small laptop: stack the lesson library vertically */
 @media (max-width: 980px) {
   .lesson-library {
     display: flex;
@@ -1714,11 +1687,6 @@ img {
   }
 }
 
-/* =========================================================================
-   Landing page (rota "/")
-   Cores: branco (primária) · vermelho (secundária) · verde (terciária) ·
-   preto para textos — as cores da bandeira da Itália.
-   ========================================================================= */
 .lp {
   position: relative;
   width: 100%;
@@ -1741,7 +1709,6 @@ img {
   );
 }
 
-/* Header */
 .lp-header {
   display: flex;
   align-items: center;
@@ -1764,7 +1731,7 @@ img {
 .lp-brand img {
   height: 32px;
   width: auto;
-  flex-shrink: 0; /* no Safari do iOS o flex achatava o logo */
+  flex-shrink: 0;
 }
 
 .lp-header-nav {
@@ -1783,7 +1750,6 @@ img {
   color: var(--red-lesson-text);
 }
 
-/* Buttons */
 .lp-btn {
   display: inline-flex;
   align-items: center;
@@ -1837,7 +1803,6 @@ img {
   font-size: 1.05rem;
 }
 
-/* Hero */
 .lp-hero {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -1898,7 +1863,6 @@ img {
   font-size: 0.9rem;
 }
 
-/* Sections */
 .lp-section {
   max-width: 1180px;
   margin: 0 auto;
@@ -1950,7 +1914,6 @@ img {
   font-size: 0.95rem;
 }
 
-/* WhatsApp (premium) e planos na landing */
 .lp-whatsapp {
   text-align: center;
 }
@@ -1991,7 +1954,6 @@ img {
   justify-content: center;
 }
 
-/* Don Italiano highlight */
 .lp-don {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -2025,7 +1987,6 @@ img {
   font-size: 1rem;
 }
 
-/* Final CTA */
 .lp-final {
   text-align: center;
   padding: 72px 24px;
@@ -2037,10 +1998,6 @@ img {
   font-weight: 800;
 }
 
-/* =========================================================================
-   Don no WhatsApp: peças da landing e da página de venda (/don-no-whatsapp).
-   Mobile first; o verde fica nos detalhes do WhatsApp, os botões são vermelhos.
-   ========================================================================= */
 .lp-brand-link {
   text-decoration: none;
 }
@@ -2050,7 +2007,6 @@ img {
   font-weight: 700;
 }
 
-/* Vídeo do anúncio numa moldura de celular */
 .wa-video {
   width: min(100%, 300px);
   margin: 0 auto;
@@ -2069,7 +2025,6 @@ img {
   object-fit: cover;
 }
 
-/* Como funciona: passos numerados + vídeo ou conversa de exemplo */
 .sp-solution {
   text-align: center;
 }
@@ -2132,7 +2087,6 @@ img {
   font-size: 0.95rem;
 }
 
-/* Conversa de exemplo com cara de WhatsApp */
 .wa-chat {
   width: 100%;
   max-width: 400px;
@@ -2205,7 +2159,6 @@ img {
   font-weight: 700;
 }
 
-/* "Não acredita? Prove": seção + modal do teste de 1 dia */
 .wa-trial {
   text-align: center;
 }
@@ -2377,7 +2330,6 @@ img {
   transform: none;
 }
 
-/* Relatos */
 .testimonials {
   display: grid;
   gap: 20px;
@@ -2436,7 +2388,6 @@ img {
   font-size: 0.85rem;
 }
 
-/* Oferta (só o premium) e plano gratuito como coadjuvante */
 .sp-offer {
   max-width: 460px;
   margin: 0 auto;
@@ -2446,7 +2397,6 @@ img {
   opacity: 0.92;
 }
 
-/* "E ainda tem mais": extras em lista compacta */
 .lp-extras-grid {
   display: grid;
   gap: 12px;
@@ -2475,7 +2425,6 @@ img {
   line-height: 1.55;
 }
 
-/* Perguntas frequentes */
 .sp-faq-list {
   display: grid;
   gap: 10px;
@@ -2524,7 +2473,6 @@ img {
   line-height: 1.6;
 }
 
-/* Página de obrigado: celular do WhatsApp logo depois de assinar */
 .thanks-setup {
   display: flex;
   flex-direction: column;
@@ -2636,12 +2584,10 @@ img {
   }
 }
 
-/* Área escondida nas gravações do Clarity: o wrapper não entra no layout. */
 .clarity-masked {
   display: contents;
 }
 
-/* Aviso de cookies (LGPD): faixa presa embaixo, até a pessoa escolher. */
 .cookie-consent {
   position: fixed;
   right: 12px;
@@ -2733,8 +2679,6 @@ img {
   }
 }
 
-/* Footer */
-/* Rodapé do site (landing e páginas institucionais) */
 .site-footer {
   border-top: 1px solid rgba(0, 0, 0, 0.08);
   padding: 32px 16px 24px;
@@ -2784,7 +2728,6 @@ img {
   font-size: 0.8rem;
 }
 
-/* Aviso de que o CELI é só referência (sem vínculo oficial). */
 .site-footer-disclaimer {
   max-width: 1180px;
   margin: 8px auto 0;
@@ -2810,7 +2753,6 @@ img {
   }
 }
 
-/* Páginas institucionais (quem somos, termos, privacidade) */
 .legal-shell {
   min-height: 100vh;
   display: flex;
@@ -2923,9 +2865,6 @@ img {
   }
 }
 
-/* ---------- Verbos (conjugação de verbos regulares) ----------
- * MOBILE FIRST: os estilos base são do celular; telas maiores entram pelos
- * `@media (min-width: ...)` no fim do bloco. */
 .verbs-page {
   display: flex;
   flex-direction: column;
@@ -2966,7 +2905,6 @@ img {
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  /* 16px evita o zoom automático do iOS ao focar o campo. */
   font-size: 1rem;
 }
 
@@ -2994,7 +2932,6 @@ img {
   font-weight: 600;
 }
 
-/* Lista rolável: no celular mostra ~4 verbos e rola dentro da própria caixa. */
 .verbs-list {
   list-style: none;
   margin: 0;
@@ -3098,7 +3035,6 @@ img {
   margin-top: 12px;
 }
 
-/* Abre a colinha "O que cada tempo significa". */
 .verbs-help {
   display: inline-flex;
   align-items: center;
@@ -3124,7 +3060,6 @@ img {
   flex-shrink: 0;
 }
 
-/* Leva pro cartão do verbo (página de print). */
 .verbs-card-link {
   display: inline-flex;
   align-items: center;
@@ -3145,7 +3080,6 @@ img {
   color: var(--red-lesson-text);
 }
 
-/* Radical em peso normal; conjugação em negrito e verde. */
 .verbs-form {
   color: var(--text);
   font-weight: 400;
@@ -3157,7 +3091,6 @@ img {
   font-weight: 800;
 }
 
-/* Abas dos modos: rolam na horizontal no celular, sem quebrar a página. */
 .verbs-moods {
   display: flex;
   gap: 8px;
@@ -3222,7 +3155,6 @@ img {
   text-transform: uppercase;
 }
 
-/* Nome do tempo em italiano, embaixo do nome em português. */
 .verbs-tense-original {
   margin: 2px 0 10px;
   color: var(--muted);
@@ -3258,7 +3190,6 @@ img {
   overflow-wrap: anywhere;
 }
 
-/* Modal da colinha dos tempos. No celular sobe como uma folha presa embaixo. */
 .tense-guide {
   width: 100%;
   max-width: 100%;
@@ -3391,7 +3322,6 @@ img {
     padding: 32px 24px 64px;
   }
 
-  /* Em telas maiores o modal vira uma caixa centralizada. */
   .tense-guide {
     width: min(92vw, 680px);
     margin: auto;
@@ -3443,10 +3373,6 @@ img {
   }
 }
 
-/* ---------- Cartão do verbo (página pra print / WhatsApp) ----------
- * O cartão tem proporção 9:16 e TUDO dentro dele é medido em `cqw` (% da
- * largura do próprio cartão), então ele encolhe ou cresce inteiro, igual a
- * uma imagem, e sempre cabe numa tela só pro print. */
 body:has(.verb-card-page) .navbar,
 body:has(.verb-card-page) .floating-actions {
   display: none;
@@ -3466,7 +3392,6 @@ body:has(.verb-card-page) .floating-actions {
 
 .verb-card {
   container-type: inline-size;
-  /* Cabe na largura E na altura da tela (largura = altura x 9/16). */
   width: min(100%, 540px, calc((100dvh - 24px) * 0.5625));
   aspect-ratio: 9 / 16;
   display: flex;
@@ -3537,7 +3462,6 @@ body:has(.verb-card-page) .floating-actions {
   font-size: 3.8cqw;
 }
 
-/* Os 4 tempos principais ocupam 2 linhas; a seção de pedir/instrução, 1. */
 .verb-card-tenses {
   flex: 2;
   display: grid;
@@ -3620,8 +3544,6 @@ body:has(.verb-card-page) .floating-actions {
   font-weight: 800;
 }
 
-/* ---------- Convite do WhatsApp (modal em qualquer tela) ----------
- * Mobile first: no celular sobe como folha presa embaixo. */
 .wa-invite {
   width: 100%;
   max-width: 100%;
@@ -3718,7 +3640,6 @@ body:has(.verb-card-page) .floating-actions {
   outline-offset: 2px;
 }
 
-/* Aviso de recurso premium pra quem não é assinante (verbos, configurar WhatsApp). */
 .premium-required-page {
   display: flex;
   align-items: center;
@@ -3777,7 +3698,285 @@ body:has(.verb-card-page) .floating-actions {
   outline-offset: 2px;
 }
 
-/* ---------- Configurar WhatsApp (premium) ---------- */
+.premium-required button.premium-required-cta {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.premium-required-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 44px;
+  color: var(--red-lesson-text);
+  font-weight: 600;
+}
+
+.phone-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.phone-consent input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--red-vivid);
+}
+
+.phone-consent a {
+  color: var(--red-lesson-text);
+  font-weight: 600;
+}
+
+.onboarding-motivations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding-motivations legend {
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.onboarding-motivations small {
+  color: var(--muted);
+}
+
+.onboarding-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.onboarding-option:has(input:checked) {
+  border-color: var(--red-vivid);
+  background: var(--surface-soft);
+}
+
+.onboarding-option:has(input:focus-visible) {
+  outline: 2px solid var(--red-vivid);
+  outline-offset: 2px;
+}
+
+.onboarding-option input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--red-vivid);
+}
+
+.tutorial {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.tutorial::backdrop {
+  background: transparent;
+}
+
+.tutorial-spot {
+  position: absolute;
+  border: 3px solid var(--red-vivid);
+  border-radius: 18px;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+}
+
+.tutorial-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.tutorial-card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  max-height: 88%;
+  padding: 22px 20px 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow-y: auto;
+}
+
+.tutorial-card > * {
+  flex-shrink: 0;
+}
+
+.tutorial-card h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  outline: none;
+}
+
+.tutorial-card p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.tutorial-count {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tutorial-shot {
+  width: 100%;
+  max-height: 190px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.tutorial-card .tutorial-warning,
+.free-chat-notice {
+  padding: 12px 14px;
+  border: 1px solid var(--red-soft);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.tutorial-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.tutorial-primary,
+.tutorial-secondary {
+  flex: 1;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutorial-primary {
+  background: var(--red-vivid);
+  color: #fff;
+}
+
+.tutorial-primary:hover {
+  background: var(--red-vivid-hover);
+}
+
+.tutorial-secondary {
+  border-color: var(--red-soft);
+  background: var(--bg);
+  color: var(--red-lesson-text);
+}
+
+.tutorial-primary:focus-visible,
+.tutorial-secondary:focus-visible,
+.lesson-help-button:focus-visible {
+  outline: 2px solid var(--red-vivid);
+  outline-offset: 2px;
+}
+
+@media (min-width: 981px) {
+  .tutorial-card {
+    right: 32px;
+    bottom: 32px;
+    left: auto;
+    width: 440px;
+    border-radius: 22px;
+  }
+
+  .tutorial-card.is-centered {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: 520px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.lesson-help-button {
+  min-height: 44px;
+  margin: 0 0 18px;
+  padding: 8px 18px;
+  border: 1px solid var(--red-soft);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--red-lesson-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.free-chat-notice {
+  width: min(92vw, 520px);
+  margin: 0 auto;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.free-chat-notice p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.free-chat-notice a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: var(--red-vivid);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.free-chat-notice a:hover {
+  background: var(--red-vivid-hover);
+}
+
 .configure-whatsapp-page {
   display: flex;
   flex-direction: column;
@@ -3862,7 +4061,6 @@ body:has(.verb-card-page) .floating-actions {
   font-weight: 700;
 }
 
-/* Um envio (verbos ou lições): o botão deslizante e, se ligado, dias e hora. */
 .configure-whatsapp-schedule {
   display: flex;
   flex-direction: column;
@@ -3931,7 +4129,6 @@ body:has(.verb-card-page) .floating-actions {
   font-size: 0.82rem;
 }
 
-/* Sete colunas iguais: a semana inteira numa linha só, inclusive no celular. */
 .configure-whatsapp-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -3974,7 +4171,6 @@ body:has(.verb-card-page) .floating-actions {
   font-size: 0.8rem;
 }
 
-/* Botão pequeno "Testar envio", embaixo do campo do celular. */
 .configure-whatsapp-test {
   align-self: flex-start;
   min-height: 36px;
@@ -4060,7 +4256,6 @@ body:has(.verb-card-page) .floating-actions {
   outline-offset: 2px;
 }
 
-/* ---------- Obrigado por assinar (retorno do pagamento) ---------- */
 .thanks-page {
   display: flex;
   align-items: center;
@@ -4137,7 +4332,6 @@ body:has(.verb-card-page) .floating-actions {
   outline-offset: 2px;
 }
 
-/* ---------- Planos (gratuito x WhatsApp) ---------- */
 .plans-page {
   display: flex;
   flex-direction: column;
@@ -4186,7 +4380,6 @@ body:has(.verb-card-page) .floating-actions {
   box-shadow: 0 16px 36px rgba(0, 146, 70, 0.14);
 }
 
-/* Card da promoção clicável: leva pra assinatura, igual ao botão. */
 .plans-card.is-clickable {
   cursor: pointer;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
@@ -4283,7 +4476,6 @@ body:has(.verb-card-page) .floating-actions {
   }
 }
 
-/* ---------- Cancelar assinatura ---------- */
 .cancel-page {
   display: flex;
   flex-direction: column;
@@ -4388,7 +4580,6 @@ body:has(.verb-card-page) .floating-actions {
   font-weight: 600;
 }
 
-/* Modal: no celular sobe como folha presa embaixo. */
 .cancel-modal {
   width: 100%;
   max-width: 100%;
@@ -4505,7 +4696,6 @@ body:has(.verb-card-page) .floating-actions {
   }
 }
 
-/* Aviso do ErrorBoundary (páginas públicas): em vez de tela branca. */
 .error-fallback {
   min-height: 70vh;
   min-height: 70dvh;
@@ -4544,9 +4734,6 @@ body:has(.verb-card-page) .floating-actions {
   background: var(--red-vivid-hover);
 }
 
-/* ---------- Porta de entrada (/comece) ----------
- * Mobile first: chamada curta em cima e o cadastro logo abaixo, sem rolar
- * muito. Em telas maiores as duas partes ficam lado a lado. */
 .start-header {
   padding: 16px;
 }
@@ -4638,9 +4825,6 @@ body:has(.verb-card-page) .floating-actions {
   }
 }
 
-/* ---------- Prints do sistema (landing e /comece) ----------
- * Mobile first: no celular os prints ficam um embaixo do outro; em telas
- * maiores viram a colagem espalhada do hero da landing. */
 .lp-shots {
   display: grid;
   gap: 16px;
@@ -4664,7 +4848,6 @@ body:has(.verb-card-page) .floating-actions {
   object-fit: cover;
 }
 
-/* Print do WhatsApp: em pé, com cara de celular (moldura escura grossa). */
 .lp-shot-phone {
   aspect-ratio: 540 / 1068;
   width: min(100%, 300px);
@@ -4710,7 +4893,6 @@ body:has(.verb-card-page) .floating-actions {
   }
 }
 
-/* Faixa vermelha entre seções da landing. */
 .lp-band {
   background: var(--red-vivid);
   color: #fff;
@@ -4725,7 +4907,6 @@ body:has(.verb-card-page) .floating-actions {
   font-weight: 700;
 }
 
-/* /comece: seções abaixo do cadastro. */
 .start-section {
   padding: 40px 16px;
 }
@@ -4741,7 +4922,6 @@ body:has(.verb-card-page) .floating-actions {
   margin: 0;
 }
 
-/* Todos os prints no mesmo cartão 16:10, para as linhas ficarem alinhadas. */
 .start-shot-frame {
   aspect-ratio: 16 / 10;
   overflow: hidden;
@@ -4757,7 +4937,6 @@ body:has(.verb-card-page) .floating-actions {
   object-fit: cover;
 }
 
-/* Print do WhatsApp: celular em pé, centralizado no cartão. */
 .start-shot-phone .start-shot-frame {
   display: flex;
   justify-content: center;

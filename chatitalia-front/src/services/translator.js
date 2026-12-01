@@ -1,7 +1,3 @@
-// Tradução italiano -> português usando a Translator API nativa do navegador
-// (Chrome/Edge 138+). Roda 100% on-device; sem servidor nem chave de API.
-// Em navegadores sem suporte, as funções retornam null e a UI esconde o botão.
-
 let translatorPromise = null
 
 export function isTranslatorSupported() {
@@ -18,7 +14,6 @@ async function getTranslator() {
 
       if (availability === 'unavailable') return null
 
-      // Se for 'downloadable', o modelo é baixado agora (fica em cache depois).
       return window.Translator.create({
         ...options,
         monitor(monitor) {

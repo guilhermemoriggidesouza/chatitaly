@@ -1,7 +1,3 @@
-// Como o Don chama o aluno. O primeiro nome vem do cadastro (Clerk); com ele
-// o Don escolhe "ragazzo mio" ou "ragazza mia". Nome ambíguo ou sem nome:
-// chama pelo nome ou de forma neutra, sem chutar. O jeito como o próprio
-// aluno se refere a si ("sono andato/andata") vale mais que o nome.
 export const buildStudentAddressSection = (studentName?: string): string[] => {
     const firstName = studentName?.trim().split(/\s+/)[0];
     return [

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@clerk/react'
 import { COMPANY } from '../data/company'
 
-// Cabeçalho das páginas públicas de venda (landing e /don-no-whatsapp).
 function LandingHeader() {
   const { isSignedIn } = useAuth()
 

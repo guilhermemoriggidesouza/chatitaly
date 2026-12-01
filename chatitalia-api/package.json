@@ -16,6 +16,8 @@
     "books:reset:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/reset-books.ts",
     "users:assign-book": "ts-node --transpile-only src/scripts/assign-book.ts",
     "users:assign-book:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/assign-book.ts",
+    "user:premium": "ts-node --transpile-only src/scripts/grant-premium.ts",
+    "user:premium:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/grant-premium.ts",
     "users:sync-emails": "ts-node --transpile-only src/scripts/sync-emails.ts",
     "users:sync-emails:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/sync-emails.ts",
     "eval:stt": "ts-node --transpile-only src/scripts/eval-stt.ts",

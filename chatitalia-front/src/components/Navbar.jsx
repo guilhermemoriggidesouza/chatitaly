@@ -5,14 +5,12 @@ import { useUserStore } from '../stores/userStore'
 import { COMPANY } from '../data/company'
 
 const NAV_LINKS = [
-  { to: '/lesson-time', label: 'Lições' },
-  { to: '/your-time', label: 'Seu momento' },
+  { to: '/lesson-time', label: 'Lições', premium: true },
+  { to: '/your-time', label: 'Seu momento', premium: true },
   { to: '/verbs', label: 'Verbos', premium: true },
   { to: '/whatsapp', label: 'Configurar WhatsApp', premium: true },
-  // Só aparece pra quem assina.
   { to: '/cancel-subscription', label: 'Cancelar assinatura', onlyPremium: true }]
 
-// Cadeado ao lado dos recursos de assinante, pra quem ainda não assina.
 function LockIcon() {
   return (
     <svg className="navbar-lock" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="Só para assinantes">
@@ -30,7 +28,6 @@ function Navbar() {
   const links = NAV_LINKS.filter((link) => !link.onlyPremium || isPremium)
   const closeMenu = () => setIsOpen(false)
 
-  // Trava o scroll do body enquanto o drawer mobile estiver aberto.
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : ''
     return () => {

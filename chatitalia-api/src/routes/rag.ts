@@ -6,8 +6,6 @@ import { mongoDb } from '../infra/mongodb';
 
 const router = express.Router();
 
-// Ingestão do livro no banco vetorial (Neo4j). Sem auth por enquanto —
-// chamada logo depois de processar/salvar o livro (POST /pdf/process).
 router.post('/process', async (req: Request, res: Response) => {
   const { fileUri, bookId } = req.body || {};
   if (!fileUri || !bookId) {
@@ -25,11 +23,6 @@ router.post('/process', async (req: Request, res: Response) => {
   }
 });
 
-// Backfill do RAG de lição pras lições já processadas ANTES dessa feature
-// existir. Não reprocessa nada pelo LLM — só reaproveita o `lessonContent`
-// que já está salvo e indexa no Neo4j (chunking + embedding). Rodar uma vez
-// em produção depois do deploy; lições novas já são indexadas sozinhas
-// (ver queue/workers/lesson-processor.ts).
 router.post('/backfill-lessons', async (_req: Request, res: Response) => {
   try {
     const lessons = await mongoDb.find<any[]>('lessons', { status: 'PROCESSED' });

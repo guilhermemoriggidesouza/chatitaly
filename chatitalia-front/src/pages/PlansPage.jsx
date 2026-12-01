@@ -1,15 +1,10 @@
 import PlanFeatureList from '../components/PlanFeatureList'
-import { FREE_FEATURES, PAID_FEATURES, PREMIUM_PRICE, PREMIUM_PRICE_VALUE, TRIAL_DAYS } from '../data/plans'
+import { PAID_FEATURES, PREMIUM_PRICE, PREMIUM_PRICE_VALUE, TRIAL_DAYS } from '../data/plans'
 import { trackEvent } from '../services/analytics'
 
-// Link de pagamento da assinatura no Mercado Pago. Vem do ambiente
-// (VITE_MERCADO_PAGO_URL); enquanto não estiver definido, o botão fica
-// desabilitado.
 const CHECKOUT_URL = import.meta.env.VITE_MERCADO_PAGO_URL || ''
 
 export default function PlansPage() {
-  // Conversão dos anúncios: começo do checkout. A ida pro Mercado Pago espera
-  // um instante pra requisição do Pixel sair antes de a página trocar.
   const goToCheckout = () => {
     trackEvent('InitiateCheckout', { value: PREMIUM_PRICE_VALUE, currency: 'BRL' })
     setTimeout(() => {
@@ -20,30 +15,21 @@ export default function PlansPage() {
   return (
     <main className="plans-page">
       <header className="plans-header">
-        <span className="lesson-badge">Planos</span>
-        <h1>Leve o Don Italiano para o seu WhatsApp</h1>
+        <span className="lesson-badge">Assinatura</span>
+        <h1>Estude com o Don Italiano</h1>
         <p>
-          Continue estudando de graça no site ou pratique no WhatsApp com a pergunta do dia e o verbo do dia,
-          nos dias e no horário que você escolher.
+          Uma assinatura só: as lições e a conversa no site, e o verbo e a pergunta do dia no seu WhatsApp. Os
+          primeiros {TRIAL_DAYS} dias são de teste.
         </p>
       </header>
 
-      <div className="plans-grid">
-        <section className="plans-card">
-          <h2>Gratuito</h2>
-          <p className="plans-price">
-            <strong>R$ 0</strong>
-          </p>
-          <p className="plans-note">O que você já tem hoje.</p>
-          <PlanFeatureList items={FREE_FEATURES} />
-        </section>
-
+      <div className="sp-offer">
         <section
           className={`plans-card is-featured ${CHECKOUT_URL ? 'is-clickable' : ''}`}
           onClick={(event) => CHECKOUT_URL && !isOwnControl(event) && goToCheckout()}
         >
           <span className="plans-promo">{TRIAL_DAYS} dias grátis</span>
-          <h2>WhatsApp</h2>
+          <h2>Don Italiano</h2>
           <p className="plans-price">
             <strong>{PREMIUM_PRICE}</strong>
             <span>/mês</span>
@@ -59,8 +45,6 @@ export default function PlansPage() {
   )
 }
 
-// Clique em qualquer parte do card da promoção = clicar no botão. Clique no
-// próprio botão/link já é tratado por ele (não dispara duas vezes).
 function isOwnControl(event) {
   return Boolean(event.target.closest('a, button'))
 }

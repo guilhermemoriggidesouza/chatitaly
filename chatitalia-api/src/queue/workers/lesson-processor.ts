@@ -18,32 +18,8 @@ async function processLesson(jobData: LessonJobData): Promise<LessonJobResult> {
       'Processing lesson'
     );
     const lessonHash = generateLessonHash(jobData.title);
-    // Filtra pelo lessonId (único). O lessonHash não é mais único: dois livros
-    // podem ter um capítulo com o mesmo título.
     let lesson = await mongoDb.findOne('lessons', { lessonId: jobData.lessonId });
 
-    //REPROCESSAMENTO OFF
-    // if (lesson && lesson.status === 'PROCESSED') {
-    //   logger.info(
-    //     { lessonId: jobData.lessonId, existingLessonId: lesson.lessonId, lessonHash },
-    //     'Lesson already processed, skipping'
-    //   );
-
-    //   return {
-    //     lessonId: lesson.lessonId,
-    //     status: 'completed',
-    //     data: {
-    //       fileUri: lesson.fileUri,
-    //       title: lesson.title,
-    //       pages: lesson.pages,
-    //       pagesProcessed: 0,
-    //       lessonContent: lesson.lessonContent,
-    //       message: 'Lesson was already processed'
-    //     },
-    //   };
-    // }
-
-    //REPROCESSAMENTO ON
     await mongoDb.updateOne(
       'lessons',
       { lessonId: jobData.lessonId },
@@ -58,7 +34,6 @@ async function processLesson(jobData: LessonJobData): Promise<LessonJobResult> {
 
     const lessonMarkdown = await generateLessonMarkdown(lesson as unknown as Lesson, chapterText);
 
-    // Temas + descrição curta de cada um, tirados da lição pronta (já revisada).
     const themesResponse = await new LLMService().generatedStructure<LessonThemesType>(
       LESSON_THEMES_SYSTEM_PROMPT,
       lessonMarkdown,
@@ -79,7 +54,6 @@ async function processLesson(jobData: LessonJobData): Promise<LessonJobResult> {
       'Lesson generated successfully'
     );
 
-    // Update lesson status in MongoDB using lessonHash with generated content
     await mongoDb.updateOne(
       'lessons',
       { lessonId: jobData.lessonId },
@@ -102,9 +76,6 @@ async function processLesson(jobData: LessonJobData): Promise<LessonJobResult> {
       });
     }
 
-    // RAG de lição: indexa o `lessonContent` (já limpo, sem ruído de PDF) pro
-    // plain-node/conversational-node buscarem contexto do tema atual. Não
-    // trava o processamento se falhar (Neo4j fora, etc.).
     try {
       await ragService.ingest(lesson.lessonId, lessonData.lesson);
     } catch (ragError: any) {
@@ -132,7 +103,6 @@ async function processLesson(jobData: LessonJobData): Promise<LessonJobResult> {
       'Error processing lesson'
     );
 
-    // Update lesson status with error
     try {
       await mongoDb.updateOne(
         'lessons',
@@ -155,7 +125,6 @@ export async function registerWorker() {
   try {
     logger.info({ numWorkers: NUM_WORKERS }, 'Registering lesson queue processor');
 
-    // Register processor with concurrency settings
     lessonQueue.process(NUM_WORKERS, async (job) => {
       try {
         const result = await processLesson(job.data);

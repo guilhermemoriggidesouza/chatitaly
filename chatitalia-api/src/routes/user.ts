@@ -3,25 +3,25 @@ import { clerkClient, getAuth } from '@clerk/express';
 import { Webhook } from 'svix';
 import { mongoDb } from '../infra/mongodb';
 import { normalizePhone } from '../infra/waha';
+import { checkPhone } from '../services/phone-check';
+import { describeMotivations, parseMotivations } from '../data/motivations';
 import { Lesson } from '../infra/models/lesson';
 import { Lesson as lessonUser, WhatsConfig } from '../infra/models/user';
 import { DEFAULT_WHATS_CONFIGS, DEFAULT_WHATS_TIMEZONE } from '../services/whatsapp-schedule';
 import { requireAuth, requireSelf } from '../middleware/auth';
+import { requirePremium } from '../middleware/access';
 import logger from '../logger';
 import { addAdminNotification } from '../queue/queues/whatsapp';
 import { levelsForBook } from '../data/book-levels'
 
 const router = express.Router();
 
-// E-mail principal de um usuário no formato do webhook do Clerk (snake_case).
 function primaryEmailFromWebhook(data: any): string | undefined {
     const emails: any[] = data?.email_addresses ?? []
     const primary = emails.find((item) => item.id === data?.primary_email_address_id) ?? emails[0]
     return primary?.email_address?.toLowerCase() || undefined
 }
 
-// Webhook do Clerk (eventos `user.created` e `user.updated`). Não tem sessão
-// de usuário: a autenticidade é garantida pela assinatura Svix, verificada abaixo.
 router.post('/create', async (req: Request, res: Response) => {
     const secret = process.env.CLERK_WEBHOOK_SECRET
     if (!secret) {
@@ -47,7 +47,6 @@ router.post('/create', async (req: Request, res: Response) => {
         return
     }
 
-    // Aluno trocou o e-mail no Clerk: atualiza a cópia na nossa base.
     if (evt.type === 'user.updated') {
         const email = primaryEmailFromWebhook(evt.data)
         if (email) await mongoDb.updateOne('users', { userId: evt.data.id }, { $set: { email } })
@@ -65,14 +64,10 @@ router.post('/create', async (req: Request, res: Response) => {
 
     const existing = await mongoDb.findOne('users', { userId: data.id })
     if (existing) {
-        // 2xx para o Clerk não ficar reenviando o webhook.
         res.status(200).send({ message: 'user already saved' })
         return
     }
 
-    // Livro inicial = o primeiro livro cadastrado NESTE banco (o de nível A1).
-    // Nunca um id fixo no código: o id muda de um ambiente pro outro e o
-    // usuário nasceria sem nenhuma lição.
     const books = await mongoDb.find<any[]>('books', {})
     const [firstBook] = books
         .slice()
@@ -84,9 +79,6 @@ router.post('/create', async (req: Request, res: Response) => {
 
     const lessons = bookId ? await mongoDb.find<Lesson[]>('lessons', { bookId }) : []
 
-    // Celular informado no cadastro do Clerk: já fica salvo como o WhatsApp
-    // do aluno. Sem premium ninguém fala com ele; ao assinar, a ativação
-    // aproveita o número e liga os envios padrão.
     const clerkPhone = (data.phone_numbers ?? []).find((item: any) => item.id === data.primary_phone_number_id)
         ?? data.phone_numbers?.[0]
     const phone = normalizePhone(clerkPhone?.phone_number)
@@ -106,9 +98,7 @@ router.post('/create', async (req: Request, res: Response) => {
     res.status(201).send({ success: true })
 
 })
-// Lições do usuário autenticado (com o progresso dele). O markdown de cada
-// lição não vem aqui — é buscado sob demanda em GET /pdf/lessons/:lessonId.
-router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
+router.get('/lessons', requireAuth(), requirePremium(), async (req: Request, res: Response) => {
     try {
         const { userId } = getAuth(req)
         const user = await mongoDb.findOne('users', { userId })
@@ -127,13 +117,10 @@ router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
             bookId: user.bookId,
             lessonId: { $in: userLessonIds },
         })
-        // Ordena pela `order` da collection `lessons` (fonte da verdade). A
-        // ordem do array `user.lessons` pode estar errada em usuários antigos.
         const orderedLessons = [...lessons].sort(
             (a: any, b: any) => (a.order ?? 0) - (b.order ?? 0)
         )
 
-        // Todos os temas das lições do usuário, agrupados por lição.
         const allThemes = await mongoDb.find<any[]>('themes', {
             lessonId: { $in: lessons.map((lesson: any) => lesson.lessonId) },
         })
@@ -143,7 +130,7 @@ router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
         }
 
         const lessonsWithProgress = orderedLessons.map((lesson: any) => {
-            const { lessonContent, ...rest } = lesson // `rest` já carrega `order`
+            const { lessonContent, ...rest } = lesson
             const userLesson = userLessonsById[lesson.lessonId]
             const finalConsiderations = userLesson?.finalConsiderations ?? null
 
@@ -187,9 +174,7 @@ router.get('/:userId', requireAuth(), requireSelf('userId', 'params'), async (re
     res.json(user)
 })
 
-// Refazer lição: limpa as considerações finais e o progresso de temas
-// da lição para aquele usuário, deixando-a disponível para ser refeita.
-router.post('/:userId/lessons/:lessonId/reset', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
+router.post('/:userId/lessons/:lessonId/reset', requireAuth(), requireSelf('userId', 'params'), requirePremium(), async (req: Request, res: Response) => {
     const { userId, lessonId } = req.params
 
     const result = await mongoDb.updateOne('users',
@@ -211,10 +196,7 @@ router.post('/:userId/lessons/:lessonId/reset', requireAuth(), requireSelf('user
     res.status(200).send({ userId, lessonId, reset: true })
 })
 
-// Troca o livro (nível) do usuário. O progresso dos outros níveis fica salvo
-// em `user.lessons`: só entram as lições do livro novo que ainda não estão lá.
-// Voltar pra um nível já estudado mostra o progresso de antes.
-router.post('/:userId/book', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
+router.post('/:userId/book', requireAuth(), requireSelf('userId', 'params'), requirePremium(), async (req: Request, res: Response) => {
     const { userId } = req.params
     const bookId = String(req.body?.bookId ?? '')
 
@@ -230,8 +212,6 @@ router.post('/:userId/book', requireAuth(), requireSelf('userId', 'params'), asy
     }
 
     const lessons = await mongoDb.find<Lesson[]>('lessons', { bookId })
-    // Um livro por nível: trocar de livro também troca o nível do aluno (é o
-    // nível que define a complexidade do Don e a referência do CELI).
     const [level] = await levelsForBook(bookId)
 
     const user = await mongoDb.findOne('users', { userId })
@@ -260,10 +240,58 @@ router.post('/:userId/book', requireAuth(), requireSelf('userId', 'params'), asy
     res.status(200).send({ userId, bookId, lessonsCount: lessons.length })
 })
 
-// Ativa o premium do usuário e avisa o admin no WhatsApp com o e-mail dele.
-// É o que a página /enable-premium chama quando o aluno volta do
-// pagamento. A assinatura NÃO é conferida aqui: o admin confere no Mercado
-// Pago e, se não bater, remove `premium` do usuário no banco.
+router.put('/:userId/onboarding', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
+    const { userId } = req.params
+
+    const motivations = parseMotivations(req.body?.motivations, req.body?.motivationOther)
+    if (!motivations) {
+        res.status(400).send({ message: 'invalid motivations' })
+        return
+    }
+
+    const user = await mongoDb.findOne('users', { userId })
+    if (!user) {
+        res.status(404).send({ message: 'user not found' })
+        return
+    }
+
+    const changes: Record<string, any> = { motivations: motivations.ids, motivationOther: motivations.other }
+
+    if (!user.whatsConfig?.phone) {
+        const phone = normalizePhone(req.body?.phone)
+        if (!phone) {
+            res.status(400).send({ message: 'invalid phone' })
+            return
+        }
+        if (req.body?.consent !== true) {
+            res.status(400).send({ message: 'consent is required' })
+            return
+        }
+        const problem = await checkPhone(phone, userId)
+        if (problem) {
+            res.status(problem.status).send({ message: problem.message })
+            return
+        }
+
+        const whatsConfig: WhatsConfig = {
+            phone,
+            timezone: user.whatsConfig?.timezone || DEFAULT_WHATS_TIMEZONE,
+            configs: user.whatsConfig?.configs ?? null,
+        }
+        changes.whatsConfig = whatsConfig
+        changes.contactConsentAt = new Date().toISOString()
+    }
+
+    await mongoDb.updateOne('users', { userId }, { $set: changes })
+    res.status(200).send({ saved: true })
+})
+
+router.post('/:userId/tutorial', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
+    const { userId } = req.params
+    await mongoDb.updateOne('users', { userId }, { $set: { tutorialSeenAt: new Date().toISOString() } })
+    res.status(200).send({ seen: true })
+})
+
 router.post('/:userId/premium', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
     const { userId } = req.params
 
@@ -272,51 +300,48 @@ router.post('/:userId/premium', requireAuth(), requireSelf('userId', 'params'), 
         res.status(404).send({ message: 'user not found' })
         return
     }
-
-    // Quem ainda não tinha envios configurados já ganha o padrão (seg a sex,
-    // verbo às 8:00 e pergunta às 8:30). Sem celular salvo, o agendador
-    // espera ele informar o número.
-    const whatsConfig: WhatsConfig | undefined = user.whatsConfig?.configs?.length
-        ? undefined
-        : {
-            phone: user.whatsConfig?.phone ?? '',
-            timezone: user.whatsConfig?.timezone || DEFAULT_WHATS_TIMEZONE,
-            configs: DEFAULT_WHATS_CONFIGS,
-        }
-
-    // Só quem estava sem premium é atualizado — e só essa chamada avisa o
-    // admin. Recarregar a página (ou chamada duplicada) não manda de novo.
-    const result = await mongoDb.updateOne(
-        'users',
-        { userId, premium: { $ne: true } },
-        { $set: { premium: true, premiumEnabledAt: new Date().toISOString(), ...(whatsConfig ? { whatsConfig } : {}) } },
-    )
-    if (result.modifiedCount === 0) {
-        res.status(200).send({ premium: true, alreadyActive: true })
+    if (user.premium === true) {
+        res.status(200).send({ premium: true, alreadyRequested: true })
+        return
+    }
+    if (!user.whatsConfig?.phone) {
+        res.status(400).send({ message: 'phone required' })
         return
     }
 
-    // O aviso é enfileirado e quem envia é o worker (é ele que fala com o
-    // WAHA). Se o Clerk ou o Redis falharem, o premium já está ativo — fica no log.
+    const configs = user.whatsConfig.configs?.length ? user.whatsConfig.configs : DEFAULT_WHATS_CONFIGS
+
+    const result = await mongoDb.updateOne(
+        'users',
+        { userId, premium: { $ne: true }, premiumRequestedAt: { $exists: false } },
+        { $set: { premiumRequestedAt: new Date().toISOString(), 'whatsConfig.configs': configs } },
+    )
+    if (result.modifiedCount === 0) {
+        res.status(200).send({ premium: false, alreadyRequested: true })
+        return
+    }
+
     try {
         const clerkUser = await clerkClient.users.getUser(userId)
         const email = clerkUser.primaryEmailAddress?.emailAddress ?? clerkUser.emailAddresses[0]?.emailAddress ?? 'sem e-mail'
         await addAdminNotification([
-            '*Nova assinatura ativada*',
+            '*Nova assinatura para conferir*',
             `E-mail: ${email}`,
             `Nome: ${user.name || '—'}`,
+            `Celular: ${user.whatsConfig.phone}`,
+            `Motivação: ${describeMotivations(user)}`,
             `userId: ${userId}`,
             '',
-            'Confira a assinatura no Mercado Pago.',
+            'O acesso está BLOQUEADO. Confira no Mercado Pago e libere:',
+            `npm run user:premium:prod -- ${userId} --apply`,
         ].join('\n'))
     } catch (error: any) {
-        logger.error({ userId, error: error.message }, 'Aviso de assinatura ativada não foi enfileirado')
+        logger.error({ userId, error: error.message }, 'Aviso de assinatura pendente não foi enfileirado')
     }
 
-    res.status(200).send({ premium: true })
+    res.status(200).send({ premium: false, alreadyRequested: false })
 })
 
-// Motivos aceitos no cancelamento (os mesmos da tela).
 const CANCEL_REASONS = [
     'Está caro para mim',
     'Não tenho tempo para estudar agora',
@@ -327,9 +352,6 @@ const CANCEL_REASONS = [
     'Outro motivo',
 ]
 
-// O aluno pede o cancelamento da assinatura (página Cancelar assinatura).
-// Registra o pedido e avisa o admin no WhatsApp; a cobrança é cancelada à
-// mão no Mercado Pago, e o premium continua até lá.
 router.post('/:userId/premium/cancel', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
     const { userId } = req.params
     const reason = String(req.body?.reason ?? '')
@@ -349,7 +371,6 @@ router.post('/:userId/premium/cancel', requireAuth(), requireSelf('userId', 'par
         return
     }
 
-    // Só o primeiro pedido é registrado e avisa o admin.
     const premiumCancelRequest = { reason, ...(comment ? { comment } : {}), at: new Date().toISOString() }
     const result = await mongoDb.updateOne(
         'users',

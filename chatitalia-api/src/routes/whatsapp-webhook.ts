@@ -9,26 +9,11 @@ import { buildGraph } from '../graphs/build-graph';
 import { buildSpeechText } from '../prompts/language-mix';
 import { appendToConversation, getConversationHistory } from '../services/whatsapp-conversation';
 import { localNow } from '../services/whatsapp-schedule';
-import {
-  findTrial,
-  isTrialActive,
-  notifyTrialEnded,
-  sendTrialSignupLink,
-  startTrial,
-  TRIAL_TIMEZONE,
-  trialUserId,
-} from '../services/whatsapp-trial';
-import { normalizeForSpeech } from '../utils/spoken-errors';
 
-// Webhook do WAHA: mensagens recebidas no WhatsApp -> o Don Italiano responde.
-// Sem auth: quem chama é o container do WAHA, não um usuário logado.
 const router = express.Router();
 
-// Envio de teste: manda um texto fixo pro celular do admin (WAHA_ADMIN_PHONE).
 const TEST_MESSAGE = 'teste';
 
-// O que o aluno disse: o texto da mensagem ou, se for áudio, a transcrição.
-// `inputMode` diz ao corretor se a grafia é do aluno (texto) ou da máquina (áudio).
 async function messageText(
   message: any,
   lastDonMessage?: string,
@@ -63,54 +48,21 @@ async function handleIncomingMessage(event: any) {
     return;
   }
 
-  // Sem conta: pode ser alguém no teste de 1 dia ("Não acredita? Prove").
-  const trial = await findTrial(phone);
-  if (!trial) {
-    if (normalizeForSpeech(String(message.body ?? '')).includes('provar o don')) {
-      await sendTrialSignupLink(message.from);
-    }
-    logger.info({ phone }, 'WhatsApp: nenhum usuário com esse celular');
-    return;
-  }
-  if (!isTrialActive(trial)) {
-    await notifyTrialEnded(trial, message.from);
-    return;
-  }
-  // O Don chama a pessoa ao cadastrar; se esse envio falhou, ele começa aqui,
-  // na primeira mensagem dela.
-  if (!trial.startedAt) {
-    await wahaService.withTyping(message.from, () => startTrial(trial, message.from));
-    return;
-  }
-
-  await replyWithDon(message, {
-    userId: trialUserId(trial),
-    level: trial.level,
-    name: trial.name,
-    timezone: TRIAL_TIMEZONE,
-  });
+  logger.info({ phone }, 'WhatsApp: número sem assinatura ativa, ignorado');
 }
 
-// O Don corrige e responde o que a pessoa mandou (texto ou áudio).
 async function replyWithDon(
   message: any,
   student: { userId: string; level?: string; name?: string; timezone: string },
 ) {
-  // "digitando..." aparece pro aluno do começo até a resposta sair.
   await wahaService.withTyping(message.from, async () => {
-    // Depois de achar o aluno: não gasta transcrição com número desconhecido.
-    // A conversa de HOJE (mensagens agendadas, o que o aluno disse e o que o
-    // Don respondeu) entra como histórico. Os outros dias ficam só guardados.
     const dateKey = localNow(student.timezone)?.dateKey ?? '';
     const history = await getConversationHistory(student.userId, dateKey);
-    // A última fala do Don ajuda a transcrição a entender o áudio.
     const lastDonMessage = [...history].reverse().find((m) => m.role !== 'user')?.content;
 
     const { text, inputMode } = await messageText(message, lastDonMessage);
     if (!text) return;
 
-    // Sem lição/tema no contexto o grafo vai error_verify -> answer. O nível
-    // vem do cadastro do aluno e define a complexidade das frases do Don.
     const response = await buildGraph(mongoDb).invoke({
       messages: history,
       input: text,
@@ -127,7 +79,6 @@ async function replyWithDon(
     const audio = await wahaService.sendTextAndVoice(message.from, reply, buildSpeechText(fr));
     logger.info({ userId: student.userId, audio }, 'WhatsApp: resposta do Don enviada');
 
-    // Guarda a troca na conversa do dia.
     await appendToConversation(student.userId, dateKey, [
       { role: 'user', content: text },
       { role: 'assistant', content: reply },
@@ -139,10 +90,6 @@ if (!wahaConfig.webhookHmacKey) {
   logger.warn('WAHA_WEBHOOK_HMAC_KEY não definida: o webhook do WhatsApp aceita chamadas sem assinatura');
 }
 
-// O WAHA assina cada chamada: manda no header X-Webhook-Hmac o HMAC-SHA512
-// (em hex) do corpo cru, feito com a chave combinada. Só quem tem a chave
-// consegue gerar a mesma assinatura — é o que prova que a chamada veio do
-// WAHA e que o corpo não foi alterado. Sem chave configurada (dev), não confere.
 function hasValidSignature(req: Request): boolean {
   if (!wahaConfig.webhookHmacKey) return true;
 
@@ -152,7 +99,6 @@ function hasValidSignature(req: Request): boolean {
   return expected.length === received.length && timingSafeEqual(expected, received);
 }
 
-// Responde 200 na hora (o grafo demora e o WAHA reenviaria) e processa depois.
 router.post('/webhook', (req: Request, res: Response) => {
   if (!hasValidSignature(req)) {
     logger.warn({ ip: req.ip }, 'WhatsApp: webhook com assinatura inválida recusado');

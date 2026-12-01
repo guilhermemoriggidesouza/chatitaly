@@ -3,12 +3,10 @@ import { useAuth } from '@clerk/react'
 import LandingHeader from '../components/LandingHeader'
 import PlanFeatureList from '../components/PlanFeatureList'
 import SiteFooter from '../components/SiteFooter'
-import WhatsAppTrial from '../components/WhatsAppTrial'
 import { Testimonials, WhatsAppSampleChat, WhatsAppVideo } from '../components/WhatsAppShowcase'
 import { PAID_FEATURES, PREMIUM_PRICE, TRIAL_DAYS } from '../data/plans'
 import { WHATSAPP_FEATURES, WHATSAPP_STEPS } from '../data/whatsapp'
 
-// O problema: quem tem rotina corrida não acha tempo para praticar.
 const PROBLEMS = [
   {
     icon: '⏰',
@@ -47,9 +45,6 @@ const FAQ = [
   },
 ]
 
-// Página de venda do Don Italiano no WhatsApp: problema (falta de tempo
-// para praticar) -> solução (o Don no WhatsApp) -> prova (teste de 1 dia,
-// relatos) -> oferta.
 function SalesPage() {
   const { isSignedIn } = useAuth()
   const navigate = useNavigate()
@@ -71,7 +66,7 @@ function SalesPage() {
           </p>
           <div className="lp-cta-row">
             <Link to={subscribeTo} className="lp-btn lp-btn-primary">Testar {TRIAL_DAYS} dias grátis</Link>
-            <a href="#prove" className="lp-btn lp-btn-ghost">Provar hoje, sem cartão</a>
+            <a href="#como-funciona" className="lp-btn lp-btn-ghost">Como funciona</a>
           </div>
         </div>
         <WhatsAppVideo />
@@ -118,8 +113,6 @@ function SalesPage() {
           ))}
         </div>
       </section>
-
-      <WhatsAppTrial />
 
       <section className="lp-section" id="relatos">
         <h2 className="lp-section-title">Quem já fala com o Don</h2>
@@ -176,8 +169,6 @@ function SalesPage() {
 
 export default SalesPage
 
-// Clique em qualquer parte do card da promoção = clicar no botão. Clique no
-// próprio botão/link já é tratado por ele (não dispara duas vezes).
 function isOwnControl(event) {
   return Boolean(event.target.closest('a, button'))
 }

@@ -15,7 +15,8 @@ export default function PrivacyPage() {
       <h2>1. Dados que coletamos</h2>
       <ul>
         <li>
-          <strong>Conta:</strong> nome e e-mail, informados no cadastro ou trazidos do login com o Google.
+          <strong>Conta:</strong> nome e e-mail, informados no cadastro ou trazidos do login com o Google, e os
+          motivos que você marcou para estudar italiano.
         </li>
         <li>
           <strong>Estudo:</strong> nível, livro, lições e temas concluídos e as anotações de progresso feitas pelo
@@ -27,7 +28,7 @@ export default function PrivacyPage() {
           lição.
         </li>
         <li>
-          <strong>WhatsApp (Premium):</strong> o número de celular, o fuso horário, os dias e horários escolhidos e
+          <strong>WhatsApp:</strong> o número de celular (obrigatório na conta), o fuso horário, os dias e horários escolhidos e
           as mensagens trocadas com o Don, incluindo a transcrição dos áudios que você enviar.
         </li>
         <li>
@@ -41,7 +42,9 @@ export default function PrivacyPage() {
         <li>Criar e manter a sua conta e o seu progresso nas lições;</li>
         <li>Gerar as respostas, correções, exemplos e áudios do Don Italiano;</li>
         <li>Enviar as mensagens do WhatsApp que você configurou e responder às suas mensagens;</li>
-        <li>Liberar e conferir o plano Premium;</li>
+        <li>Falar com você pelo seu celular sobre a sua conta, a assinatura e o serviço;</li>
+        <li>Conferir e liberar a assinatura;</li>
+        <li>Entender por que as pessoas estudam italiano e adaptar o serviço e o contato com você;</li>
         <li>Dar suporte e melhorar o serviço.</li>
       </ul>
       <p>
@@ -64,7 +67,7 @@ export default function PrivacyPage() {
         <li><strong>MongoDB Atlas e Oracle Cloud:</strong> banco de dados e servidores do serviço;</li>
         <li><strong>Vercel:</strong> hospedagem do site;</li>
         <li><strong>Mercado Pago:</strong> cobrança da assinatura;</li>
-        <li><strong>WhatsApp:</strong> entrega das mensagens, para quem ativar os envios;</li>
+        <li><strong>WhatsApp:</strong> confere se o seu número tem WhatsApp e entrega as mensagens;</li>
         <li>
           <strong>Microsoft Clarity:</strong> registra como o site é usado (cliques, rolagem, páginas visitadas,
           tipo de aparelho e navegador) para entendermos o que funciona e o que precisa melhorar. Sem o seu
@@ -74,7 +77,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Meta (Facebook e Instagram):</strong> só se você aceitar os cookies. O código do Meta Pixel é
           baixado ao abrir o site, mas fica bloqueado e não envia nada até o "Aceitar". Depois disso, ele informa à
-          Meta as páginas visitadas e quando você pede o dia grátis, cria a conta ou começa a assinatura, para
+          Meta as páginas visitadas e quando você cria a conta ou começa a assinatura, para
           medirmos os nossos anúncios e mostrá-los a quem tem interesse. Não enviamos o seu nome, e-mail,
           celular nem o conteúdo das suas conversas.
         </li>

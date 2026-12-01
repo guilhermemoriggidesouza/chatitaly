@@ -6,8 +6,6 @@ import { CeliReference } from './types';
 
 export type { CeliReference } from './types';
 
-// Níveis do CELI já cadastrados. Para incluir outro nível, crie o arquivo
-// (ex.: a2.ts) e adicione aqui.
 const CELI_BY_LEVEL: Record<string, CeliReference> = {
     A1: CELI_A1,
     A2: CELI_A2,
@@ -19,7 +17,6 @@ export function getCeliReference(level?: string): CeliReference | undefined {
     return level ? CELI_BY_LEVEL[level.trim().toUpperCase()] : undefined;
 }
 
-// Texto da referência para entrar num prompt.
 export function formatCeliCompetences(ref: CeliReference): string {
     return [
         `### ${ref.exam} — what the candidate must know`,

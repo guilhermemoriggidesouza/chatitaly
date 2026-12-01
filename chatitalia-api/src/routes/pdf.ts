@@ -11,13 +11,11 @@ import { buildPdfSummaryPrompt } from '../prompts/pdf-summary-agent';
 import { addLessonJob } from '../queue/queues/lesson';
 import { generateLessonHash } from '../utils/hash';
 import { requireAuth } from '../middleware/auth';
+import { requirePremium } from '../middleware/access';
 
 const router = express.Router();
 
-// A lista de lições do usuário vive em GET /user/lessons.
-
-// Conteúdo completo (markdown) de uma lição, buscado quando o usuário a abre.
-router.get('/lessons/:lessonId', requireAuth(), async (req: Request, res: Response) => {
+router.get('/lessons/:lessonId', requireAuth(), requirePremium(), async (req: Request, res: Response) => {
   const { lessonId } = req.params;
 
   try {
@@ -49,14 +47,9 @@ interface PDFResponse {
   }>;
   toc_found: boolean;
   total_chapters?: number;
-  // Página do PDF menos o número impresso no livro (capa e páginas iniciais
-  // sem número). Somado às páginas do sumário pra achar a página do arquivo.
   page_offset?: number;
 }
 
-/**
- * Extract text from first N pages of PDF using S3 emulator
- */
 async function extractPdfPages(fileUri: string, maxPages: number = 20): Promise<string> {
   try {
     const fileBuffer = await s3.getObject(fileUri);
@@ -86,10 +79,6 @@ async function extractPdfPages(fileUri: string, maxPages: number = 20): Promise<
   }
 }
 
-/**
- * POST /pdf/process
- * Process a PDF file to extract chapters and create lessons
- */
 router.post('/process', async (req: Request, res: Response) => {
   try {
     const { fileUri, maxPages = 20 } = req.body;
@@ -98,7 +87,6 @@ router.post('/process', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'fileUri is required' });
     }
 
-    // Validate file exists in S3
     try {
       await s3.headObject(fileUri);
     } catch (error) {
@@ -107,7 +95,6 @@ router.post('/process', async (req: Request, res: Response) => {
 
     logger.info({ fileUri }, 'Processing PDF');
 
-    // Extract first pages from PDF
     logger.info({ maxPages }, 'Extracting first pages...');
     const pdfContent = await extractPdfPages(fileUri, maxPages);
 
@@ -115,7 +102,6 @@ router.post('/process', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Could not extract text from PDF' });
     }
 
-    // Call LLM to extract summary
     logger.info('Calling LLM to extract table of contents...');
     const llm = new LLMService();
     const prompt = buildPdfSummaryPrompt(pdfContent);
@@ -138,7 +124,6 @@ router.post('/process', async (req: Request, res: Response) => {
 
     logger.info({ chaptersCount: parsed.chapters.length }, 'Found chapters');
 
-    // Reuse the existing book when the same file has already been processed.
     const existingBook = await mongoDb.findOne('books', { fileUri });
     const bookMetadata = existingBook || {
       bookId: uuidv4(),
@@ -157,13 +142,10 @@ router.post('/process', async (req: Request, res: Response) => {
       logger.info({ bookId: bookMetadata.bookId, fileUri }, 'Saved PDF metadata to books collection');
     }
 
-    // Create and save all lessons to MongoDB in batch
     const lessonsToInsert: any[] = [];
     const lessonsToProcess: any[] = [];
     const enqueuedJobs: any[] = [];
 
-    // Livro já processado antes? Reaproveita as lições existentes dele e
-    // apenas as re-enfileira; não relê os capítulos do PDF.
     const existingLessons = await mongoDb.find<any[]>('lessons', {
       bookId: bookMetadata.bookId,
     });
@@ -195,7 +177,7 @@ router.post('/process', async (req: Request, res: Response) => {
             { length: chapter.end_page - chapter.start_page + 1 },
             (_, i) => chapter.start_page + offset + i
           ),
-          order: index, // posição do capítulo no livro; fonte da ordenação
+          order: index,
           userId: req.body.userId || 'system',
           status: 'PENDING',
           createdAt: new Date().toISOString(),
@@ -207,7 +189,6 @@ router.post('/process', async (req: Request, res: Response) => {
       });
     }
 
-    // Batch insert to MongoDB
     if (lessonsToInsert.length > 0) {
       await mongoDb.insertMany('lessons', lessonsToInsert);
       logger.info({ lessonsCount: lessonsToInsert.length }, 'Batch inserted lessons to MongoDB');
@@ -215,7 +196,6 @@ router.post('/process', async (req: Request, res: Response) => {
       logger.info({ fileUri }, 'All lessons already exist, skipping lesson insert');
     }
 
-    // Enqueue new and existing lessons for processing
     for (const lesson of lessonsToProcess) {
       const job = await addLessonJob({
         lessonId: lesson.lessonId,

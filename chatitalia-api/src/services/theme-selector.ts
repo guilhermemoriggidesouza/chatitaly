@@ -10,13 +10,6 @@ export type SelectedTheme = {
   theme?: string;
 };
 
-/**
- * Escolhe o próximo tema para o usuário:
- *  - o primeiro tema da lição atual que ele ainda não concluiu;
- *  - se todos os temas da lição estiverem concluídos, a primeira lição sem
- *    `finalConsiderations` e o primeiro tema dela.
- * Retorna null quando não há como decidir (sem lessonId, sem user, sem temas).
- */
 export async function selectNextTheme(
   db: Datastore,
   current: Pick<ContextState, 'lessonId' | 'userId'>,
@@ -35,7 +28,6 @@ export async function selectNextTheme(
   );
 
   if (unfinishedThemes.length === 0) {
-    // Só lições do livro atual: `user.lessons` guarda também os outros níveis.
     const bookLessons = ((await db.find<any[]>('lessons', { bookId: user.bookId })) ?? [])
       .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0));
     const userLessonsById = new Map((user.lessons ?? []).map((le: any) => [le.lessonId, le]));

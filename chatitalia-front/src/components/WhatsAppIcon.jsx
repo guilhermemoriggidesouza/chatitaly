@@ -1,4 +1,3 @@
-// Logo do WhatsApp (só o desenho, na cor do texto ou de quem chamar via CSS).
 function WhatsAppIcon({ size = 20, className = '' }) {
   return (
     <svg

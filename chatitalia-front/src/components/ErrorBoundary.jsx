@@ -1,9 +1,6 @@
 import { Component } from 'react'
 import { reportError } from '../services/analytics'
 
-// Segura erros de renderização das páginas públicas (landing e venda): em vez
-// de tela branca, mostra um aviso com "Tentar de novo" e manda o erro para o
-// console e para o Clarity (services/analytics).
 class ErrorBoundary extends Component {
   constructor(props) {
     super(props)

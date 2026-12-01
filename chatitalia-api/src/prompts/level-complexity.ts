@@ -1,10 +1,5 @@
 import { getCeliReference } from '../data/celi';
 
-// Complexidade das frases que o Don gera, conforme o nível do aluno. Entra
-// como uma seção nos prompts de conversa (answer e conversational):
-// A1/A2 = facílimo entendimento, B1/B2 = média complexidade, C1/C2 = extrema.
-// Nível com referência do CELI (data/celi): a gramática e o vocabulário da
-// prova daquele nível viram o limite do que o Don usa.
 const COMPLEXITY_BY_LEVEL: Record<string, string> = {
     A1: `EXTREMELY EASY. Only the presente indicativo (plus imperativo and infinito when natural) and the most common everyday words. One idea per sentence, at most about 8 words, subject + verb + complement. No subordinate clauses, no idioms, no rare words.`,
     A2: `VERY EASY. Presente, passato prossimo and futuro semplice (plus courtesy forms like "vorrei" and the common imperatives) only, with common everyday vocabulary. Short sentences, at most one simple connector ("e", "ma", "perché"). No idioms, no rare words.`,
@@ -14,7 +9,6 @@ const COMPLEXITY_BY_LEVEL: Record<string, string> = {
     C2: `EXTREME. Native-level Italian: rare and precise vocabulary, proverbs and nuanced idioms, complex syntax, formal or literary register where it fits. Do not simplify anything.`,
 };
 
-// Sem nível (ou nível desconhecido), vale a regra do A1: o mais fácil possível.
 export const buildLevelComplexitySection = (level?: string): string[] => {
     const normalized = (level || '').toUpperCase();
     const known = COMPLEXITY_BY_LEVEL[normalized] ? normalized : 'A1';

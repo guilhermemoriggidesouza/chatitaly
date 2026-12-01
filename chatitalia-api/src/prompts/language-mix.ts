@@ -1,16 +1,6 @@
-// Idioma da resposta do Don e o padrão das correções, conforme o nível.
-// A1/A2 (ou sem nível): correções e explicações em português, a conversa em
-// italiano simples. B1 em diante: tudo em italiano.
-// O áudio é sempre em italiano (a voz do Piper é italiana): no A1/A2 o Don
-// devolve em "spoken" a mesma fala só em italiano; no B1+ "spoken" vem vazio
-// e o áudio usa o próprio "response".
-// Nível desconhecido conta como A1, como em level-complexity.
 export const isMixedLanguageLevel = (level?: string): boolean =>
     !/^[BC][12]$/.test((level || '').toUpperCase());
 
-// Frase correta (sem erros): o Don não explica por que está certa, não cita
-// regra nem repete a frase — segue a conversa. Entra no prompt NO LUGAR do
-// padrão de correção (decidido no código, não pelo modelo).
 const CORRECT_SENTENCE_RULES = [
     `## The student's message is CORRECT (no errors)`,
     `- NEVER explain why it is correct, NEVER mention a grammar rule, NEVER repeat the student's sentence back.`,
@@ -19,8 +9,6 @@ const CORRECT_SENTENCE_RULES = [
     `- Example: student "Ho venti anni" -> response: "Vent'anni, che bella età! E cosa fai di bello nella vita?"`,
 ];
 
-// `hasErrors` vem da lista de erros: com erros, entra o padrão de correção;
-// sem erros, entram as regras de frase correta.
 export const buildLanguageSection = (level?: string, hasErrors: boolean = true): string[] => {
     if (isMixedLanguageLevel(level)) {
         if (!hasErrors) {
@@ -64,17 +52,13 @@ export const buildLanguageSection = (level?: string, hasErrors: boolean = true):
         `Hai detto 'ORIGINAL', ma in realtà è 'CORRECTION', perché EXPLANATION.`,
         `- Hai detto 'ieri ho andato', ma in realtà è 'ieri sono andato', perché 'andare' vuole l'ausiliare 'essere'.`,
         ``,
-        // Sem repetir a frase inteira corrigida: a correção já mostra a forma certa.
         `Do NOT write the whole corrected sentence again after the corrections (no "La frase giusta è").`,
     ];
 };
 
-// Texto que vira áudio: sempre em italiano ("spoken" no A1/A2, "response" no B1+).
 export const buildSpeechText = (finalResponse: { response?: string; spoken?: string } | undefined): string =>
     (finalResponse?.spoken?.trim() || finalResponse?.response || '').trim();
 
-// Junta duas falas com espaço, pondo ponto só se a primeira não terminar em
-// pontuação (evita "italiana!. Adesso").
 export const joinSentences = (first: string, second: string): string => {
     const a = first.trim();
     if (!a) return second.trim();

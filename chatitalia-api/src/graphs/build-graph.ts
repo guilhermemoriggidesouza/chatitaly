@@ -37,12 +37,7 @@ const State = z.object({
 export type GraphState = z.infer<typeof State>;
 export type MessageState = z.infer<typeof Message>;
 
-// error_verify -> route -> answer ------------------------------> END
-//                       \-> conversational ------------------------> END
-//                       \-> plain -> (advance ->) conversational --> END
-//                                 \-> answer ------------------------> END
 export const buildGraph = (db: Datastore) => {
-    // Um modelo por node: barato (erros) -> médio (decisão) -> melhor (fala final).
     const errorLlm = new LLMService(config.errorModel);
     const plannerLlm = new LLMService(config.plannerModel);
     const responseLlm = new LLMService(config.responseModel);
@@ -69,7 +64,6 @@ export const buildGraph = (db: Datastore) => {
         .addEdge('advance', 'conversational')
         .addEdge('answer', END)
         .addEdge('conversational', END)
-
 
     return workflow.compile()
 }

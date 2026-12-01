@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom'
 import SiteFooter from './SiteFooter'
 import { COMPANY } from '../data/company'
 
-// Layout das páginas institucionais: cabeçalho simples, o texto e o rodapé.
 function LegalPage({ title, updated = true, children }) {
-  // Ao entrar numa dessas páginas (vindo do rodapé), começa do topo.
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [title])

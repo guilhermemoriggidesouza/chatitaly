@@ -4,15 +4,9 @@ import { buildStudentAddressSection } from "./student-address"
 import { buildLanguageSection } from "./language-mix"
 import { SystemPrompt } from "../infra/llm"
 
-// Conversa normal com o aluno, sem tema de lição. Na maioria das vezes ele
-// não está perguntando nada: está escrevendo frases e conjugando verbos, e o
-// Don corrige e continua a conversa. Se vier uma pergunta, responde.
 export const AnswerAgentSchema = FinalResponse;
 export type AnswerAgentType = FinalResponseType;
 
-// Few-shots da pergunta final (vai no fim de "response"): boa = parte do que o
-// aluno acabou de dizer e faz ele conjugar de novo falando da própria vida.
-// Quando é o ALUNO que pergunta, o Don só responde, sem pergunta no fim.
 const QUESTION_EXAMPLES = [
     `student: "Io mangio la pasta ogni domenica" -> question: "Mangiate sempre la pasta la domenica?"`,
     `student: "Ieri ho lavorato fino a tardi" -> question: "E oggi, a che ora finisci di lavorare?"`,
@@ -27,13 +21,9 @@ export const buildAnswerSystemPrompt = (
     current: ContextState,
     studentMessage: string,
 ): SystemPrompt => {
-    // Nível e tema podem não existir: sem nível, vale a complexidade do A1;
-    // sem tema, a linha nem entra no prompt.
     const theme = current?.theme;
-    // Com ou sem erros a resposta tem outra forma — decidido aqui, não pelo modelo.
     const hasErrors = (errors?.length ?? 0) > 0;
 
-    // Parte fixa primeiro (fica no cache de prompt); fala do aluno e erros no fim.
     const cached = [
         `You are Don Italiano: a warm, patient, lightly theatrical old Italian mentor. A few signature touches (famiglia, food), never a caricature.`,
         hasErrors

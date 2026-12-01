@@ -2,17 +2,16 @@ import { Link, Navigate } from 'react-router-dom'
 import { SignUp, useAuth } from '@clerk/react'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { COMPANY } from '../data/company'
+import { PREMIUM_PRICE, TRIAL_DAYS } from '../data/plans'
 
-// Para onde a pessoa vai depois do cadastro: o curso gratuito.
-const AFTER_SIGNUP = '/lesson-time'
+const AFTER_SIGNUP = '/plans'
 
 const POINTS = [
   { icon: '📚', text: 'Lições curtas baseadas nos livros didáticos, do A1 ao B1' },
   { icon: '🗣️', text: 'Converse por voz com o Don Italiano sobre cada tema' },
-  { icon: '🆓', text: 'Grátis e sem cartão' },
+  { icon: '🎁', text: `${TRIAL_DAYS} dias de teste, depois ${PREMIUM_PRICE} por mês` },
 ]
 
-// Como o curso grátis funciona, em três passos.
 const STEPS = [
   {
     icon: '📝',
@@ -31,25 +30,19 @@ const STEPS = [
   },
 ]
 
-// Prints do sistema, na ordem de uso, com a legenda visível.
 const SHOTS = [
   { src: '/screenshots/shot-3.jpg', caption: 'O resumo da lição, pronto para estudar' },
   { src: '/screenshots/shot-5.jpg', caption: 'Fale em italiano: grave a sua resposta' },
   { src: '/screenshots/shot-4.jpg', caption: 'Confira o texto da sua fala antes de enviar' },
   { src: '/screenshots/shot-1.jpg', caption: 'O Don corrige a sua fala e continua a conversa' },
   { src: '/screenshots/shot-2.jpg', caption: 'O Don explica o tema da lição' },
-  // Print do celular (em pé): fica centralizado num cartão do mesmo tamanho.
-  { src: '/screenshots/shot-whatsapp.jpg', caption: 'No Premium, o Don corrige e responde no seu WhatsApp', phone: true },
+  { src: '/screenshots/shot-whatsapp.jpg', caption: 'O Don corrige e responde no seu WhatsApp', phone: true },
 ]
 
 function hideBrokenImage(event) {
   event.currentTarget.closest('figure').style.display = 'none'
 }
 
-// Porta de entrada (/comece): a pessoa chega, lê o essencial e se cadastra
-// na hora, com o formulário do Clerk já na tela. O celular é um campo do
-// próprio cadastro do Clerk; o webhook user.created (API) salva o número como
-// o WhatsApp do aluno, e as mensagens do Don começam quando ele assinar.
 function StartPage() {
   const { isLoaded, isSignedIn } = useAuth()
 
@@ -66,8 +59,8 @@ function StartPage() {
 
       <main className="start-main">
         <section className="start-pitch">
-          <span className="lp-kicker lp-kicker-green">Curso grátis</span>
-          <h1 className="start-title">Aprenda italiano de graça com o Don Italiano.</h1>
+          <span className="lp-kicker lp-kicker-green">{TRIAL_DAYS} dias de teste</span>
+          <h1 className="start-title">Aprenda italiano com o Don Italiano.</h1>
           <ul className="start-points">
             {POINTS.map((point) => (
               <li key={point.text}>
@@ -77,7 +70,7 @@ function StartPage() {
             ))}
           </ul>
           <p className="start-hint">
-            No cadastro, use o celular com WhatsApp: ele já fica salvo para quando você quiser o Don por lá.
+            Depois do cadastro, informe o seu celular com WhatsApp: é por lá que o Don fala com você.
           </p>
         </section>
 
@@ -125,7 +118,7 @@ function StartPage() {
       </section>
 
       <section className="lp-final start-final">
-        <h2>Comece hoje, de graça.</h2>
+        <h2>Comece hoje o seu teste.</h2>
         <a href="#cadastro" className="lp-btn lp-btn-primary lp-btn-lg">
           Criar minha conta
         </a>

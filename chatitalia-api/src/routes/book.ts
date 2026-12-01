@@ -1,11 +1,11 @@
 import express, { Request, Response } from 'express';
 import { BOOK_LEVEL_GROUPS, orderedBooks } from '../data/book-levels';
 import { requireAuth } from '../middleware/auth';
+import { requirePremium } from '../middleware/access';
 
 const router = express.Router();
 
-// Lista os livros disponíveis (até 6, um por nível), ordenados por criação.
-router.get('/', requireAuth(), async (_req: Request, res: Response) => {
+router.get('/', requireAuth(), requirePremium(), async (_req: Request, res: Response) => {
   const ordered = (await orderedBooks()).map((book, index) => ({
     bookId: book.bookId,
     fileName: book.fileName ?? null,

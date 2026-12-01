@@ -1,6 +1,3 @@
-// Grava áudio do microfone com MediaRecorder (sem timeout de silêncio) e
-// converte o resultado para WAV 16kHz mono, formato aceito por qualquer STT.
-
 let mediaRecorder = null
 let chunks = []
 let stream = null
@@ -31,7 +28,6 @@ export const audioRecorder = {
     mediaRecorder.start()
   },
 
-  // Para a gravação e resolve com o Blob bruto do áudio (webm/mp4).
   stop() {
     return new Promise((resolve) => {
       const mr = mediaRecorder
@@ -55,8 +51,6 @@ export const audioRecorder = {
     })
   },
 
-  // Para a gravação e resolve com um Blob WAV 16kHz mono, sem os silêncios
-  // das pontas (a transcrição pode inventar palavras em cima de silêncio).
   async stopAsWav() {
     const raw = await this.stop()
     if (!raw || !raw.size) return null
@@ -69,7 +63,6 @@ export const audioRecorder = {
     try {
       mediaRecorder?.stop()
     } catch {
-      // ignore
     }
     stream?.getTracks().forEach((track) => track.stop())
     mediaRecorder = null
@@ -78,7 +71,6 @@ export const audioRecorder = {
   },
 }
 
-// Decodifica um Blob de áudio -> Float32Array mono a 16kHz.
 export async function blobToPcm16k(blob) {
   if (!blob) return new Float32Array(0)
 
@@ -100,8 +92,6 @@ export async function blobToPcm16k(blob) {
   return rendered.getChannelData(0)
 }
 
-// Corta silêncio no início e no fim (RMS por janela de 20ms). Mantém uma
-// pequena folga de 100ms de cada lado para não cortar o ataque das palavras.
 export function trimSilence(pcm, sampleRate, threshold = 0.006) {
   if (!pcm || pcm.length === 0) return pcm
 
@@ -125,7 +115,6 @@ export function trimSilence(pcm, sampleRate, threshold = 0.006) {
   return pcm.subarray(Math.max(0, first - pad), Math.min(pcm.length, last + pad))
 }
 
-// Float32Array PCM [-1,1] -> Blob WAV (PCM 16-bit).
 export function pcmToWav(float32, sampleRate) {
   const bytesPerSample = 2
   const buffer = new ArrayBuffer(44 + float32.length * bytesPerSample)
@@ -139,13 +128,13 @@ export function pcmToWav(float32, sampleRate) {
   view.setUint32(4, 36 + float32.length * bytesPerSample, true)
   writeStr(8, 'WAVE')
   writeStr(12, 'fmt ')
-  view.setUint32(16, 16, true) // subchunk size
-  view.setUint16(20, 1, true) // PCM
-  view.setUint16(22, 1, true) // mono
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
   view.setUint32(24, sampleRate, true)
   view.setUint32(28, sampleRate * bytesPerSample, true)
   view.setUint16(32, bytesPerSample, true)
-  view.setUint16(34, 16, true) // bits per sample
+  view.setUint16(34, 16, true)
   writeStr(36, 'data')
   view.setUint32(40, float32.length * bytesPerSample, true)
 

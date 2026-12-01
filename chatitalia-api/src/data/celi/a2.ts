@@ -1,9 +1,5 @@
 import { CeliReference } from './types';
 
-// CELI 1 (A2) — Università per Stranieri di Perugia (CVCL).
-// Resumo das competências exigidas e da escala oral oficial, usado como
-// referência interna nos prompts. Não publicar este texto no site.
-// (Os documentos do A2 não trazem a escala da produção escrita.)
 export const CELI_A2: CeliReference = {
     level: 'A2',
     exam: 'CELI 1 (A2)',

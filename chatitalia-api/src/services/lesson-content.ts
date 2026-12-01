@@ -1,10 +1,6 @@
 import { mongoDb } from '../infra/mongodb';
 import logger from '../logger';
 
-// Conteúdo do tema atual que vai no prompt do plain-node e do
-// conversational-node: a descrição do tema (gerada junto com a lição, curta e
-// completa). Tema sem descrição (lições antigas): cai na lição inteira. Sem
-// nada ou com falha no Mongo devolve '': o Don segue a conversa sem conteúdo.
 export async function getThemeContent(themeId: string | undefined, lessonId: string | undefined): Promise<string> {
   try {
     if (themeId) {

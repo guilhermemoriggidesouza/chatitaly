@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { getBooks, getLesson, getUserLessons, resetLesson, sendChat, switchUserBook } from '../infra/httpClient'
+import { getBooks, getLesson, getUserLessons, resetLesson, sendChat, switchUserBook, markTutorialSeen } from '../infra/httpClient'
 import { useDonStore } from '../stores/donStore'
 import { useContextChatStore } from '../stores/contextChatStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useUserStore } from '../stores/userStore'
+import LessonTutorial from '../components/LessonTutorial'
 import LoadingSpinner from '../components/LoadingSpinner'
 
 function LessonTimePage() {
@@ -28,8 +29,9 @@ function LessonTimePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [error, setError] = useState(null)
   const contentRef = useRef(null)
+  const [tutorialRequested, setTutorialRequested] = useState(false)
+  const setTutorialSeen = useUserStore((state) => state.setTutorialSeen)
 
-  // Busca o markdown de uma lição sob demanda (a lista não traz `lessonContent`).
   const loadLessonContent = async (lessonId, sourceList) => {
     if (!lessonId) return
 
@@ -52,8 +54,6 @@ function LessonTimePage() {
     }
   }
 
-  // Enquanto uma lição está iniciando / sendo refeita / trocando de livro,
-  // a navegação pela lista de lições fica bloqueada.
   const busy = isStartingLesson || isResettingLesson || Boolean(switchingBookId)
 
   const selectLesson = (lessonId) => {
@@ -62,8 +62,6 @@ function LessonTimePage() {
     setSelectedLessonId(lessonId)
     loadLessonContent(lessonId)
 
-    // Volta o conteúdo para o topo e, no layout empilhado (mobile/tablet),
-    // rola a página até a lição escolhida.
     const content = contentRef.current
     if (!content) return
     content.scrollTop = 0
@@ -72,21 +70,20 @@ function LessonTimePage() {
     }
   }
 
-
   const selectedLesson = useMemo(
     () => lessons.find((lesson) => lesson.lessonId === selectedLessonId) || null,
     [lessons, selectedLessonId]
   )
 
   const switchBook = async (book) => {
-    // Já é o livro atual, ou não há usuário, ou já está trocando: ignora.
     if (!user?.userId || switchingBookId || book.bookId === lessonsBookId) return
 
-    // O progresso de cada nível fica salvo: dá pra trocar e voltar sem perder nada.
     try {
       setSwitchingBookId(book.bookId)
       setError(null)
       await switchUserBook(user.userId, book.bookId)
+      contextChatStore.setContext({})
+      useMessageStore.getState().clearMessages()
       setSelectedLessonId(null)
       await loadLessons()
     } catch (switchError) {
@@ -99,14 +96,12 @@ function LessonTimePage() {
   const askAboutLesson = async () => {
     if (!selectedLesson) return
 
-    // Próximo tema da lição ainda não concluído (cai no 1º tema, ou no título).
     const nextTheme = selectedLesson.themesRemaining?.[0] || selectedLesson.themes?.[0] || null
     const newMessage = `Parliamo del tema: ${nextTheme?.theme ?? selectedLesson.title}.`
 
     try {
       setIsStartingLesson(true)
 
-      // Nova lição = conversa nova: descarta qualquer histórico anterior.
       const messageStore = useMessageStore.getState()
       messageStore.clearMessages()
       const { messages } = useMessageStore.getState()
@@ -123,7 +118,6 @@ function LessonTimePage() {
         history: [...messages, { role: 'user', content: newMessage }],
       })
       const finalResponse = response.finalResponse
-      // O back já manda o texto pronto (pergunta ou "Agora é a sua vez" no fim).
       const messageStr = finalResponse.response || ''
       contextChatStore.setContext({
         lessonId: response.current.lessonId,
@@ -157,7 +151,6 @@ function LessonTimePage() {
       const nextLessons = response.lessons || []
       setLessonsBookId(response.bookId || null)
 
-      // `?lessonId=...` (ex.: vindo de uma lição recém concluída) tem prioridade na seleção.
       const paramLessonId = searchParams.get('lessonId')
       const paramMatches =
         paramLessonId && nextLessons.some((lesson) => lesson.lessonId === paramLessonId)
@@ -173,7 +166,6 @@ function LessonTimePage() {
 
       if (nextSelectedId) loadLessonContent(nextSelectedId, nextLessons)
 
-      // Consome o query param depois de aplicar, para não travar a navegação seguinte.
       if (paramLessonId) {
         setSearchParams((current) => {
           current.delete('lessonId')
@@ -190,17 +182,25 @@ function LessonTimePage() {
   }
 
   useEffect(() => {
-    // Carrega assim que o usuário estiver disponível (traz o progresso: considerações finais).
     if (user?.userId) loadLessons()
   }, [user?.userId])
 
   useEffect(() => {
-    // Livros disponíveis para os botões de nível (sempre até 3).
     if (!user?.userId) return
     getBooks()
       .then((data) => setBooks(data.books || []))
       .catch(() => setBooks([]))
   }, [user?.userId])
+
+  const tutorialOpen =
+    lessons.length > 0 && books.length > 0 && Boolean(selectedLesson) && (tutorialRequested || !user.tutorialSeen)
+
+  const closeTutorial = () => {
+    setTutorialRequested(false)
+    if (user.tutorialSeen) return
+    setTutorialSeen()
+    markTutorialSeen(user.userId).catch(() => {})
+  }
 
   const redoLesson = async () => {
     if (!selectedLesson || !user?.userId) return
@@ -219,11 +219,15 @@ function LessonTimePage() {
 
   return (
     <main className="lesson-library">
+      {tutorialOpen && <LessonTutorial onClose={closeTutorial} />}
       <aside className="lesson-sidebar" aria-label="Lista de lições">
         <div className="lesson-sidebar-header">
           <span className="lesson-badge">Biblioteca</span>
           <h1>Suas lições</h1>
           <p>{loading ? 'Carregando suas lições...' : 'Escolha um capítulo para estudar.'}</p>
+          <button type="button" className="lesson-help-button" onClick={() => setTutorialRequested(true)}>
+            Como funciona
+          </button>
 
           {books.length > 0 && (
             <div className="lesson-level-filter" role="group" aria-label="Trocar de livro por nível">

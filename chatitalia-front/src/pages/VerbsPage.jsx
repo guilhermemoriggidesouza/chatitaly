@@ -13,7 +13,6 @@ const GROUP_LABELS = {
   isc: '-ire (-isc-)',
 }
 
-// Busca sem diferenciar maiúsculas nem acentos ("e" acha "è").
 const normalize = (text) =>
   String(text ?? '')
     .normalize('NFD')
@@ -21,7 +20,6 @@ const normalize = (text) =>
     .toLowerCase()
     .trim()
 
-// Uma forma conjugada: o radical normal e a conjugação em destaque.
 function VerbForm({ parts }) {
   return (
     <span className="verbs-form">
@@ -74,9 +72,6 @@ export default function VerbsPage() {
     )
   }, [verbs, query])
 
-  // O verbo selecionado vem da URL (/verbs?verb=parlare), então o link de um
-  // verbo pode ser compartilhado. Sem o parâmetro (ou se ele não existir na
-  // lista), abre no primeiro.
   const requestedVerb = normalize(searchParams.get('verb'))
   const verbFromUrl = requestedVerb
     ? verbs.find((verb) => normalize(verb.infinitive) === requestedVerb) ?? null
@@ -85,11 +80,8 @@ export default function VerbsPage() {
   const selectedId = selectedVerb?.verbId ?? null
   const unknownVerb = requestedVerb && verbs.length > 0 && !verbFromUrl ? searchParams.get('verb') : null
 
-  // `replace` pra trocar de verbo não encher o histórico do navegador.
   const selectVerb = (verb) => setSearchParams({ verb: verb.infinitive }, { replace: true })
 
-  // Deixa o verbo selecionado visível na lista (ex.: veio pela URL e está lá
-  // embaixo). Rola só a caixa da lista, não a página.
   useEffect(() => {
     const list = listRef.current
     const item = list?.querySelector('.verbs-item.is-active')
@@ -110,7 +102,6 @@ export default function VerbsPage() {
     )
   }
 
-  // Usuário não assinante: a API recusou a lista.
   if (locked) return <PremiumRequired />
 
   return (

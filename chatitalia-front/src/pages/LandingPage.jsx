@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@clerk/react'
 import PlanFeatureList from '../components/PlanFeatureList'
 import SiteFooter from '../components/SiteFooter'
-import { FREE_FEATURES, PAID_FEATURES, PREMIUM_PRICE, TRIAL_DAYS } from '../data/plans'
+import { PAID_FEATURES, PREMIUM_PRICE, TRIAL_DAYS } from '../data/plans'
 import { COMPANY } from '../data/company'
 import WhatsAppIcon from '../components/WhatsAppIcon'
 
@@ -40,9 +40,6 @@ const FEATURES = [
   },
 ]
 
-// Seção "Por que o CELI?". Os critérios do CELI são só referência pedagógica:
-// nada aqui pode soar como certificação oficial ou parceria com a
-// Università per Stranieri di Perugia (o aviso fica no rodapé).
 const CELI_POINTS = [
   {
     icon: '🇮🇹',
@@ -61,7 +58,6 @@ const CELI_POINTS = [
   },
 ]
 
-// O que o plano premium leva pro WhatsApp do aluno.
 const WHATSAPP_FEATURES = [
   {
     icon: '🖼️',
@@ -91,7 +87,6 @@ const SHOTS = [
   { src: '/screenshots/shot-3.jpg', alt: 'Progresso da lição: temas já conversados e os que faltam' },
   { src: '/screenshots/shot-4.jpg', alt: 'Resumo da lição em texto, pronto para estudar' },
   { src: '/screenshots/shot-5.jpg', alt: 'Tela Seu momento pronta para gravar o áudio' },
-  // Print do celular (em pé): vira um "celular" por cima da colagem.
   { src: '/screenshots/shot-whatsapp.jpg', alt: 'Don Italiano no WhatsApp corrigindo o aluno e respondendo com áudio', phone: true },
 ]
 
@@ -104,17 +99,14 @@ function LandingPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // Links como "/#planos" (do rodapé de outras páginas): rola até a seção.
   useEffect(() => {
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth' })
   }, [location.hash])
 
   const primaryCta = isSignedIn
     ? { to: '/lesson-time', label: 'Ir para as lições' }
-    : { to: '/sign-up', label: 'Criar conta' }
+    : { to: '/sign-up?redirect=/plans', label: `Testar ${TRIAL_DAYS} dias` }
 
-  // Assinar: quem já tem conta vai direto pros planos; quem não tem cria a
-  // conta e cai nos planos logo em seguida.
   const subscribeTo = isSignedIn ? '/plans' : '/sign-up?redirect=/plans'
 
   return (
@@ -132,7 +124,7 @@ function LandingPage() {
           ) : (
             <>
               <Link to="/sign-in" className="lp-link">Entrar</Link>
-              <Link to="/sign-up" className="lp-btn lp-btn-primary lp-btn-sm">Criar conta</Link>
+              <Link to={subscribeTo} className="lp-btn lp-btn-primary lp-btn-sm">Assinar</Link>
             </>
           )}
         </nav>
@@ -198,7 +190,7 @@ function LandingPage() {
       </section>
 
       <section className="lp-section lp-whatsapp" id="whatsapp">
-        <span className="lp-kicker lp-kicker-green">Novo · Premium</span>
+        <span className="lp-kicker lp-kicker-green">No seu dia a dia</span>
         <h2 className="lp-section-title">O Don Italiano no seu WhatsApp</h2>
         <p className="lp-section-lead">
           Pratique todo dia sem abrir o app: o Don manda o verbo do dia e uma pergunta sobre a sua lição, e
@@ -216,26 +208,14 @@ function LandingPage() {
       </section>
 
       <section className="lp-section lp-plans" id="planos">
-        <h2 className="lp-section-title">Planos</h2>
-        <div className="plans-grid">
-          <section className="plans-card">
-            <h3>Gratuito</h3>
-            <p className="plans-price">
-              <strong>R$ 0</strong>
-            </p>
-            <p className="plans-note">Para estudar no site.</p>
-            <PlanFeatureList items={FREE_FEATURES} />
-            <Link to={primaryCta.to} className="lp-btn lp-btn-ghost lp-plans-cta">
-              {isSignedIn ? 'Ir para as lições' : 'Criar conta grátis'}
-            </Link>
-          </section>
-
+        <h2 className="lp-section-title">Assinatura</h2>
+        <div className="sp-offer">
           <section
             className="plans-card is-featured is-clickable"
             onClick={(event) => !isOwnControl(event) && navigate(subscribeTo)}
           >
             <span className="plans-promo">{TRIAL_DAYS} dias grátis</span>
-            <h3>Premium</h3>
+            <h3>Don Italiano</h3>
             <p className="plans-price">
               <strong>{PREMIUM_PRICE}</strong>
               <span>/mês</span>
@@ -274,9 +254,6 @@ function LandingPage() {
           <Link to={primaryCta.to} className="lp-btn lp-btn-primary lp-btn-lg">
             {primaryCta.label}
           </Link>
-          <Link to={subscribeTo} className="lp-btn lp-btn-ghost lp-btn-lg">
-            Assinar o Premium
-          </Link>
         </div>
       </section>
 
@@ -287,8 +264,6 @@ function LandingPage() {
 
 export default LandingPage
 
-// Clique em qualquer parte do card da promoção = clicar no botão. Clique no
-// próprio botão/link já é tratado por ele (não dispara duas vezes).
 function isOwnControl(event) {
   return Boolean(event.target.closest('a, button'))
 }

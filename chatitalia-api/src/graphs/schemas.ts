@@ -17,10 +17,7 @@ export const Context = z.object({
     userId: z.string().optional(),
     bookId: z.string().optional(),
     level: z.string().optional(),
-    // Nome do cadastro (Clerk): o Don usa pra chamar o aluno.
     studentName: z.string().optional(),
-    // Como a última mensagem chegou: 'audio' = transcrição da fala (grafia
-    // não conta como erro); 'text' = digitada.
     inputMode: z.enum(['audio', 'text']).optional()
 })
 export type StepState = z.infer<typeof Step>;
@@ -28,9 +25,6 @@ export type ContextState = z.infer<typeof Context>;
 export type ErrorsState = z.infer<typeof Errors>;
 export type MessageState = z.infer<typeof Message>;
 
-// Saída compartilhada por answer-node e conversational-node: UM texto pronto,
-// já com a pergunta no fim (quando tem). O front e o WhatsApp mostram só ele.
-// "spoken": a mesma fala só em italiano pro áudio (A1/A2); vazio no B1+.
 export const FinalResponse = z.object({
     response: z.string(),
     spoken: z.string(),

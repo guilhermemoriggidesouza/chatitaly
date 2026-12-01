@@ -2,16 +2,8 @@ import 'dotenv/config';
 import { clerkClient } from '@clerk/express';
 import { mongoDb } from '../infra/mongodb';
 
-// Copia o e-mail principal de cada usuário do Clerk pro campo `email` do
-// usuário na nossa base (casando pelo userId). Usuários novos já nascem com
-// o e-mail (webhook user.created); este script é pros antigos.
-// Usuários do Clerk que não existem no Mongo só são listados, nada é criado.
-//
-// Sem --apply só mostra o que faria.
-//   local: npm run users:sync-emails [-- --apply]
-//   prod:  npm run users:sync-emails:prod [-- --apply]
 const APPLY = process.argv.includes('--apply');
-const PAGE_SIZE = 500; // máximo da API do Clerk
+const PAGE_SIZE = 500;
 
 (async () => {
   await mongoDb.connect();

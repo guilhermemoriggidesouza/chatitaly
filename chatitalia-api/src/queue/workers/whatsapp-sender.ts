@@ -3,8 +3,6 @@ import { waha as wahaConfig } from '../../config';
 import { wahaService } from '../../infra/waha';
 import logger from '../../logger';
 
-// Processa a fila `whatsapp`: envia as mensagens que a API enfileirou — pro
-// celular do job ou, sem celular, pro admin.
 export function registerWhatsAppSender() {
     whatsappQueue.process(1, async (job) => {
         const phone = job.data.phone || wahaConfig.adminPhone;

@@ -1,7 +1,3 @@
-// Lê o sumário nas primeiras páginas do livro e devolve as LIÇÕES: uma por
-// unidade principal do livro, cobrindo todas as páginas dela (inclusive as
-// seções extras da unidade, como videocorso e caffè culturale). Exercícios do
-// fim do livro, gabaritos, testes, revisões e apêndices ficam de fora.
 export const buildPdfSummaryPrompt = (pdfContent: string) => {
   return [
     `You read the first pages of an Italian textbook (raw text extracted from the PDF; each page starts with a "--- Page N ---" marker, where N is the page of the PDF file) and return the list of its lessons, taken from the table of contents.`,

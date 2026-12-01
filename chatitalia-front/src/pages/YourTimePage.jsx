@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useDonStore } from '../stores/donStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useRecordingStore } from '../stores/recordingStore'
@@ -46,11 +46,9 @@ function YourTimePage() {
       const lesson = (response.lessons || []).find((item) => item.lessonId === lessonId)
       setLessonProgress(lesson || null)
     } catch {
-      // silencioso: a barra some se não conseguir carregar
     }
   }
 
-  // Equalizador animado enquanto grava.
   useEffect(() => {
     if (!isRecording) {
       setPulseHeights(bars)
@@ -128,14 +126,12 @@ function YourTimePage() {
     }
   }
 
-  // Vindo do botão "Responder" do Don: já abre gravando.
   useEffect(() => {
     if (!recordingRequest.toListen && !recordingRequest.lessonId) {
       return
     }
     resetRecordingRequest()
     startRecording()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recordingRequest, resetRecordingRequest])
 
   const sendResponse = async () => {
@@ -178,8 +174,6 @@ function YourTimePage() {
       const completedLessonId =
         contextChatStore.context.lessonId || response.current?.lessonId
 
-      // Só redireciona para a tela de lições se REALMENTE havia uma lição em
-      // andamento. Sem lição (conversa livre / sem tema), segue no chat.
       if (response.plannerLogic === 'lesson_completed' && completedLessonId) {
         navigate(`/lesson-time?lessonId=${encodeURIComponent(completedLessonId)}`)
         return
@@ -187,7 +181,6 @@ function YourTimePage() {
 
       const previousThemeId = contextChatStore.context.themeId
 
-      // O back já manda o texto pronto (pergunta ou "Agora é a sua vez" no fim).
       const messageStr = response.finalResponse.response || ''
       contextChatStore.setContext({
         lessonId: response.current.lessonId,
@@ -201,10 +194,8 @@ function YourTimePage() {
         audio: response.donAudio || '',
       })
 
-      // Atualiza a barra de progresso (o backend pode ter marcado um tema como feito).
       loadLessonProgress(response.current?.lessonId || currentLessonId)
 
-      // Tema concluído: modal de parabéns por cima do Don Italiano.
       if (
         response.plannerLogic === 'theme_completed'
       ) {
@@ -213,7 +204,6 @@ function YourTimePage() {
       }
       
       pushSystemMessage(messageStr)
-
 
       setSavedTranscript('')
       setIsEditing(false)
@@ -232,6 +222,15 @@ function YourTimePage() {
   return (
     <main className="page-shell">
       <div className="center-stack">
+        {!(contextChatStore.context.lessonId && contextChatStore.context.themeId) && (
+          <aside className="free-chat-notice" role="note">
+            <p>
+              <strong>Conversa livre: não conta no progresso.</strong> Para treinar os temas, comece por
+              “Conversar sobre Lição”.
+            </p>
+            <Link to="/lesson-time">Escolher uma lição</Link>
+          </aside>
+        )}
         {(contextChatStore.context.lessonTitle ||
           contextChatStore.context.theme ||
           lessonProgress?.themesTotal > 0) && (

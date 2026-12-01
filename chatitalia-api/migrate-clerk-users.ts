@@ -8,7 +8,6 @@ const OUT = '/Users/guilhermemoriggi/Downloads';
 const KEY = (process.env.CLERK_SECRET_KEY || '').trim();
 const mask = (e: string) => (e.includes('@') ? `${e.slice(0, 2)}…@${e.split('@')[1]}` : e);
 
-// CSV simples com aspas
 function parseCsv(text: string): Record<string, string>[] {
   const rows: string[][] = []; let row: string[] = []; let cell = ''; let q = false;
   for (let i = 0; i < text.length; i++) {
@@ -55,7 +54,6 @@ async function clerk(method: string, path: string, body?: unknown) {
     const hasPassword = Boolean(row.password_digest);
     if (!APPLY) { console.log(` - ${mask(email)} | ${hasPassword ? 'com senha' : 'sem senha'} | documentos no Mongo: ${inMongo}`); continue; }
 
-    // Idempotente: se já existe na produção (execução repetida), reaproveita.
     const found = await clerk('GET', `/users?email_address=${encodeURIComponent(email)}`);
     let newId: string | undefined = Array.isArray(found.json) ? found.json[0]?.id : undefined;
     if (!newId) {
@@ -73,7 +71,6 @@ async function clerk(method: string, path: string, body?: unknown) {
       newId = created.json.id;
     }
 
-    // Se o webhook já criou um documento com o id novo, não mexe e avisa.
     if (await users.countDocuments({ userId: newId })) { failed++; console.log(` ! ${mask(email)}: já existe documento no Mongo com o id novo, não troquei`); mapping.push({ email, oldId, newId: newId! }); continue; }
     const result = await users.updateOne({ userId: oldId }, { $set: { userId: newId } });
     mapping.push({ email, oldId, newId: newId! });

@@ -1,15 +1,10 @@
 import { z } from 'zod/v3';
 
-// Uma instância nova por campo (não um objeto reaproveitado): o mesmo objeto
-// em vários campos vira `$ref` no JSON schema, e a Anthropic recusa esse
-// formato ("References must be defined under '$defs'").
 const example = () => z.object({
     italian: z.string(),
     portuguese: z.string(),
 });
 
-// Uma frase de exemplo por tempo do cartão do verbo (o mesmo conjunto de
-// tempos que aparece no print enviado no WhatsApp).
 export const VerbExamplesSchema = z.object({
     presente: example(),
     passatoProssimo: example(),
@@ -21,8 +16,6 @@ export const VerbExamplesSchema = z.object({
 
 export type VerbExamplesType = z.infer<typeof VerbExamplesSchema>;
 
-// Frases de exemplo do verbo do dia, todas numa chamada só. Geradas uma vez
-// por verbo e reaproveitadas pra todos os alunos.
 export const buildVerbExamplesSystemPrompt = (infinitive: string, translation: string, auxiliary: string) => {
     return [
         `You write example sentences for an Italian verb, for a BRAZILIAN student. Each sentence will also be read aloud.`,

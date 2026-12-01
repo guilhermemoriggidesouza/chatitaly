@@ -1,14 +1,5 @@
-// Conjugador de verbos REGULARES italianos: radical + terminação por regra
-// fixa. Cada forma volta em segmentos `{ text, highlight }` pra página poder
-// destacar o que é conjugação (terminação e auxiliar) do que é radical.
-//
-// Só vale pra verbo totalmente regular — a lista vem do backend (GET /verbs).
-// Nomes de modos e tempos vão em português (`label`); o nome italiano do
-// tempo fica em `original`. Pronomes e formas continuam em italiano.
-
 const PRONOUNS = ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro']
 
-// Terminações dos tempos simples, por grupo, na ordem de PRONOUNS.
 const ENDINGS = {
   presente: {
     are: ['o', 'i', 'a', 'iamo', 'ate', 'ano'],
@@ -47,7 +38,6 @@ const ENDINGS = {
     ere: ['erei', 'eresti', 'erebbe', 'eremmo', 'ereste', 'erebbero'],
     ire: ['irei', 'iresti', 'irebbe', 'iremmo', 'ireste', 'irebbero'],
   },
-  // Não existe imperativo de "io".
   imperativo: {
     are: [null, 'a', 'i', 'iamo', 'ate', 'ino'],
     ere: [null, 'i', 'a', 'iamo', 'ete', 'ano'],
@@ -56,11 +46,8 @@ const ENDINGS = {
   },
 }
 
-// Segunda forma do passato remoto em -ere (credei / credetti). Não se usa
-// quando o radical termina em "t" (battere -> battei, nunca "battetti").
 const PASSATO_REMOTO_ERE_ALT = ['etti', null, 'ette', null, null, 'ettero']
 
-// Auxiliares já conjugados (são irregulares), usados nos tempos compostos.
 const AUXILIARIES = {
   avere: {
     presente: ['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno'],
@@ -91,7 +78,6 @@ const GERUND = { are: 'ando', ere: 'endo', ire: 'endo' }
 const plain = (text) => ({ text, highlight: false })
 const strong = (text) => ({ text, highlight: true })
 
-// "parlare" -> { stem: "parl", group: "are" }. Null se não for -are/-ere/-ire.
 export function analyzeVerb(infinitive) {
   const word = String(infinitive ?? '').trim().toLowerCase()
   const group = word.slice(-3)
@@ -108,7 +94,6 @@ export function conjugate(verb) {
   const withEssere = auxiliary === 'essere'
   const endingsOf = (tense) => (verb.isc && ENDINGS[tense].isc) || ENDINGS[tense][group]
 
-  // Com "essere" o particípio concorda: arrivato/a (singular), arrivati/e (plural).
   const participle = (plural) => {
     const base = PARTICIPLE[group]
     if (!withEssere) return base

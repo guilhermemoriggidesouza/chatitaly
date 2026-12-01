@@ -1,10 +1,6 @@
 import { TESTIMONIALS } from '../data/testimonials'
 import { WHATSAPP_SAMPLE_CHAT, WHATSAPP_VIDEO } from '../data/whatsapp'
 
-// Peças da landing e da página de venda do Don no WhatsApp.
-
-// Vídeo do anúncio numa moldura de celular. Só toca quando a pessoa aperta o
-// play (sem autoplay: o arquivo tem ~5 MB).
 export function WhatsAppVideo() {
   return (
     <figure className="wa-video">
@@ -20,8 +16,6 @@ export function WhatsAppVideo() {
   )
 }
 
-// Conversa de exemplo, com cara de WhatsApp: o aluno erra e o Don corrige no
-// padrão "Você disse X, mas na verdade é Y, porque...".
 export function WhatsAppSampleChat() {
   return (
     <div className="wa-chat" aria-label="Exemplo de conversa com o Don Italiano">
@@ -51,7 +45,6 @@ const initials = (name) =>
     .map((part) => part[0].toUpperCase())
     .join('')
 
-// Relatos (data/testimonials.js).
 export function Testimonials() {
   return (
     <div className="testimonials">

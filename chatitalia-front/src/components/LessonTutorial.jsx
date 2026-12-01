@@ -1,0 +1,146 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+
+const PAD = 8
+const TOP = 88
+
+const STEPS = [
+  {
+    target: '.lesson-level-buttons',
+    title: 'Os níveis',
+    body: <p>Escolha o seu nível aqui. Pode trocar quando quiser: o progresso de cada um fica salvo.</p>,
+  },
+  {
+    target: '.lesson-list',
+    title: 'A lição',
+    body: (
+      <p>
+        Cada capítulo é um resumo para ler antes de conversar. Dentro dele você vê os temas que já treinou e os
+        que faltam.
+      </p>
+    ),
+  },
+  {
+    target: '.lesson-action-bar',
+    title: 'Conversar sobre Lição',
+    body: (
+      <p>
+        <strong>É por este botão que você treina os temas.</strong> O Don começa pelo próximo tema que falta na
+        lição aberta, e o seu progresso conta.
+      </p>
+    ),
+  },
+  {
+    title: 'Seu momento',
+    body: (
+      <>
+        <img className="tutorial-shot" src="/screenshots/shot-5.jpg" alt="Tela Seu momento, com o botão de gravar" />
+        <p>Aqui você grava a sua fala, confere o texto e envia. O Don corrige e continua a conversa.</p>
+        <p className="tutorial-warning">
+          <strong>Atenção:</strong> entrando direto pelo menu, é conversa livre. Você{' '}
+          <strong>não treina os temas e nada conta no progresso</strong>. Para contar, comece sempre por
+          “Conversar sobre Lição”.
+        </p>
+      </>
+    ),
+  },
+]
+
+function LessonTutorial({ onClose }) {
+  const dialogRef = useRef(null)
+  const cardRef = useRef(null)
+  const titleRef = useRef(null)
+  const [index, setIndex] = useState(0)
+  const [spot, setSpot] = useState(null)
+
+  const step = STEPS[index]
+  const isLast = index === STEPS.length - 1
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog.open) dialog.showModal()
+    const { overflow } = document.body.style
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = overflow
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    titleRef.current?.focus()
+    cardRef.current.scrollTop = 0
+    const target = step.target ? document.querySelector(step.target) : null
+
+    const measure = () => {
+      if (!target?.isConnected) return setSpot(null)
+      const rect = target.getBoundingClientRect()
+      const card = cardRef.current.getBoundingClientRect()
+      const isSheet = card.left <= 0
+      const limit = isSheet ? card.top - PAD * 2 : window.innerHeight - PAD * 2
+      const top = Math.max(rect.top - PAD, PAD)
+      const left = Math.max(rect.left - PAD, PAD)
+      return setSpot({
+        top,
+        left,
+        width: Math.min(rect.right + PAD, window.innerWidth - PAD) - left,
+        height: Math.max(Math.min(rect.bottom + PAD, limit) - top, 0),
+      })
+    }
+
+    if (target) window.scrollBy({ top: target.getBoundingClientRect().top - TOP, behavior: 'instant' })
+    measure()
+    const timer = setInterval(measure, 200)
+    window.addEventListener('resize', measure)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('resize', measure)
+    }
+  }, [step])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="tutorial"
+      aria-labelledby="tutorial-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+    >
+      {step.target && spot ? (
+        <div className="tutorial-spot" style={spot} aria-hidden="true" />
+      ) : (
+        <div className="tutorial-dim" aria-hidden="true" />
+      )}
+
+      <section className={`tutorial-card ${step.target ? '' : 'is-centered'}`} ref={cardRef}>
+        <span className="tutorial-count">
+          {index + 1} de {STEPS.length}
+        </span>
+        <h2 id="tutorial-title" ref={titleRef} tabIndex={-1}>{step.title}</h2>
+        {step.body}
+
+        <div className="tutorial-actions">
+          {index > 0 && (
+            <button type="button" className="tutorial-secondary" onClick={() => setIndex(index - 1)}>
+              Voltar
+            </button>
+          )}
+          {!isLast && (
+            <button type="button" className="tutorial-secondary" onClick={onClose}>
+              Pular
+            </button>
+          )}
+          <button
+            type="button"
+            className="tutorial-primary"
+            onClick={isLast ? onClose : () => setIndex(index + 1)}
+          >
+            {isLast ? 'Concluir' : 'Próximo'}
+          </button>
+        </div>
+      </section>
+    </dialog>
+  )
+}
+
+export default LessonTutorial

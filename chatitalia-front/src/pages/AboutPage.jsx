@@ -20,8 +20,7 @@ export default function AboutPage() {
 
       <h2>O Don Italiano</h2>
       <p>
-        O Don é um mentor paciente e bem-humorado, que fala italiano com você no site e, para assinantes, também
-        no WhatsApp: manda o verbo do dia, faz perguntas sobre as suas lições e responde por texto ou áudio. Ele
+        O Don é um mentor paciente e bem-humorado, que fala italiano com você no site e no WhatsApp: manda o verbo do dia, faz perguntas sobre as suas lições e responde por texto ou áudio. Ele
         ajusta a dificuldade das frases ao seu nível, do A1 ao C2.
       </p>
 
@@ -43,7 +42,7 @@ export default function AboutPage() {
       <p>
         Dúvidas, sugestões ou problemas? Escreva para{' '}
         {COMPANY.contactEmail ? <a href={`mailto:${COMPANY.contactEmail}`}>{COMPANY.contactEmail}</a> : '[preencher]'}.
-        Para conhecer o plano Premium, veja a seção de <Link to="/#planos">planos</Link>.
+        Para conhecer o preço, veja a <Link to="/#planos">assinatura</Link>.
       </p>
     </LegalPage>
   )

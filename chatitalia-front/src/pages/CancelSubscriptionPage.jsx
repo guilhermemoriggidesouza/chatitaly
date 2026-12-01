@@ -7,8 +7,6 @@ import { CANCEL_REASONS } from '../data/cancel-reasons'
 
 const formatDate = (iso) => new Date(iso).toLocaleDateString('pt-BR')
 
-// Pedido de cancelamento da assinatura. A API registra o pedido e avisa o
-// admin no WhatsApp; a cobrança é cancelada no Mercado Pago depois.
 export default function CancelSubscriptionPage() {
   const { userId } = useAuth()
   const dialogRef = useRef(null)
@@ -90,7 +88,7 @@ export default function CancelSubscriptionPage() {
         <section className="cancel-card">
           <h2>Você não tem uma assinatura ativa</h2>
           <p>
-            Conheça o Premium na <Link to="/plans">página de planos</Link>.
+            Conheça a assinatura na <Link to="/plans">página de planos</Link>.
           </p>
         </section>
       ) : (

@@ -1,15 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { TENSE_GUIDE } from '../services/tenseGuide'
 
-// "Ieri *ho parlato* con Maria." -> o trecho entre asteriscos em destaque.
 function Example({ text }) {
   return text
     .split('*')
     .map((chunk, index) => (index % 2 === 1 ? <strong key={index}>{chunk}</strong> : <span key={index}>{chunk}</span>))
 }
 
-// Colinha dos tempos verbais. Usa <dialog> nativo: foco preso no modal, Esc
-// fecha e ele fica na camada do topo (não é afetado pela animação da rota).
 function TenseGuideModal({ open, onClose }) {
   const dialogRef = useRef(null)
 
@@ -26,7 +23,6 @@ function TenseGuideModal({ open, onClose }) {
       className="tense-guide"
       aria-labelledby="tense-guide-title"
       onClose={onClose}
-      // Clique fora do conteúdo (no fundo escuro) fecha.
       onClick={(event) => {
         if (event.target === dialogRef.current) onClose()
       }}

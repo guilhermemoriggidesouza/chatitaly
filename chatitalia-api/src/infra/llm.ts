@@ -7,12 +7,6 @@ import { ChatGeneration } from '@langchain/core/outputs';
 
 export type ChatHistoryItem = { role: string; content: string };
 
-// Prompt de sistema com cache de prompt da Anthropic (via OpenRouter).
-// `cached` é a parte fixa (regras, exemplos, lição): vai marcada com
-// cache_control e, da 2ª mensagem em diante, é lida do cache (mais barata e
-// mais rápida). `dynamic` é o que muda a cada mensagem (fala do aluno, erros)
-// e vem depois, pra não quebrar o prefixo cacheado. Uma string sozinha é
-// cacheada inteira.
 export type SystemPrompt = string | { cached: string; dynamic: string };
 
 function toSystemMessage(prompt: SystemPrompt) {
@@ -25,8 +19,6 @@ function toSystemMessage(prompt: SystemPrompt) {
   });
 }
 
-// Converte o histórico da conversa em mensagens de chat nativas
-// (user -> HumanMessage, qualquer outro papel -> AIMessage/assistente).
 function toChatMessages(history: ChatHistoryItem[] = []) {
   return history.map((message) =>
     message.role === 'user' ? new HumanMessage(message.content) : new AIMessage(message.content),
@@ -36,7 +28,6 @@ function toChatMessages(history: ChatHistoryItem[] = []) {
 export class LLMService {
   llmClient: any;
 
-  // `modelName` sobrescreve `config.model` (ex.: planner num modelo mais forte).
   constructor(modelName?: string) {
 
     try {
@@ -46,8 +37,6 @@ export class LLMService {
         configuration: {
           baseURL: config.baseURL,
         },
-        // Roteamento de provedor do OpenRouter: escolhe o mais barato/rápido,
-        // sempre com fallback se o preferido estiver fora.
         modelKwargs: {
           provider: { sort: config.providerSort || 'price', allow_fallbacks: true },
         },
@@ -74,8 +63,6 @@ export class LLMService {
         responseFormat: providerStrategy(schema)
       });
 
-      // O history costuma já terminar com a última fala do usuário (= userPrompt).
-      // Remove esse item duplicado antes de anexar o HumanMessage final.
       const last = history[history.length - 1];
       const priorHistory =
         last && last.role === 'user' && last.content === userPrompt ? history.slice(0, -1) : history;

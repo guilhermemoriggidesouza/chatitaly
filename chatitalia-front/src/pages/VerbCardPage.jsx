@@ -5,7 +5,6 @@ import { getVerb } from '../infra/httpClient'
 import { conjugate } from '../services/conjugator'
 import { COMPANY } from '../data/company'
 
-// Tempos principais do cartão: os 3 mais usados na conversa + o futuro.
 const CARD_TENSES = [
   ['indicativo', 'presente'],
   ['indicativo', 'passato-prossimo'],
@@ -13,15 +12,11 @@ const CARD_TENSES = [
   ['indicativo', 'futuro-semplice'],
 ]
 
-// Seção "Como pedir e como dar instruções": aqui o título do quadro é o uso
-// (pedir / instrução) e o nome do tempo vai no subtítulo.
 const CARD_ACTIONS = [
   { mood: 'condizionale', tense: 'presente', title: 'Pedir', subtitle: 'Condicional presente' },
   { mood: 'imperativo', tense: 'presente', title: 'Instrução', subtitle: 'Imperativo' },
 ]
 
-// Formas únicas da faixa de cima (só a forma "presente" de cada uma; do
-// particípio vale a passada, que é a que forma os tempos compostos).
 const CARD_FORMS = [
   ['infinito', 0],
   ['participio', 1],
@@ -38,7 +33,6 @@ function VerbForm({ parts }) {
   )
 }
 
-// Um quadro do cartão: título, subtítulo e as 6 pessoas.
 function TenseBox({ title, subtitle, rows }) {
   return (
     <section className="verb-card-tense">
@@ -58,9 +52,6 @@ function TenseBox({ title, subtitle, rows }) {
   )
 }
 
-// Cartão de um verbo (/verbs/card?verb=parlare) feito pra virar imagem e ser
-// enviado no WhatsApp: proporção 9:16 (tela cheia de celular), sem navbar,
-// tudo numa tela só. Página pública — não exige login.
 export default function VerbCardPage() {
   const [searchParams] = useSearchParams()
   const requestedVerb = (searchParams.get('verb') ?? '').trim().toLowerCase()

@@ -20,7 +20,8 @@ import AboutPage from './pages/AboutPage'
 import TermsPage from './pages/TermsPage'
 import PrivacyPage from './pages/PrivacyPage'
 import DonItaliano from './components/DonItaliano'
-import WhatsAppInvite from './components/WhatsAppInvite'
+import OnboardingPage from './pages/OnboardingPage'
+import PremiumRequired from './components/PremiumRequired'
 import LoadingSpinner from './components/LoadingSpinner'
 import Navbar from './components/Navbar'
 import CookieConsent from './components/CookieConsent'
@@ -52,7 +53,6 @@ function AppRoutes() {
                 </ErrorBoundary>
               }
             />
-            {/* Página de venda do Don no WhatsApp (com o teste de 1 dia). */}
             <Route
               path="/don-no-whatsapp"
               element={
@@ -61,7 +61,6 @@ function AppRoutes() {
                 </ErrorBoundary>
               }
             />
-            {/* Porta de entrada: cadastro rápido + celular do WhatsApp. */}
             <Route
               path="/comece/*"
               element={
@@ -72,11 +71,9 @@ function AppRoutes() {
             />
             <Route path="/sign-in/*" element={<LoginPage />} />
             <Route path="/sign-up/*" element={<SignUpPage />} />
-            {/* Páginas institucionais: públicas, linkadas no rodapé. */}
             <Route path="/quem-somos" element={<AboutPage />} />
             <Route path="/termos" element={<TermsPage />} />
             <Route path="/privacidade" element={<PrivacyPage />} />
-            {/* Cartão do verbo: público, pra abrir sem conta e pra gerar a imagem do WhatsApp. */}
             <Route path="/verbs/card" element={<VerbCardPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/your-time" element={<YourTimePage />} />
@@ -95,32 +92,33 @@ function AppRoutes() {
   )
 }
 
+const OPEN_WITHOUT_PREMIUM = ['/plans', '/enable-premium', '/upload']
+
 function ProtectedRoute() {
   const { isLoaded, isSignedIn, userId } = useAuth()
-  const userStore = useUserStore()
+  const user = useUserStore((state) => state.user)
+  const setUser = useUserStore((state) => state.setUser)
+  const { pathname } = useLocation()
 
   useEffect(() => {
-    async function setUser() {
-      try {
-        const user = await getUser(userId)
-        if (user) userStore.setUser(user)
-      } catch (err) {
-        console.warn('Não foi possível carregar o usuário:', err?.message)
-      }
-    }
-    if (isSignedIn && userId) {
-      setUser()
-    }
-  }, [isSignedIn, userId])
+    if (!isSignedIn || !userId) return
+    getUser(userId)
+      .then((found) => setUser(found ?? { userId }))
+      .catch((err) => console.warn('Não foi possível carregar o usuário:', err?.message))
+  }, [isSignedIn, userId, setUser])
 
   if (!isLoaded) return <LoadingSpinner />
-  if (!Boolean(isSignedIn)) return <Navigate to="/sign-in" replace />
+  if (!isSignedIn) return <Navigate to="/sign-in" replace />
 
-  // Área logada: o Clarity grava cliques e rolagem, mas esconde os textos
-  // (conversas com o Don, nome do aluno, lições).
+  if (user.userId !== userId) return <LoadingSpinner />
+
+  let content = <Outlet />
+  if (!user.phone) content = <OnboardingPage userId={userId} />
+  else if (!user.premium && !OPEN_WITHOUT_PREMIUM.includes(pathname.replace(/\/+$/, ''))) content = <PremiumRequired />
+
   return (
     <div className="clarity-masked" data-clarity-mask="True">
-      <Outlet />
+      {content}
     </div>
   )
 }
@@ -136,21 +134,18 @@ function App() {
 function AppContent() {
   const { isSignedIn } = useAuth()
   const location = useLocation()
-  // Páginas de venda: têm o próprio cabeçalho, sem a navbar do app.
   const isLanding =
     ['/', '/don-no-whatsapp'].includes(location.pathname) || location.pathname.startsWith('/comece')
 
   return (
     <DonItaliano>
-      <WhatsAppInvite>
-        {isSignedIn && !isLanding && (
-          <div className="clarity-masked" data-clarity-mask="True">
-            <Navbar />
-          </div>
-        )}
-        <AppRoutes />
-        <CookieConsent />
-      </WhatsAppInvite>
+      {isSignedIn && !isLanding && (
+        <div className="clarity-masked" data-clarity-mask="True">
+          <Navbar />
+        </div>
+      )}
+      <AppRoutes />
+      <CookieConsent />
     </DonItaliano>
   )
 }

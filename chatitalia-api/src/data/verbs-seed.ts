@@ -2,17 +2,6 @@ import { Verb } from '../infra/models/verb';
 
 type VerbSeed = Pick<Verb, 'infinitive' | 'translation' | 'auxiliary'> & { isc?: boolean };
 
-// Verbos da página de conjugação e do verbo do dia no WhatsApp.
-//
-// A ORDEM DA LISTA IMPORTA: vai do verbo mais usado no dia a dia para o
-// menos usado, e a posição vira o campo `order` no banco. O aluno recebe os
-// verbos nessa ordem. Verbo novo: coloque na posição que fizer sentido e
-// rode `npm run verbs:seed` (ele reordena os que já existem).
-//
-// Só verbos TOTALMENTE regulares: nada de particípio irregular (aprire ->
-// aperto), futuro contraído (godere -> godrò) nem ajuste de grafia
-// (-care/-gare/-iare: cercare -> cerchi, studiare -> studi), porque o front
-// conjuga por regra fixa.
 export const VERBS_SEED: VerbSeed[] = [
   { infinitive: 'parlare', translation: 'falar', auxiliary: 'avere' },
   { infinitive: 'capire', translation: 'entender', auxiliary: 'avere', isc: true },

@@ -1,7 +1,3 @@
-// Relatos de quem usa o Don Italiano. Aparecem na landing e na página de
-// venda (/don-no-whatsapp). Para incluir um novo, acrescente um item:
-// `photo` é opcional (arquivo em public/relatos/, ex.: '/relatos/maria.jpg');
-// sem foto, o cartão mostra as iniciais do nome.
 export const TESTIMONIALS = [
   {
     name: 'Guilherme Moriggi',

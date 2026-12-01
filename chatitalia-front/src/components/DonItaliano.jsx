@@ -9,8 +9,6 @@ import { useAchievementStore } from '../stores/achievementStore'
 
 const DON_IMAGE_SRC = '/don-italiano.png'
 
-// Botão de feedback: abre o WhatsApp do responsável. Ajuste se o número mudar
-// (só dígitos, com DDI — ex.: 55 = Brasil).
 const FEEDBACK_WHATSAPP = '5519984544889'
 const FEEDBACK_TEXT = 'Olá! Quero deixar minha opinião sobre o YourLesson IA:'
 const FEEDBACK_URL = `https://wa.me/${FEEDBACK_WHATSAPP}?text=${encodeURIComponent(FEEDBACK_TEXT)}`
@@ -31,7 +29,6 @@ function DonItaliano({
   const audioElRef = useRef(null)
   const [translation, setTranslation] = useState(null)
   const [showTranslation, setShowTranslation] = useState(false)
-  // 'idle' | 'loading' | 'ready' | 'error' | 'unsupported'
   const [translationState, setTranslationState] = useState('idle')
   const translatorSupported = isTranslatorSupported()
 
@@ -74,8 +71,6 @@ function DonItaliano({
     stopAudio()
   }
 
-  // Se veio `audio` (TTS do servidor / Kokoro), toca o arquivo; senão usa o
-  // speechSynthesis do navegador.
   const speakMessage = (text, audio) => {
     stopAudio()
 
@@ -86,7 +81,6 @@ function DonItaliano({
       el.onended = () => setIsSpeaking(false)
       el.onerror = () => {
         setIsSpeaking(false)
-        // fallback pro TTS do navegador se o arquivo falhar
         voiceService.speakItalian(text, {
           onStart: () => setIsSpeaking(true),
           onEnd: () => setIsSpeaking(false),
