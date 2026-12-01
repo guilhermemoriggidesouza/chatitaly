@@ -13,7 +13,7 @@ export const COMPANY = {
   // CNPJ ou CPF do responsável.
   document: '',
   // E-mail para dúvidas, suporte e pedidos sobre dados pessoais (LGPD).
-  contactEmail: 'guilhermemoriggidesousa@gmail.com',
+  contactEmail: 'guilhermemoriggidesouza@gmail.com',
   // Cidade e estado do foro (ex.: "Campinas/SP").
   forum: '',
   // Data da última atualização dos termos e da política (ex.: "16/10/2026").
