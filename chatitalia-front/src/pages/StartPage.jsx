@@ -33,7 +33,7 @@ function StartPage() {
               <a href="#cadastro" className="lp-btn lp-btn-primary fn-only-mobile">Começar grátis</a>
               <WhatsAppButton />
             </div>
-            <p className="fn-note">Grátis no site, sem cartão. Comece do zero.</p>
+            <p className="fn-note">Primeira lição de cada nível grátis, sem cartão.</p>
             <CorrectionDemo />
           </div>
 

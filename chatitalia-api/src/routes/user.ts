@@ -1,3 +1,4 @@
+import { getFreeLessonId } from '../services/lesson-access'
 import express, { Request, Response } from 'express';
 import { clerkClient, getAuth } from '@clerk/express';
 import { Webhook } from 'svix';
@@ -142,6 +143,8 @@ router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
             ;(themesByLesson[theme.lessonId] ??= []).push({ themeId: theme.themeId, theme: theme.theme })
         }
 
+        const freeLessonId = user.premium ? undefined : await getFreeLessonId(user.bookId)
+
         const lessonsWithProgress = orderedLessons.map((lesson: any) => {
             const { lessonContent, ...rest } = lesson // `rest` já carrega `order`
             const userLesson = userLessonsById[lesson.lessonId]
@@ -154,6 +157,7 @@ router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
 
             return {
                 ...rest,
+                locked: !user.premium && lesson.lessonId !== freeLessonId,
                 finalConsiderations,
                 done: Boolean(finalConsiderations),
                 themes,

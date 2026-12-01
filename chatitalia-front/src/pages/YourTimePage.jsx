@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useDonStore } from '../stores/donStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useRecordingStore } from '../stores/recordingStore'
 import { useUserStore } from '../stores/userStore'
 import { audioRecorder } from '../services/audioRecorder'
+import PremiumDialog from '../components/PremiumDialog'
+import PremiumRequired from '../components/PremiumRequired'
 import LoadingSpinner from '../components/LoadingSpinner'
 import httpClient from '../infra/httpClient'
 import { useContextChatStore } from '../stores/contextChatStore'
@@ -35,6 +37,8 @@ function YourTimePage() {
   const contextChatStore = useContextChatStore()
   const currentLessonId = contextChatStore.context.lessonId
   const navigate = useNavigate()
+  const [showPremium, setShowPremium] = useState(false)
+  const freeChatLocked = Boolean(user.userId) && !user.premium && !currentLessonId
 
   const loadLessonProgress = async (lessonId) => {
     if (!lessonId) {
@@ -134,6 +138,7 @@ function YourTimePage() {
       return
     }
     resetRecordingRequest()
+    if (freeChatLocked) return
     startRecording()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recordingRequest, resetRecordingRequest])
@@ -219,6 +224,11 @@ function YourTimePage() {
       setIsEditing(false)
       setStatus('Resposta enviada')
     } catch (err) {
+      if (err.code === 'premium_required') {
+        useMessageStore.setState({ messages })
+        setShowPremium(true)
+        return
+      }
       console.error(err)
       alert('Ocorreu um erro, tente novamente mais tarde')
     } finally {
@@ -229,8 +239,26 @@ function YourTimePage() {
   const wordCount = countWords(savedTranscript)
   const meetsMinWords = wordCount >= MIN_WORDS
 
+  if (freeChatLocked) {
+    return (
+      <PremiumRequired
+        title="A conversa livre é do Premium"
+        text="No plano gratuito, você conversa só sobre a primeira lição de cada nível."
+      >
+        <Link className="premium-required-link" to="/lesson-time">
+          Ir para a primeira lição
+        </Link>
+      </PremiumRequired>
+    )
+  }
+
   return (
     <main className="page-shell">
+      {showPremium && (
+        <PremiumDialog title="Continue no Premium" onClose={() => setShowPremium(false)}>
+          A primeira lição de cada nível é grátis. Com o Premium, você libera as outras e a conversa livre.
+        </PremiumDialog>
+      )}
       <div className="center-stack">
         {(contextChatStore.context.lessonTitle ||
           contextChatStore.context.theme ||

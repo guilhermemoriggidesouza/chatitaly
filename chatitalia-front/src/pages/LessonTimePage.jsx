@@ -8,6 +8,7 @@ import { useContextChatStore } from '../stores/contextChatStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useUserStore } from '../stores/userStore'
 import LessonTutorial from '../components/LessonTutorial'
+import PremiumDialog from '../components/PremiumDialog'
 import LoadingSpinner from '../components/LoadingSpinner'
 
 function LessonTimePage() {
@@ -30,6 +31,7 @@ function LessonTimePage() {
   const [error, setError] = useState(null)
   const contentRef = useRef(null)
   const [tutorialRequested, setTutorialRequested] = useState(false)
+  const [premiumDialog, setPremiumDialog] = useState(null)
   const setTutorialSeen = useUserStore((state) => state.setTutorialSeen)
 
   // Busca o markdown de uma lição sob demanda (a lista não traz `lessonContent`).
@@ -49,6 +51,7 @@ function LessonTimePage() {
         )
       )
     } catch (contentError) {
+      if (contentError.code === 'premium_required') return setPremiumDialog('locked')
       setError(contentError.message || 'Não foi possível carregar o conteúdo da lição.')
     } finally {
       setLoadingContentId((current) => (current === lessonId ? null : current))
@@ -61,6 +64,10 @@ function LessonTimePage() {
 
   const selectLesson = (lessonId) => {
     if (busy) return
+    if (lessons.find((lesson) => lesson.lessonId === lessonId)?.locked) {
+      setPremiumDialog('locked')
+      return
+    }
 
     setSelectedLessonId(lessonId)
     loadLessonContent(lessonId)
@@ -144,6 +151,11 @@ function LessonTimePage() {
       })
       navigate('/your-time')
     } catch (chatError) {
+      if (chatError.code === 'premium_required') {
+        useMessageStore.getState().clearMessages()
+        setPremiumDialog('locked')
+        return
+      }
       setError(chatError.message || 'Não foi possível iniciar a conversa sobre a lição.')
     } finally {
       setIsStartingLesson(false)
@@ -162,19 +174,23 @@ function LessonTimePage() {
 
       // `?lessonId=...` (ex.: vindo de uma lição recém concluída) tem prioridade na seleção.
       const paramLessonId = searchParams.get('lessonId')
+      const openLessons = nextLessons.filter((lesson) => !lesson.locked)
       const paramMatches =
-        paramLessonId && nextLessons.some((lesson) => lesson.lessonId === paramLessonId)
+        paramLessonId && openLessons.some((lesson) => lesson.lessonId === paramLessonId)
 
       const nextSelectedId = paramMatches
         ? paramLessonId
-        : nextLessons.some((lesson) => lesson.lessonId === selectedLessonId)
+        : openLessons.some((lesson) => lesson.lessonId === selectedLessonId)
         ? selectedLessonId
-        : nextLessons[0]?.lessonId || null
+        : openLessons[0]?.lessonId || null
 
       setLessons(nextLessons)
       setSelectedLessonId(nextSelectedId)
 
       if (nextSelectedId) loadLessonContent(nextSelectedId, nextLessons)
+
+      const completedLesson = paramMatches && openLessons.find((lesson) => lesson.lessonId === paramLessonId)
+      if (completedLesson?.done && nextLessons.some((lesson) => lesson.locked)) setPremiumDialog('completed')
 
       // Consome o query param depois de aplicar, para não travar a navegação seguinte.
       if (paramLessonId) {
@@ -233,6 +249,16 @@ function LessonTimePage() {
   return (
     <main className="lesson-library">
       {tutorialOpen && <LessonTutorial onClose={closeTutorial} />}
+      {premiumDialog && (
+        <PremiumDialog
+          title={premiumDialog === 'completed' ? 'Parabéns! Você concluiu a primeira lição.' : 'Essa lição é do Premium'}
+          onClose={() => setPremiumDialog(null)}
+        >
+          {premiumDialog === 'completed'
+            ? 'Continue no Premium: todas as lições de todos os níveis, conversa livre com o Don e prática no WhatsApp.'
+            : 'A primeira lição de cada nível é grátis. Com o Premium, você libera todas as outras. O seu progresso continua salvo.'}
+        </PremiumDialog>
+      )}
       <aside className="lesson-sidebar" aria-label="Lista de lições">
         <div className="lesson-sidebar-header">
           <span className="lesson-badge">Biblioteca</span>
@@ -272,7 +298,7 @@ function LessonTimePage() {
             <button
               type="button"
               key={lesson.lessonId}
-              className={`lesson-list-item ${lesson.lessonId === selectedLessonId ? 'is-selected' : ''} ${lesson.finalConsiderations ? 'is-done' : ''}`}
+              className={`lesson-list-item ${lesson.lessonId === selectedLessonId ? 'is-selected' : ''} ${lesson.finalConsiderations ? 'is-done' : ''} ${lesson.locked ? 'is-locked' : ''}`}
               onClick={() => selectLesson(lesson.lessonId)}
               disabled={busy}
             >
@@ -283,6 +309,11 @@ function LessonTimePage() {
                 <strong>{lesson.title}</strong>
                 <small>{lesson.finalConsiderations ? 'CONCLUÍDA' : lesson.level?.toUpperCase() || 'LIÇÃO'}</small>
               </span>
+              {lesson.locked && (
+                <svg className="lesson-lock" viewBox="0 0 24 24" role="img" aria-label="Premium">
+                  <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" />
+                </svg>
+              )}
             </button>
           ))}
           {loading && !lessons.length && (

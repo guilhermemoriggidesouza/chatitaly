@@ -11,13 +11,14 @@ import { buildPdfSummaryPrompt } from '../prompts/pdf-summary-agent';
 import { addLessonJob } from '../queue/queues/lesson';
 import { generateLessonHash } from '../utils/hash';
 import { requireAuth } from '../middleware/auth';
+import { requireLessonAccess } from '../middleware/lesson-access';
 
 const router = express.Router();
 
 // A lista de lições do usuário vive em GET /user/lessons.
 
 // Conteúdo completo (markdown) de uma lição, buscado quando o usuário a abre.
-router.get('/lessons/:lessonId', requireAuth(), async (req: Request, res: Response) => {
+router.get('/lessons/:lessonId', requireAuth(), requireLessonAccess(), async (req: Request, res: Response) => {
   const { lessonId } = req.params;
 
   try {

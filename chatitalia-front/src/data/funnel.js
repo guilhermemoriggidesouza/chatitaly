@@ -6,7 +6,7 @@ export const HOW_IT_WORKS = [
 
 export const AUDIENCE = [
   { title: 'Nunca estudei italiano', text: 'Você começa do zero, no nível A1, com as explicações em português.' },
-  { title: 'Quero a cidadania ou morar na Itália', text: 'As lições seguem o que o CELI, exame oficial de italiano, pede em cada nível.' },
+  { title: 'Quero morar na Itália', text: 'As lições seguem o que o CELI, exame oficial de italiano, pede em cada nível.' },
   { title: 'Vou viajar', text: 'Você treina situações reais falando, e não só decorando palavras.' },
   { title: 'Já estudei, mas travo para falar', text: 'Você pratica em voz alta, no seu ritmo, sem vergonha de errar.' },
 ]
@@ -31,7 +31,7 @@ export const FAQ = [
   {
     question: 'É grátis mesmo?',
     answer:
-      'Sim. As lições e a conversa no site são grátis e não pedem cartão. O plano Premium, pago, é para quem também quer praticar pelo WhatsApp.',
+      'A primeira lição de cada nível é grátis, com conversa e correção, e não pede cartão. O plano Premium, pago, libera todas as outras lições, a conversa livre e a prática pelo WhatsApp.',
   },
   {
     question: 'Falo com uma pessoa?',

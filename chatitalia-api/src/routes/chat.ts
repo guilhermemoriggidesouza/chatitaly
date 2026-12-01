@@ -3,12 +3,13 @@ import logger from '../logger';
 import { requireAuth, requireSelf } from '../middleware/auth';
 import { buildGraph } from '../graphs/build-graph';
 import { mongoDb } from '../infra/mongodb';
+import { requireChatAccess } from '../middleware/lesson-access';
 import { TTSService } from '../infra/tts';
 import { buildSpeechText } from '../prompts/language-mix';
 
 const router = express.Router();
 
-router.post('/', requireAuth(), requireSelf('userId', 'body'), async (req: Request, res: Response) => {
+router.post('/', requireAuth(), requireSelf('userId', 'body'), requireChatAccess(), async (req: Request, res: Response) => {
   try {
     const userId = String(req.body.userId ?? '');
     const [user] = await mongoDb.find<any[]>('users', { userId });

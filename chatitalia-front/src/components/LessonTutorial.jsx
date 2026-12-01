@@ -15,7 +15,7 @@ const STEPS = [
     body: (
       <p>
         Cada capítulo é um resumo para ler antes de conversar. Dentro dele você vê os temas que já treinou e os
-        que faltam.
+        que faltam. A primeira lição de cada nível é grátis; as outras são do Premium.
       </p>
     ),
   },
@@ -36,7 +36,7 @@ const STEPS = [
         <img className="tutorial-shot" src="/screenshots/seu-momento.png" alt="Tela Seu momento, com o botão de gravar" />
         <p>Aqui você grava a sua fala, confere o texto e envia. O Don corrige e continua a conversa.</p>
         <p className="tutorial-warning">
-          <strong>Atenção:</strong> entrando direto pelo menu, é conversa livre. Você{' '}
+          <strong>Atenção:</strong> entrando direto pelo menu, é conversa livre (só no Premium). Você{' '}
           <strong>não treina os temas e nada conta no progresso</strong>. Para contar, comece sempre por
           “Conversar sobre Lição”.
         </p>

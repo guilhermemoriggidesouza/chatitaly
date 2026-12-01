@@ -21,10 +21,10 @@ export default function PlansPage() {
     <main className="plans-page">
       <header className="plans-header">
         <span className="lesson-badge">Planos</span>
-        <h1>Leve o Don Italiano para o seu WhatsApp</h1>
+        <h1>Libere o curso completo</h1>
         <p>
-          Continue estudando de graça no site ou pratique no WhatsApp com a pergunta do dia e o verbo do dia,
-          nos dias e no horário que você escolher.
+          A primeira lição de cada nível é grátis. Com o Premium, você libera todas as outras, conversa livremente
+          com o Don e pratica no WhatsApp com a pergunta e o verbo do dia.
         </p>
       </header>
 
@@ -34,7 +34,7 @@ export default function PlansPage() {
           <p className="plans-price">
             <strong>R$ 0</strong>
           </p>
-          <p className="plans-note">O que você já tem hoje.</p>
+          <p className="plans-note">Para conhecer o curso.</p>
           <PlanFeatureList items={FREE_FEATURES} />
         </section>
 
@@ -43,7 +43,7 @@ export default function PlansPage() {
           onClick={(event) => CHECKOUT_URL && !isOwnControl(event) && goToCheckout()}
         >
           <span className="plans-promo">{TRIAL_DAYS} dias grátis</span>
-          <h2>WhatsApp</h2>
+          <h2>Premium</h2>
           <p className="plans-price">
             <strong>{PREMIUM_PRICE}</strong>
             <span>/mês</span>

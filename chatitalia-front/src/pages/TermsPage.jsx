@@ -37,6 +37,10 @@ export default function TermsPage() {
       <h2>4. Plano Premium e pagamento</h2>
       <ul>
         <li>
+          No plano gratuito, você acessa a primeira lição de cada nível. As demais lições, a conversa livre no site e
+          a prática no WhatsApp fazem parte do plano Premium.
+        </li>
+        <li>
           O plano Premium custa {PREMIUM_PRICE} por mês, com os primeiros {TRIAL_DAYS} dias grátis. A cobrança é
           recorrente e feita pelo Mercado Pago; não armazenamos os dados do seu cartão.
         </li>

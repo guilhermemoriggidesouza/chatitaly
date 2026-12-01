@@ -98,6 +98,7 @@ export async function getLesson(lessonId) {
     headers: await authHeaders(),
   })
 
+  if (res.status === 403) throw premiumRequiredError()
   if (!res.ok) {
     throw new Error(`Falha ao carregar a lição: ${res.statusText}`)
   }
@@ -178,6 +179,7 @@ export async function sendChat(payload) {
     body: JSON.stringify(payload)
   })
 
+  if (res.status === 403) throw premiumRequiredError()
   if (!res.ok) {
     throw new Error('Erro na requisição de chat')
   }

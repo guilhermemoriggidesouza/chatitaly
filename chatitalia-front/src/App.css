@@ -3768,6 +3768,45 @@ body:has(.verb-card-page) .floating-actions {
   text-decoration: none;
 }
 
+.premium-required-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  color: var(--red-lesson-text);
+  font-weight: 700;
+}
+
+.premium-dialog .wa-invite-primary {
+  border-color: var(--red-vivid);
+  background: var(--red-vivid);
+}
+
+.premium-dialog .wa-invite-primary:hover {
+  background: var(--red-vivid-hover);
+}
+
+.premium-dialog .wa-invite-primary:focus-visible,
+.premium-dialog .wa-invite-secondary:focus-visible {
+  outline-color: var(--red-vivid);
+}
+
+.lesson-list-item.is-locked .lesson-list-copy {
+  opacity: 0.6;
+}
+
+.lesson-lock {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--red-vivid);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
 .premium-required-cta:hover {
   background: var(--red-vivid-hover);
 }

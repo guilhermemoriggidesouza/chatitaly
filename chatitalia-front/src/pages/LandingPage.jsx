@@ -48,7 +48,7 @@ function LandingPage() {
               <Link to={primaryCta.to} className="lp-btn lp-btn-primary">{primaryCta.label}</Link>
               <WhatsAppButton />
             </div>
-            <p className="fn-note">Grátis no site, sem cartão. Comece do zero.</p>
+            <p className="fn-note">Primeira lição de cada nível grátis, sem cartão.</p>
           </div>
           <CorrectionDemo />
         </section>
@@ -67,7 +67,7 @@ function LandingPage() {
               <p className="plans-price">
                 <strong>R$ 0</strong>
               </p>
-              <p className="plans-note">Para estudar no site, sem cartão.</p>
+              <p className="plans-note">Para conhecer o curso, sem cartão.</p>
               <PlanFeatureList items={FREE_FEATURES} />
               <Link to={primaryCta.to} className="lp-btn lp-btn-primary lp-plans-cta">{primaryCta.label}</Link>
             </section>
@@ -77,12 +77,12 @@ function LandingPage() {
               onClick={(event) => !isOwnControl(event) && navigate(subscribeTo)}
             >
               <span className="plans-promo">{TRIAL_DAYS} dias grátis</span>
-              <h3>Premium: também no WhatsApp</h3>
+              <h3>Premium: curso completo e WhatsApp</h3>
               <p className="plans-price">
                 <strong>{PREMIUM_PRICE}</strong>
                 <span>/mês</span>
               </p>
-              <p className="plans-note">Pratique todo dia sem abrir o site. Os primeiros {TRIAL_DAYS} dias são grátis.</p>
+              <p className="plans-note">Todas as lições e a prática no WhatsApp. Os primeiros {TRIAL_DAYS} dias são grátis.</p>
               <PlanFeatureList items={PAID_FEATURES} />
               <Link to={subscribeTo} className="lp-btn lp-btn-ghost lp-plans-cta">
                 Testar {TRIAL_DAYS} dias grátis
