@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { getBooks, getLesson, getUserLessons, resetLesson, sendChat, switchUserBook } from '../infra/httpClient'
+import { getBooks, getLesson, getUserLessons, resetLesson, sendChat, switchUserBook, markTutorialSeen } from '../infra/httpClient'
 import { useDonStore } from '../stores/donStore'
 import { useContextChatStore } from '../stores/contextChatStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useUserStore } from '../stores/userStore'
+import LessonTutorial from '../components/LessonTutorial'
 import LoadingSpinner from '../components/LoadingSpinner'
 
 function LessonTimePage() {
@@ -28,6 +29,8 @@ function LessonTimePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [error, setError] = useState(null)
   const contentRef = useRef(null)
+  const [tutorialRequested, setTutorialRequested] = useState(false)
+  const setTutorialSeen = useUserStore((state) => state.setTutorialSeen)
 
   // Busca o markdown de uma lição sob demanda (a lista não traz `lessonContent`).
   const loadLessonContent = async (lessonId, sourceList) => {
@@ -202,6 +205,16 @@ function LessonTimePage() {
       .catch(() => setBooks([]))
   }, [user?.userId])
 
+  const tutorialOpen =
+    lessons.length > 0 && books.length > 0 && Boolean(selectedLesson) && (tutorialRequested || !user.tutorialSeen)
+
+  const closeTutorial = () => {
+    setTutorialRequested(false)
+    if (user.tutorialSeen) return
+    setTutorialSeen()
+    markTutorialSeen(user.userId).catch(() => {})
+  }
+
   const redoLesson = async () => {
     if (!selectedLesson || !user?.userId) return
 
@@ -219,11 +232,15 @@ function LessonTimePage() {
 
   return (
     <main className="lesson-library">
+      {tutorialOpen && <LessonTutorial onClose={closeTutorial} />}
       <aside className="lesson-sidebar" aria-label="Lista de lições">
         <div className="lesson-sidebar-header">
           <span className="lesson-badge">Biblioteca</span>
           <h1>Suas lições</h1>
           <p>{loading ? 'Carregando suas lições...' : 'Escolha um capítulo para estudar.'}</p>
+          <button type="button" className="lesson-help-button" onClick={() => setTutorialRequested(true)}>
+            Como funciona
+          </button>
 
           {books.length > 0 && (
             <div className="lesson-level-filter" role="group" aria-label="Trocar de livro por nível">

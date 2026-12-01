@@ -162,6 +162,15 @@ export async function transcribeAudio(wavBlob, context = '') {
   return (data.text || '').trim()
 }
 
+export async function markTutorialSeen(userId) {
+  const res = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}/tutorial`, {
+    method: 'POST',
+    headers: await authHeaders(),
+  })
+
+  if (!res.ok) throw new Error('Não foi possível salvar o tutorial.')
+}
+
 export async function sendChat(payload) {
   const res = await fetch(`${API_BASE}/chat`, {
     method: 'POST',

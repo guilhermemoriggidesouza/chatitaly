@@ -6,15 +6,15 @@ export const PREMIUM_PRICE_VALUE = 14.99
 export const TRIAL_DAYS = 14
 
 export const FREE_FEATURES = [
-  'Lista de lições com o resumo de cada uma',
-  'Conversação em tempo real com o Don Italiano no site',
+  'Lições curtas, explicadas em português',
+  'Conversa por voz no site, com correção na hora',
 ]
 
 export const PAID_FEATURES = [
   'Tudo do plano gratuito',
-  'Verbo do dia no WhatsApp: cartão com a conjugação, um exemplo em cada tempo e o áudio do Don',
+  'Verbo do dia no WhatsApp: cartão com a conjugação, exemplos e áudio',
   'Pergunta do dia no WhatsApp sobre os temas das suas lições',
-  'Converse com o Don pelo WhatsApp, por texto ou áudio, e receba as correções',
+  'Converse pelo WhatsApp, por texto ou áudio, e receba as correções',
   'Você escolhe os dias, o horário e o fuso dos envios',
   'Lista de verbos com a conjugação completa no site',
 ]

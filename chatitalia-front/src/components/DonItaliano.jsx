@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { voiceService } from '../services/voiceService'
 import { isTranslatorSupported, translateToPtBr } from '../services/translator'
@@ -19,6 +19,8 @@ function DonItaliano({
   children,
 }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const isFunnel = pathname === '/' || pathname.startsWith('/comece')
   const [message, setMessage] = useState()
   const donEvent = useDonStore((state) => state.donEvent)
   const resetDonEvent = useDonStore((state) => state.resetDonEvent)
@@ -252,14 +254,16 @@ function DonItaliano({
           </button>
         )}
 
-        <a
-          className="floating-feedback"
-          href={FEEDBACK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Deixar opinião
-        </a>
+        {!isFunnel && (
+          <a
+            className="floating-feedback"
+            href={FEEDBACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Deixar opinião
+          </a>
+        )}
       </div>
     </>
   )

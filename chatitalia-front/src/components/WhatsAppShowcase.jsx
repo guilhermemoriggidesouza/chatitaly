@@ -22,13 +22,13 @@ export function WhatsAppVideo() {
 
 // Conversa de exemplo, com cara de WhatsApp: o aluno erra e o Don corrige no
 // padrão "Você disse X, mas na verdade é Y, porque...".
-export function WhatsAppSampleChat() {
+export function WhatsAppSampleChat({ name = 'Don Italiano', image = '/don-italiano.png' }) {
   return (
-    <div className="wa-chat" aria-label="Exemplo de conversa com o Don Italiano">
+    <div className="wa-chat" aria-label={`Exemplo de conversa com ${name}`}>
       <div className="wa-chat-header">
-        <img src="/don-italiano.png" alt="" aria-hidden="true" />
+        <img src={image} alt="" aria-hidden="true" />
         <div>
-          <strong>Don Italiano</strong>
+          <strong>{name}</strong>
           <small>online</small>
         </div>
       </div>

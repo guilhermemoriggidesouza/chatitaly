@@ -7,6 +7,7 @@ export const COMPANY = {
   // Nome no logo (navbar, cabeçalhos, rodapé, cartão do verbo): sempre em
   // minúsculas e preto (ver CLAUDE.md).
   brand: 'yourlesson',
+  pitch: 'YourLesson IA é o curso de italiano em que você lê uma lição curta, fala e recebe a correção na hora, no site ou no WhatsApp.',
   // Razão social ou nome completo do responsável (pessoa física).
   legalName: '',
   // CNPJ ou CPF do responsável.

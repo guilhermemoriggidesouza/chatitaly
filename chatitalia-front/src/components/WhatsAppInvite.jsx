@@ -34,7 +34,7 @@ function WhatsAppInvite({ children }) {
 
   // Só depois que o usuário carregou (userId) e se ele não é premium.
   const shouldShow =
-    Boolean(user?.userId) && !user?.premium && !dismissed && !HIDDEN_ON.includes(location.pathname)
+    Boolean(user?.userId) && user.tutorialSeen && !user?.premium && !dismissed && !HIDDEN_ON.includes(location.pathname)
 
   useEffect(() => {
     const dialog = dialogRef.current

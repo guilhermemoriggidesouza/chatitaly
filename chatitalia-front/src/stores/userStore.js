@@ -5,6 +5,7 @@ const initialUser = {
   level: undefined,
   // Assinante do plano pago. Sem isso, aparece o convite do WhatsApp.
   premium: false,
+  tutorialSeen: false,
 }
 
 export const useUserStore = create((set) => ({
@@ -15,6 +16,8 @@ export const useUserStore = create((set) => ({
         userId: user?.userId ?? initialUser.userId,
         level: user?.level,
         premium: Boolean(user?.premium),
+        tutorialSeen: Boolean(user?.tutorialSeenAt),
       },
     }),
+  setTutorialSeen: () => set((state) => ({ user: { ...state.user, tutorialSeen: true } })),
 }))

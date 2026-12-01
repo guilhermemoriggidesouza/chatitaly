@@ -260,6 +260,12 @@ router.post('/:userId/book', requireAuth(), requireSelf('userId', 'params'), asy
     res.status(200).send({ userId, bookId, lessonsCount: lessons.length })
 })
 
+router.post('/:userId/tutorial', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
+    const { userId } = req.params
+    await mongoDb.updateOne('users', { userId }, { $set: { tutorialSeenAt: new Date().toISOString() } })
+    res.status(200).send({ seen: true })
+})
+
 // Ativa o premium do usuário e avisa o admin no WhatsApp com o e-mail dele.
 // É o que a página /enable-premium chama quando o aluno volta do
 // pagamento. A assinatura NÃO é conferida aqui: o admin confere no Mercado

@@ -11,7 +11,7 @@ function SiteFooter() {
             <img src="/logo-yourlessonia.png" alt="" aria-hidden="true" />
             <span>{COMPANY.brand}</span>
           </Link>
-          <p>Conversação e leitura de novas línguas, guiadas por conteúdo real.</p>
+          <p>{COMPANY.pitch}</p>
         </div>
 
         <nav className="site-footer-links" aria-label="Institucional">

@@ -47,6 +47,7 @@ export type User = {
     // recebeu todos, a lista recomeça.
     whatsReadVerbs?: string[],
     premium?: boolean,
+    tutorialSeenAt?: string,
     // Último teste de envio pedido na tela Configurar WhatsApp (ISO). Limita
     // a um teste por minuto.
     whatsTestAt?: string,
