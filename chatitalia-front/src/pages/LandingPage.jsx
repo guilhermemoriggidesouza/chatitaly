@@ -40,6 +40,12 @@ function LandingPage() {
       <main>
         <section className="fn-hero">
           <div className="fn-hero-copy">
+            <p className="fn-social-proof">
+              <img src="/don-italiano.png" alt="" aria-hidden="true" width="40" height="40" />
+              <span>
+                Hoje, <strong>+30 pessoas</strong> já escolheram aprender italiano com o Don
+              </span>
+            </p>
             <h1>
               Aprenda italiano <span>falando.</span>
             </h1>
