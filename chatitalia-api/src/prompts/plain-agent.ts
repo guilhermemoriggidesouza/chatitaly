@@ -29,19 +29,19 @@ const BAR_BY_BAND: Record<string, string> = {
 // falha mais comuns). Só os da faixa do aluno entram no prompt.
 const EXAMPLES_BY_BAND: Record<string, string[]> = {
     A: [
-        `advance/conversational — msgs 4, theme "il cibo", message: "mi piace molto pasta e al sabato cucino per la mia famiglia" (comprehensible, on-topic, reached the minimum).`,
-        `final_response/conversational — msgs 2, theme "numeri",  message: "io ho venti anni" (fine for A, but still below ${MIN_USER_MESSAGES_TO_ADVANCE} practice messages).`,
+        `advance/conversational — msgs 2, theme "il cibo", message: "mi piace molto pasta e al sabato cucino per la mia famiglia" (comprehensible and on-topic: the student knows the theme).`,
+        `final_response/conversational — msgs 2, theme "i numeri", message: "io sono venti" (does not show the theme yet: keep practicing).`,
         `final_response/answer — msgs 5, theme "la geografia", message: "quali sono le regioni d'Italia?" (a QUESTION, not practice — answer it, keep the theme open).`,
     ],
     B: [
-        `advance/conversational — msgs 4, theme "il passato prossimo": "sabato scorso sono andato al mercato e ho comprato le verdure" (uses the target structure correctly, past the minimum).`,
-        `final_response/conversational — msgs 5, theme "il passato prossimo": "di solito il sabato faccio la spesa e cucino" (correct but present tense only — does not practice the target structure).`,
-        `final_response/answer — msgs 5, theme "il periodo ipotetico": "Don, mi spieghi la differenza tra 'se avessi' e 'se avrei'?" (request for help — answer it, keep the theme open).`,
+        `advance/conversational — msgs 2, theme "il passato prossimo": "sabato scorso sono andato al mercato e ho comprato le verdure" (uses the target structure: the student knows the theme).`,
+        `final_response/conversational — msgs 2, theme "il passato prossimo": "di solito il sabato faccio la spesa e cucino" (correct but present tense only — does not show the target structure yet).`,
+        `final_response/answer — msgs 3, theme "il periodo ipotetico": "Don, mi spieghi la differenza tra 'se avessi' e 'se avrei'?" (request for help — answer it, keep the theme open).`,
     ],
     C: [
-        `advance/conversational — msgs 5, theme "il discorso indiretto": "mi ha detto che sarebbe partito il giorno seguente se avesse trovato un volo" (complex, correct backshift, past the minimum).`,
-        `final_response/conversational — msgs 5, theme "le forme impersonali": "penso che il lavoro da remoto sia molto comodo per me" (fluent, but a plain personal opinion — does not really use the impersonal form).`,
-        `final_response/conversational — msgs 2, theme "il congiuntivo trapassato": "se avessi saputo, sarei venuto prima" (correct and on target, but below the minimum practice messages).`,
+        `advance/conversational — msgs 2, theme "il discorso indiretto": "mi ha detto che sarebbe partito il giorno seguente se avesse trovato un volo" (complex, correct backshift: the student knows the theme).`,
+        `final_response/conversational — msgs 2, theme "le forme impersonali": "penso che il lavoro da remoto sia molto comodo per me" (fluent, but a plain personal opinion — does not really use the impersonal form).`,
+        `advance/conversational — msgs 2, theme "il congiuntivo trapassato": "se avessi saputo, sarei venuto prima" (correct and on target: the student knows the theme).`,
     ],
 };
 
@@ -76,10 +76,11 @@ export const buildSystemPrompt = (
             ]
             : [`- Bar for this student: ${BAR_BY_BAND[band]}`]),
         ``,
-        `## Choose "advance" only if ALL of these are true`,
+        `## Choose "advance" when the student shows they know the theme`,
+        `Two practice answers are enough to decide. Choose "advance" if:`,
         `3. the LAST message is a real practice sentence — NOT a question, a greeting, or a request to explain/translate ("spiegami", "come si dice", "cosa vuol dire", "explain", or a sentence ending in "?").`,
-        `4. that sentence clears the bar above.`,
-        `Otherwise choose "final_response". When in doubt, choose "final_response".`,
+        `4. the student's practice answers on this theme, taken together, clear the bar above (mistakes are fine if the student clearly understands and uses the theme).`,
+        `Choose "final_response" only if the answers show the student does not know the theme yet.`,
         ``,
         `## Choose "responseRoute"`,
         `- "answer": the message is a question / greeting / request for help (same trigger words as rule 3 above), OR there is no theme+lesson in context.`,
