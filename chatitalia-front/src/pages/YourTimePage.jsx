@@ -247,23 +247,6 @@ function YourTimePage() {
         </PremiumDialog>
       )}
       <div className="center-stack">
-        {(contextChatStore.context.lessonTitle || contextChatStore.context.theme) && (
-          <aside className="learning-context" aria-label="Contexto da conversa">
-            {contextChatStore.context.lessonTitle && (
-              <div>
-                <span>Capítulo</span>
-                <strong>{contextChatStore.context.lessonTitle}</strong>
-              </div>
-            )}
-            {contextChatStore.context.theme && (
-              <div>
-                <span>Lição</span>
-                <strong>{contextChatStore.context.theme}</strong>
-              </div>
-            )}
-          </aside>
-        )}
-
         {lessonProgress?.themesTotal > 0 && (
           <section className="lesson-themes" aria-label="Lições do capítulo">
             <div className="lesson-themes-head">

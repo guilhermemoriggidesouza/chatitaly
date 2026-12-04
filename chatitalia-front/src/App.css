@@ -381,41 +381,6 @@ img {
   fill: #1f1f1f;
 }
 
-.learning-context {
-  display: grid;
-  gap: 10px;
-  width: min(92vw, 520px);
-  margin: 0 auto;
-  border: 1px solid rgba(255, 93, 93, 0.2);
-  border-radius: 12px;
-  padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 24px rgba(45, 21, 21, 0.08);
-}
-
-.learning-context div {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.learning-context span {
-  color: var(--red-lesson-text);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.learning-context strong {
-  overflow: hidden;
-  color: var(--text);
-  font-size: 0.88rem;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .lesson-themes {
   display: grid;
   gap: 12px;
@@ -1773,11 +1738,6 @@ img {
     left: 18px;
     width: 42px;
     height: 42px;
-  }
-
-  .learning-context {
-    width: 100%;
-    padding: 12px 14px;
   }
 
   .center-stack {
@@ -5609,6 +5569,9 @@ body:has(.verb-card-page) .floating-actions {
 
 @media (min-width: 900px) {
   .fn-don {
+    max-width: 1120px;
+    margin-right: auto;
+    margin-left: auto;
     grid-template-columns: 0.9fr 1.1fr;
     gap: 48px;
     align-items: center;

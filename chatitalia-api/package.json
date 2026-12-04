@@ -12,6 +12,8 @@
     "verbs:seed": "ts-node src/scripts/seed-verbs.ts",
     "user:clean": "ts-node --transpile-only src/scripts/clean-user.ts",
     "user:clean:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/clean-user.ts",
+    "themes:regenerate": "ts-node --transpile-only src/scripts/regenerate-themes.ts",
+    "themes:regenerate:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/regenerate-themes.ts",
     "books:reset": "ts-node --transpile-only src/scripts/reset-books.ts",
     "books:reset:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/reset-books.ts",
     "users:assign-book": "ts-node --transpile-only src/scripts/assign-book.ts",
