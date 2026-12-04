@@ -8,7 +8,7 @@ function SiteFooter() {
       <div className="site-footer-inner">
         <div className="site-footer-brand">
           <Link to="/" className="lp-brand">
-            <img src="/logo-yourlessonia.png" alt="" aria-hidden="true" />
+            <img src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
             <span>{COMPANY.brand}</span>
           </Link>
           <p>{COMPANY.pitch}</p>

@@ -6,7 +6,7 @@ import { useDonStore } from '../stores/donStore'
 import { useRecordingStore } from '../stores/recordingStore'
 import { useAchievementStore } from '../stores/achievementStore'
 
-const DON_IMAGE_SRC = '/don-italiano.png'
+const DON_IMAGE_SRC = '/don-italiano.webp'
 
 // Botão de feedback: abre o WhatsApp do responsável. Ajuste se o número mudar
 // (só dígitos, com DDI — ex.: 55 = Brasil).

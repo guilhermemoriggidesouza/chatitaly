@@ -9,7 +9,7 @@ function LandingHeader() {
   return (
     <header className="lp-header">
       <Link to="/" className="lp-brand lp-brand-link">
-        <img src="/logo-yourlessonia.png" alt="" aria-hidden="true" />
+        <img src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
         <span>{COMPANY.brand}</span>
       </Link>
       <nav className="lp-header-nav">

@@ -16,7 +16,7 @@ function StartPage() {
     <div className="lp fn">
       <header className="fn-header">
         <Link to="/" className="lp-brand lp-brand-link">
-          <img src="/logo-yourlessonia.png" alt="" aria-hidden="true" />
+          <img src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
           <span>{COMPANY.brand}</span>
         </Link>
         <Link to={`/sign-in?redirect=${AFTER_SIGNUP}`} className="fn-header-link">Entrar</Link>

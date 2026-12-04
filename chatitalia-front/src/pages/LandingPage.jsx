@@ -29,7 +29,7 @@ function LandingPage() {
     <div className="lp fn">
       <header className="fn-header">
         <Link to="/" className="lp-brand lp-brand-link">
-          <img src="/logo-yourlessonia.png" alt="" aria-hidden="true" />
+          <img src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
           <span>{COMPANY.brand}</span>
         </Link>
         <Link to={isSignedIn ? '/lesson-time' : '/sign-in'} className="fn-header-link">
@@ -41,7 +41,7 @@ function LandingPage() {
         <section className="fn-hero">
           <div className="fn-hero-copy">
             <p className="fn-social-proof">
-              <img src="/don-italiano.png" alt="" aria-hidden="true" width="40" height="40" />
+              <img src="/don-italiano-avatar.webp" alt="" aria-hidden="true" width="40" height="40" />
               <span>
                 Hoje, <strong>+30 pessoas</strong> já escolheram aprender italiano com o Don
               </span>

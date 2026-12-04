@@ -2,32 +2,33 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '@clerk/react'
 import './App.css'
-import LessonTimePage from './pages/LessonTimePage'
-import YourTimePage from './pages/YourTimePage'
-import UploadPdfPage from './pages/UploadPdfPage'
-import VerbsPage from './pages/VerbsPage'
-import VerbCardPage from './pages/VerbCardPage'
-import PlansPage from './pages/PlansPage'
-import EnablePremiumPage from './pages/EnablePremiumPage'
-import WhatsAppPage from './pages/WhatsAppPage'
-import CancelSubscriptionPage from './pages/CancelSubscriptionPage'
-import LoginPage from './pages/LoginPage'
-import SignUpPage from './pages/SignUpPage'
 import LandingPage from './pages/LandingPage'
-import SalesPage from './pages/SalesPage'
-import StartPage from './pages/StartPage'
-import AboutPage from './pages/AboutPage'
-import TermsPage from './pages/TermsPage'
-import PrivacyPage from './pages/PrivacyPage'
 import DonItaliano from './components/DonItaliano'
 import PushInvite from './components/PushInvite'
 import LoadingSpinner from './components/LoadingSpinner'
 import Navbar from './components/Navbar'
 import CookieConsent from './components/CookieConsent'
 import ErrorBoundary from './components/ErrorBoundary'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useUserStore } from './stores/userStore'
 import { getUser } from './infra/httpClient'
+
+const LessonTimePage = lazy(() => import('./pages/LessonTimePage'))
+const YourTimePage = lazy(() => import('./pages/YourTimePage'))
+const UploadPdfPage = lazy(() => import('./pages/UploadPdfPage'))
+const VerbsPage = lazy(() => import('./pages/VerbsPage'))
+const VerbCardPage = lazy(() => import('./pages/VerbCardPage'))
+const PlansPage = lazy(() => import('./pages/PlansPage'))
+const EnablePremiumPage = lazy(() => import('./pages/EnablePremiumPage'))
+const WhatsAppPage = lazy(() => import('./pages/WhatsAppPage'))
+const CancelSubscriptionPage = lazy(() => import('./pages/CancelSubscriptionPage'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const SignUpPage = lazy(() => import('./pages/SignUpPage'))
+const SalesPage = lazy(() => import('./pages/SalesPage'))
+const StartPage = lazy(() => import('./pages/StartPage'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 
 function AppRoutes() {
   const location = useLocation()
@@ -43,6 +44,7 @@ function AppRoutes() {
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
+          <Suspense fallback={<LoadingSpinner />}>
           <Routes location={location}>
             <Route
               path="/"
@@ -89,6 +91,7 @@ function AppRoutes() {
               <Route path="/cancel-subscription" element={<CancelSubscriptionPage />} />
             </Route>
           </Routes>
+          </Suspense>
         </motion.div>
       </AnimatePresence>
     </div>

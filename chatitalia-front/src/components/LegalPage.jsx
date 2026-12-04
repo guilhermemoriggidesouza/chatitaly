@@ -14,7 +14,7 @@ function LegalPage({ title, updated = true, children }) {
     <div className="legal-shell">
       <header className="lp-header">
         <Link to="/" className="lp-brand">
-          <img src="/logo-yourlessonia.png" alt="" aria-hidden="true" />
+          <img src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
           <span>{COMPANY.brand}</span>
         </Link>
       </header>

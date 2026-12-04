@@ -5,7 +5,7 @@
 ### Tipografia
 - **Títulos e nome da marca (`yourlesson`):** Bricolage Grotesque, peso ExtraBold (800), com as letras um pouco mais juntas (`letter-spacing: -0.02em`). Vale para `h1`–`h4`, títulos de seção, títulos de cartões e modais e para a marca na navbar, na landing e no cartão do verbo.
 - **Textos menores** (parágrafos, frases de apoio, legendas, rodapé, botões, campos de formulário): DM Sans.
-- As fontes vêm do Google Fonts (`chatitalia-front/index.html`). No CSS, use os tokens em vez de repetir o nome da fonte:
+- As fontes são servidas pelo próprio site (`chatitalia-front/public/fonts/`, declaradas no `<style>` do `chatitalia-front/index.html`). No CSS, use os tokens em vez de repetir o nome da fonte:
   - `var(--font-heading)` e `var(--font-heading-tracking)` para títulos;
   - `var(--font-sans)` para o resto.
 - A regra global de títulos fica no começo de `chatitalia-front/src/App.css`. Elemento novo que funcione como título e não seja `h1`–`h4` (ex.: o nome da marca dentro de um `span`) precisa entrar nela.

@@ -81,7 +81,7 @@ function PushInvite({ children }) {
         }}
       >
         <div className="wa-invite-content">
-          <img className="push-invite-don" src="/don-italiano.png" alt="" aria-hidden="true" />
+          <img className="push-invite-don" src="/don-italiano.webp" alt="" aria-hidden="true" />
           <span className="wa-invite-badge">Lembrete do Don</span>
           <h2 id="push-invite-title">Quer que o Don te avise?</h2>
           {mode === 'install' ? (

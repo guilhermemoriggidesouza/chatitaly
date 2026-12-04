@@ -43,7 +43,7 @@ function Navbar() {
       <header className="navbar">
         <div className="navbar-inner">
           <NavLink to="/lesson-time" className="navbar-brand" onClick={closeMenu}>
-            <img className="navbar-logo" src="/logo-yourlessonia.png" alt="" aria-hidden="true" />
+            <img className="navbar-logo" src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
             <span>{COMPANY.brand}</span>
           </NavLink>
 

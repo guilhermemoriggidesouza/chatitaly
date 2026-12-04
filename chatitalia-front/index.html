@@ -20,8 +20,9 @@
     <meta property="og:image" content="https://donitaliano.yourlesson.online/favicon.png" />
     <!--
       Análise e anúncios (ver services/analytics.js e CookieConsent.jsx).
-      Carregam aqui, antes do React, para contar quem fecha a página antes do
-      app terminar de baixar (comum no navegador do Instagram). Em modo de
+      As filas do Clarity e do Pixel nascem aqui, antes do React; os scripts só
+      baixam 3s depois do load ou no primeiro toque/rolagem, para não travar a
+      primeira pintura. Os eventos ficam na fila até lá. Em modo de
       consentimento: até a pessoa clicar em "Aceitar", o Clarity grava sem
       cookies e o Meta Pixel não envia eventos. Fora do site publicado
       (localhost) nada é carregado.
@@ -40,27 +41,39 @@
         window.__analyticsBooted = true
 
         // Microsoft Clarity
-        ;(function (c, l, a, r, i, t, y) {
-          c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) }
-          t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i
-          y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y)
-        })(window, document, 'clarity', 'script', 'z9j0z8dhny')
+        window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments) }
         var consentState = accepted ? 'granted' : 'denied'
         window.clarity('consentv2', { ad_Storage: consentState, analytics_Storage: consentState })
 
         // Meta Pixel (código base). O PageView da primeira página sai daqui;
         // as trocas de página do SPA saem do CookieConsent.
-        !(function (f, b, e, v, n, t, s) {
+        !(function (f, n) {
           if (f.fbq) return
           n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }
           if (!f._fbq) f._fbq = n
           n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []
-          t = b.createElement(e); t.async = !0; t.src = v
-          s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s)
-        })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
+        })(window)
         if (!accepted) window.fbq('consent', 'revoke')
         window.fbq('init', '1105385945711521')
         window.fbq('track', 'PageView')
+
+        var scriptsLoaded = false
+        function loadScripts() {
+          if (scriptsLoaded) return
+          scriptsLoaded = true
+          ;['https://www.clarity.ms/tag/z9j0z8dhny', 'https://connect.facebook.net/en_US/fbevents.js'].forEach(function (src) {
+            var tag = document.createElement('script')
+            tag.async = true
+            tag.src = src
+            document.head.appendChild(tag)
+          })
+        }
+        ;['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (name) {
+          window.addEventListener(name, loadScripts, { once: true, passive: true })
+        })
+        window.addEventListener('load', function () {
+          setTimeout(loadScripts, 3000)
+        })
 
         // Erros de JavaScript (inclusive os que impedem o React de subir)
         // viram eventos no Clarity, para achar a sessão gravada.
@@ -81,13 +94,61 @@
         })
       })()
     </script>
-    <!-- Fontes da identidade visual (ver CLAUDE.md): Bricolage Grotesque nos títulos, DM Sans no texto. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&display=swap"
-    />
+    <!-- Fontes da identidade visual (ver CLAUDE.md), servidas pelo próprio site: Bricolage Grotesque nos títulos, DM Sans no texto. -->
+    <link rel="preload" href="/fonts/dmsans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        font-style: normal;
+        font-weight: 800;
+        font-stretch: 100%;
+        font-display: swap;
+        src: url(/fonts/bricolage-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        font-style: normal;
+        font-weight: 800;
+        font-stretch: 100%;
+        font-display: swap;
+        src: url(/fonts/bricolage-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'DM Sans';
+        font-style: italic;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url(/fonts/dmsans-italic-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: 'DM Sans';
+        font-style: italic;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url(/fonts/dmsans-italic-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'DM Sans';
+        font-style: normal;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url(/fonts/dmsans-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: 'DM Sans';
+        font-style: normal;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url(/fonts/dmsans-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+    </style>
     <!-- Tela de carregamento antes do JS: o React substitui o conteúdo de #root. -->
     <style>
       html,
@@ -130,7 +191,7 @@
   <body>
     <div id="root">
       <div class="boot-screen">
-        <img src="/logo-yourlessonia-arredondada.png" alt="" width="96" />
+        <img src="/logo-yourlessonia-arredondada.webp" alt="" width="96" height="96" />
         <span class="boot-screen-brand">yourlesson</span>
         <p class="boot-screen-text">Carregando...</p>
       </div>

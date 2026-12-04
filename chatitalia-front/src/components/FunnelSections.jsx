@@ -28,7 +28,7 @@ export function CorrectionDemo() {
 export function MeetDon() {
   return (
     <section className="fn-section fn-don" id="don">
-      <img className="fn-don-img" src="/don-italiano.png" alt="Don Italiano" width="420" height="420" loading="lazy" />
+      <img className="fn-don-img" src="/don-italiano.webp" alt="Don Italiano" width="600" height="988" loading="lazy" />
       <div className="fn-don-copy">
         <h2>Conheça o Don Italiano</h2>
         <p className="fn-don-quote">
@@ -104,7 +104,7 @@ export function WhatsAppSection({ children }) {
             No plano Premium: {TRIAL_DAYS} dias grátis, depois {PREMIUM_PRICE} por mês.
           </p>
         </div>
-        <WhatsAppSampleChat name={COMPANY.product} image="/favicon.png" />
+        <WhatsAppSampleChat name={COMPANY.product} image="/favicon-96.webp" />
       </div>
     </section>
   )
