@@ -56,4 +56,13 @@ export type User = {
     // O premium continua até o admin cancelar a cobrança no Mercado Pago e
     // tirar o `premium` do usuário.
     premiumCancelRequest?: { reason: string, comment?: string, at: string }
+    lastActiveAt?: string,
+    pushSubscriptions?: PushSubscriptionData[],
+    inactivityPushAt?: string
+}
+
+export type PushSubscriptionData = {
+    endpoint: string,
+    expirationTime?: number | null,
+    keys: { p256dh: string, auth: string }
 }

@@ -11,6 +11,7 @@ import { requireAuth, requireSelf } from '../middleware/auth';
 import logger from '../logger';
 import { addAdminNotification } from '../queue/queues/whatsapp';
 import { levelsForBook } from '../data/book-levels'
+import { markActive } from '../services/push';
 
 const router = express.Router();
 
@@ -195,6 +196,7 @@ router.get('/:userId', requireAuth(), requireSelf('userId', 'params'), async (re
         res.status(404).json({ error: 'user not found' })
         return
     }
+    markActive(user.userId)
     res.json(user)
 })
 

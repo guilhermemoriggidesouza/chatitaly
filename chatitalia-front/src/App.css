@@ -3747,6 +3747,19 @@ body:has(.verb-card-page) .floating-actions {
   padding: 26px 20px 24px;
 }
 
+.push-invite-don {
+  display: block;
+  width: 96px;
+  height: auto;
+  margin: 0 auto 4px;
+  filter: drop-shadow(0 10px 18px var(--shadow-black));
+}
+
+.push-invite-error {
+  color: var(--red-lesson-text);
+  font-weight: 600;
+}
+
 .wa-invite-badge,
 .plans-promo {
   padding: 6px 12px;

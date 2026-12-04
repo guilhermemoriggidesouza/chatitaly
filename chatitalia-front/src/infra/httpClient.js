@@ -163,6 +163,22 @@ export async function transcribeAudio(wavBlob, context = '') {
   return (data.text || '').trim()
 }
 
+export async function getPushPublicKey() {
+  const res = await fetch(`${API_BASE}/push/public-key`)
+  if (!res.ok) throw new Error('Notificações indisponíveis.')
+  const data = await res.json()
+  return data.publicKey
+}
+
+export async function savePushSubscription(subscription) {
+  const res = await fetch(`${API_BASE}/push/subscribe`, {
+    method: 'POST',
+    headers: await authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ subscription }),
+  })
+  if (!res.ok) throw new Error('Não foi possível ativar as notificações.')
+}
+
 export async function markTutorialSeen(userId) {
   const res = await fetch(`${API_BASE}/user/${encodeURIComponent(userId)}/tutorial`, {
     method: 'POST',

@@ -16,6 +16,7 @@ import whatsappRoutes from './routes/whatsapp';
 import whatsappWebhookRoutes from './routes/whatsapp-webhook';
 import chatRoutes from './routes/chat';
 import trialRoutes from './routes/trial';
+import pushRoutes from './routes/push';
 import { mongoDb } from './infra/mongodb';
 import { connectNeo4j, disconnectNeo4j } from './infra/neo4j';
 import { lessonQueue } from './queue/queues/lesson';
@@ -61,6 +62,7 @@ app.use('/user', userRoutes);
 app.use('/chat', chatRoutes);
 // Teste de 1 dia do Don no WhatsApp (público, sem conta).
 app.use('/trial', trialRoutes);
+app.use('/push', pushRoutes);
 
 // Rotas não encontradas -> 404 JSON.
 app.use(notFoundHandler);

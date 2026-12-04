@@ -1,0 +1,15 @@
+{
+  "name": "yourlesson | Don Italiano",
+  "short_name": "Don Italiano",
+  "description": "Aprenda italiano falando com o Don Italiano.",
+  "lang": "pt-BR",
+  "start_url": "/lesson-time",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -14,6 +14,10 @@
     "user:clean:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/clean-user.ts",
     "themes:regenerate": "ts-node --transpile-only src/scripts/regenerate-themes.ts",
     "themes:regenerate:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/regenerate-themes.ts",
+    "users:grant-premium": "ts-node --transpile-only src/scripts/grant-premium-all.ts",
+    "users:grant-premium:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/grant-premium-all.ts",
+    "email:premium-gift": "ts-node --transpile-only src/scripts/email-premium-gift.ts",
+    "email:premium-gift:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/email-premium-gift.ts",
     "books:reset": "ts-node --transpile-only src/scripts/reset-books.ts",
     "books:reset:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/reset-books.ts",
     "users:assign-book": "ts-node --transpile-only src/scripts/assign-book.ts",
@@ -48,7 +52,8 @@
     "puppeteer-core": "^24.43.1",
     "redis": "^4.6.11",
     "svix": "^1.99.1",
-    "uuid": "^9.0.0"
+    "uuid": "^9.0.0",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
@@ -57,6 +62,7 @@
     "@types/node": "^20.5.6",
     "@types/pino": "^7.0.4",
     "@types/uuid": "^9.0.0",
+    "@types/web-push": "^3.6.4",
     "ts-node": "^10.9.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.4.2"

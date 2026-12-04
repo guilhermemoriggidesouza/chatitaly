@@ -20,7 +20,7 @@ import AboutPage from './pages/AboutPage'
 import TermsPage from './pages/TermsPage'
 import PrivacyPage from './pages/PrivacyPage'
 import DonItaliano from './components/DonItaliano'
-import WhatsAppInvite from './components/WhatsAppInvite'
+import PushInvite from './components/PushInvite'
 import LoadingSpinner from './components/LoadingSpinner'
 import Navbar from './components/Navbar'
 import CookieConsent from './components/CookieConsent'
@@ -142,7 +142,7 @@ function AppContent() {
 
   return (
     <DonItaliano>
-      <WhatsAppInvite>
+      <PushInvite>
         {isSignedIn && !isLanding && (
           <div className="clarity-masked" data-clarity-mask="True">
             <Navbar />
@@ -150,7 +150,7 @@ function AppContent() {
         )}
         <AppRoutes />
         <CookieConsent />
-      </WhatsAppInvite>
+      </PushInvite>
     </DonItaliano>
   )
 }

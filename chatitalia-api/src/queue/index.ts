@@ -6,9 +6,11 @@ import { connectNeo4j, disconnectNeo4j } from '../infra/neo4j';
 import { lessonQueue } from './queues/lesson';
 import { whatsappQueue } from './queues/whatsapp';
 import { whatsappScheduleQueue } from './queues/schedule';
+import { pushQueue } from './queues/push';
 import { registerWorker } from './workers/lesson-processor';
 import { registerWhatsAppSender } from './workers/whatsapp-sender';
 import { registerWhatsAppSchedule } from './workers/whatsapp-schedule';
+import { registerPushInactivity } from './workers/push-inactivity';
 
 installProcessGuards();
 
@@ -26,6 +28,7 @@ installProcessGuards();
     await registerWorker();
     registerWhatsAppSender();
     await registerWhatsAppSchedule();
+    await registerPushInactivity();
 
     logger.info('Worker started');
 
@@ -35,6 +38,7 @@ installProcessGuards();
         await lessonQueue.close();
         await whatsappQueue.close();
         await whatsappScheduleQueue.close();
+        await pushQueue.close();
         await mongoDb.disconnect();
         await disconnectNeo4j();
         process.exit(0);

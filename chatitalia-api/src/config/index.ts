@@ -135,3 +135,17 @@ export const whatsSchedule: WhatsScheduleConfig = {
   catchUpMinutes: 10,
   chromePath: process.env.CHROME_PATH || (process.platform === 'darwin' ? MAC_CHROME : '/usr/bin/chromium'),
 };
+
+export interface PushConfig {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+  inactivityDays: number;
+}
+
+export const push: PushConfig = {
+  publicKey: process.env.VAPID_PUBLIC_KEY || '',
+  privateKey: process.env.VAPID_PRIVATE_KEY || '',
+  subject: process.env.VAPID_SUBJECT || 'mailto:guilhermemoriggidesouza@gmail.com',
+  inactivityDays: 15,
+};

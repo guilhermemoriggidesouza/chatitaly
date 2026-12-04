@@ -6,12 +6,14 @@ import { mongoDb } from '../infra/mongodb';
 import { requireChatAccess } from '../middleware/lesson-access';
 import { TTSService } from '../infra/tts';
 import { buildSpeechText } from '../prompts/language-mix';
+import { markActive } from '../services/push';
 
 const router = express.Router();
 
 router.post('/', requireAuth(), requireSelf('userId', 'body'), requireChatAccess(), async (req: Request, res: Response) => {
   try {
     const userId = String(req.body.userId ?? '');
+    markActive(userId);
     const [user] = await mongoDb.find<any[]>('users', { userId });
     const level = user?.level || req.body.level || 'A1';
     const bookId = user?.bookId || req.body.bookId;
