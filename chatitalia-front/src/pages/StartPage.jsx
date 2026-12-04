@@ -1,6 +1,6 @@
 import { Link, Navigate } from 'react-router-dom'
 import { SignUp, useAuth } from '@clerk/react'
-import { Audience, CorrectionDemo, FunnelFaq, HowItWorks, WhatsAppButton, WhatsAppSection } from '../components/FunnelSections'
+import { Audience, CorrectionDemo, FunnelFaq, HowItWorks, MeetDon, WhatsAppButton, WhatsAppSection } from '../components/FunnelSections'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { COMPANY } from '../data/company'
 import { TRIAL_DAYS } from '../data/plans'
@@ -57,6 +57,7 @@ function StartPage() {
           </div>
         </section>
 
+        <MeetDon />
         <HowItWorks />
         <WhatsAppSection>
           <Link to="/sign-up?redirect=/plans" className="lp-btn lp-btn-primary">Testar {TRIAL_DAYS} dias grátis</Link>

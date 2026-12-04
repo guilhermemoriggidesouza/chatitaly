@@ -25,6 +25,23 @@ export function CorrectionDemo() {
   )
 }
 
+export function MeetDon() {
+  return (
+    <section className="fn-section fn-don" id="don">
+      <img className="fn-don-img" src="/don-italiano.png" alt="Don Italiano" width="420" height="420" loading="lazy" />
+      <div className="fn-don-copy">
+        <h2>Conheça o Don Italiano</h2>
+        <p className="fn-don-quote">
+          O seu professor de italiano: corrige, explica e puxa o assunto, sempre no seu nível.
+        </p>
+        <p className="fn-don-text">
+          Ele conversa com você no app e no WhatsApp, baseado em livros consolidados de ensino de italiano.
+        </p>
+      </div>
+    </section>
+  )
+}
+
 export function HowItWorks() {
   return (
     <section className="fn-section" id="como-funciona">

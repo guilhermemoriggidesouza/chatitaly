@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { voiceService } from '../services/voiceService'
-import { isTranslatorSupported, translateToPtBr } from '../services/translator'
 import { useDonStore } from '../stores/donStore'
 import { useRecordingStore } from '../stores/recordingStore'
 import { useAchievementStore } from '../stores/achievementStore'
@@ -31,36 +30,6 @@ function DonItaliano({
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [audioUrl, setAudioUrl] = useState('')
   const audioElRef = useRef(null)
-  const [translation, setTranslation] = useState(null)
-  const [showTranslation, setShowTranslation] = useState(false)
-  // 'idle' | 'loading' | 'ready' | 'error' | 'unsupported'
-  const [translationState, setTranslationState] = useState('idle')
-  const translatorSupported = isTranslatorSupported()
-
-  const handleTranslate = async (event) => {
-    event.stopPropagation()
-    if (translationState === 'loading') return
-
-    if (translation) {
-      setShowTranslation((visible) => !visible)
-      return
-    }
-
-    setTranslationState('loading')
-    try {
-      const translated = await translateToPtBr(message)
-      if (translated) {
-        setTranslation(translated)
-        setShowTranslation(true)
-        setTranslationState('ready')
-      } else {
-        setTranslationState('unsupported')
-      }
-    } catch {
-      setTranslationState('error')
-    }
-  }
-
   const stopAudio = () => {
     voiceService.stopSpeaking()
     const el = audioElRef.current
@@ -113,9 +82,6 @@ function DonItaliano({
 
     setMessage(donEvent.toListen)
     setAudioUrl(donEvent.audio || '')
-    setTranslation(null)
-    setShowTranslation(false)
-    setTranslationState('idle')
     setIsOpen(true)
     speakMessage(donEvent.toListen, donEvent.audio)
     resetDonEvent()
@@ -157,37 +123,14 @@ function DonItaliano({
 
               <img className="don-image" src={DON_IMAGE_SRC} alt="Don Italiano" />
               <div className="don-response-actions">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.p
-                    key={showTranslation ? 'pt' : 'it'}
-                    className={`don-message ${showTranslation ? 'is-translation' : ''}`}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {showTranslation && translation ? translation : message}
-                  </motion.p>
-                </AnimatePresence>
-
-                {translatorSupported && (
-                  <button
-                    type="button"
-                    className="don-translate-button"
-                    onClick={handleTranslate}
-                    disabled={translationState === 'loading' || translationState === 'unsupported'}
-                  >
-                    {translationState === 'loading'
-                      ? 'Traduzindo...'
-                      : translationState === 'error'
-                        ? 'Tentar traduzir de novo'
-                        : translationState === 'unsupported'
-                          ? 'Tradução indisponível'
-                          : showTranslation
-                            ? 'Ver original'
-                            : 'Traduzir para PT-BR'}
-                  </button>
-                )}
+                <motion.p
+                  className="don-message"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {message}
+                </motion.p>
 
                 <button
                   type="button"

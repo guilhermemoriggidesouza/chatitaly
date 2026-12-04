@@ -13,10 +13,6 @@ import { useAchievementStore } from '../stores/achievementStore'
 
 const bars = [26, 60, 18, 82, 36, 94, 44, 66, 24, 88, 52, 70, 28, 78, 40, 58]
 
-const MIN_WORDS = 5
-
-const countWords = (text) => (text || '').trim().split(/\s+/).filter(Boolean).length
-
 function YourTimePage() {
   const donStore = useDonStore()
   const pushUserMessage = useMessageStore((state) => state.pushUserMessage)
@@ -39,7 +35,6 @@ function YourTimePage() {
   const currentLessonId = contextChatStore.context.lessonId
   const activeConversationThemeId =
     contextChatStore.context.themeKind === 'conversation' ? contextChatStore.context.themeId : undefined
-  const [showThemeList, setShowThemeList] = useState(!activeConversationThemeId)
   const navigate = useNavigate()
   const [showPremium, setShowPremium] = useState(false)
   const freeChatLocked =
@@ -121,7 +116,6 @@ function YourTimePage() {
         lessonId: theme.themeId,
         audio: response.donAudio || '',
       })
-      setShowThemeList(false)
       setSavedTranscript('')
       setIsEditing(false)
       setStatus('Pronto para gravar')
@@ -210,12 +204,6 @@ function YourTimePage() {
       return
     }
 
-    const words = countWords(newMessage)
-    if (words < MIN_WORDS) {
-      setStatus(`Formule uma frase maior: mínimo de ${MIN_WORDS} palavras (você tem ${words}).`)
-      return
-    }
-
     const { messages } = useMessageStore.getState()
     const history = [
       ...messages,
@@ -270,7 +258,6 @@ function YourTimePage() {
         })
         clearMessages()
         pushSystemMessage(messageStr)
-        setShowThemeList(true)
         loadThemes(selectedLevel || undefined)
         setSavedTranscript('')
         setIsEditing(false)
@@ -313,9 +300,6 @@ function YourTimePage() {
     }
   }
 
-  const wordCount = countWords(savedTranscript)
-  const meetsMinWords = wordCount >= MIN_WORDS
-
   const premiumDialog = showPremium && (
     <PremiumDialog title="Continue no Premium" onClose={() => setShowPremium(false)}>
       O primeiro tema de cada nível é grátis. Com o Premium, você libera todos os temas e a conversa livre.
@@ -326,16 +310,6 @@ function YourTimePage() {
     <section className="conversation-themes" aria-label="Temas de conversa">
       <div className="conversation-themes-head">
         <h2>Temas de conversa</h2>
-        {activeConversationThemeId && (
-          <button
-            type="button"
-            className="conversation-themes-toggle"
-            onClick={() => setShowThemeList((visible) => !visible)}
-            aria-expanded={showThemeList}
-          >
-            {showThemeList ? 'Esconder temas' : 'Trocar tema'}
-          </button>
-        )}
       </div>
 
       <div className="conversation-themes-progress">
@@ -357,47 +331,47 @@ function YourTimePage() {
         </strong>
       </div>
 
-      {showThemeList && (
-        <>
-          <div className="conversation-levels" role="group" aria-label="Nível">
-            {(themesData.levels || []).map((level) => (
-              <button
-                key={level}
-                type="button"
-                className={`conversation-level ${level === themesData.level ? 'is-active' : ''}`}
-                aria-pressed={level === themesData.level}
-                onClick={() => changeLevel(level)}
-              >
-                {level}
-              </button>
-            ))}
-          </div>
+      <div className="conversation-levels" role="group" aria-label="Nível">
+        {(themesData.levels || []).map((level) => (
+          <button
+            key={level}
+            type="button"
+            className={`conversation-level ${level === themesData.level ? 'is-active' : ''}`}
+            aria-pressed={level === themesData.level}
+            onClick={() => changeLevel(level)}
+          >
+            {level}
+          </button>
+        ))}
+      </div>
 
-          <ul className="conversation-theme-list">
-            {(themesData.themes || []).map((theme) => (
-              <li key={theme.themeId}>
-                <button
-                  type="button"
-                  className={`conversation-theme ${theme.themeId === activeConversationThemeId ? 'is-active' : ''} ${theme.done ? 'is-done' : ''} ${theme.locked ? 'is-locked' : ''}`}
-                  onClick={() => startTheme(theme)}
-                  disabled={Boolean(startingThemeId)}
-                  aria-label={`${theme.title}${theme.done ? ', concluído' : ''}${theme.locked ? ', Premium' : ''}`}
-                >
-                  <span className="conversation-theme-index" aria-hidden="true">
-                    {theme.done ? '✓' : String(theme.order).padStart(2, '0')}
-                  </span>
-                  <span className="conversation-theme-title">
-                    {theme.title}
-                    <small>{theme.titleIt}</small>
-                  </span>
-                  {theme.locked && <span className="conversation-theme-badge">Premium</span>}
-                  {startingThemeId === theme.themeId && <LoadingSpinner size={18} />}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <ul className="conversation-theme-list">
+        {(themesData.themes || []).map((theme) => (
+          <li key={theme.themeId}>
+            <button
+              type="button"
+              className={`conversation-theme ${theme.themeId === activeConversationThemeId ? 'is-active' : ''} ${theme.done ? 'is-done' : ''} ${theme.locked ? 'is-locked' : ''}`}
+              onClick={() => startTheme(theme)}
+              disabled={Boolean(startingThemeId)}
+              aria-label={`${theme.title}${theme.themeId === activeConversationThemeId ? ', falando agora' : ''}${theme.done ? ', concluído' : ''}${theme.locked ? ', Premium' : ''}`}
+              aria-current={theme.themeId === activeConversationThemeId ? 'true' : undefined}
+            >
+              <span className="conversation-theme-index" aria-hidden="true">
+                {theme.done ? '✓' : String(theme.order).padStart(2, '0')}
+              </span>
+              <span className="conversation-theme-title">
+                {theme.title}
+                <small>{theme.titleIt}</small>
+              </span>
+              {theme.themeId === activeConversationThemeId && (
+                <span className="conversation-theme-badge is-current">Falando agora</span>
+              )}
+              {theme.locked && <span className="conversation-theme-badge">Premium</span>}
+              {startingThemeId === theme.themeId && <LoadingSpinner size={18} />}
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 
@@ -471,7 +445,7 @@ function YourTimePage() {
             type="button"
             className="record-button"
             onClick={sendResponse}
-            disabled={isRequesting || isRecording || isTranscribing || !meetsMinWords}
+            disabled={isRequesting || isRecording || isTranscribing}
           >
             {isRequesting ? <LoadingSpinner size={18} /> : 'Enviar resposta'}
           </button>}
@@ -494,11 +468,6 @@ function YourTimePage() {
                 aria-label="Edite sua fala antes de enviar"
                 placeholder="Edite sua fala antes de enviar..."
               />
-              <p className={`transcript-hint ${meetsMinWords ? '' : 'is-short'}`}>
-                {meetsMinWords
-                  ? `${wordCount} palavras — pode enviar.`
-                  : `Frase de no mínimo ${MIN_WORDS} palavras (você tem ${wordCount}). Capriche, sem medo dos erros.`}
-              </p>
             </>
           ) : isTranscribing ? (
             <p className="transcript-text"><LoadingSpinner size={18} /> Transcrevendo...</p>

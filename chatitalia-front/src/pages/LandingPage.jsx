@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@clerk/react'
-import { Audience, CorrectionDemo, FunnelFaq, HowItWorks, WhatsAppButton, WhatsAppSection } from '../components/FunnelSections'
+import { Audience, CorrectionDemo, FunnelFaq, HowItWorks, MeetDon, WhatsAppButton, WhatsAppSection } from '../components/FunnelSections'
 import PlanFeatureList from '../components/PlanFeatureList'
 import SiteFooter from '../components/SiteFooter'
 import { COMPANY } from '../data/company'
@@ -53,6 +53,7 @@ function LandingPage() {
           <CorrectionDemo />
         </section>
 
+        <MeetDon />
         <HowItWorks />
         <WhatsAppSection>
           <Link to={subscribeTo} className="lp-btn lp-btn-primary">Testar {TRIAL_DAYS} dias grátis</Link>
