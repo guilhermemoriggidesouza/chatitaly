@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { getBooks, getLesson, getUserLessons, resetLesson, completeLesson, switchUserBook, markTutorialSeen } from '../infra/httpClient'
+import { getBooks, getLesson, getUserLessons, resetLesson, sendChat, switchUserBook, markTutorialSeen } from '../infra/httpClient'
+import { useDonStore } from '../stores/donStore'
+import { useContextChatStore } from '../stores/contextChatStore'
+import { useMessageStore } from '../stores/messageStore'
 import { useUserStore } from '../stores/userStore'
 import LessonTutorial from '../components/LessonTutorial'
 import PremiumDialog from '../components/PremiumDialog'
@@ -12,13 +15,18 @@ function LessonTimePage() {
   const [lessons, setLessons] = useState([])
   const [selectedLessonId, setSelectedLessonId] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [isCompletingLesson, setIsCompletingLesson] = useState(false)
+  const [isStartingLesson, setIsStartingLesson] = useState(false)
   const [isResettingLesson, setIsResettingLesson] = useState(false)
   const [loadingContentId, setLoadingContentId] = useState(null)
   const [books, setBooks] = useState([])
   const [lessonsBookId, setLessonsBookId] = useState(null)
   const [switchingBookId, setSwitchingBookId] = useState(null)
+  const contextChatStore = useContextChatStore()
   const user = useUserStore((state) => state.user)
+  const pushUserMessage = useMessageStore((state) => state.pushUserMessage)
+  const pushSystemMessage = useMessageStore((state) => state.pushSystemMessage)
+  const donStore = useDonStore()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [error, setError] = useState(null)
   const contentRef = useRef(null)
@@ -52,7 +60,7 @@ function LessonTimePage() {
 
   // Enquanto uma lição está iniciando / sendo refeita / trocando de livro,
   // a navegação pela lista de lições fica bloqueada.
-  const busy = isCompletingLesson || isResettingLesson || Boolean(switchingBookId)
+  const busy = isStartingLesson || isResettingLesson || Boolean(switchingBookId)
 
   const selectLesson = (lessonId) => {
     if (busy) return
@@ -98,18 +106,59 @@ function LessonTimePage() {
     }
   }
 
-  const markLessonDone = async () => {
-    if (!selectedLesson || !user?.userId) return
+  const askAboutLesson = async () => {
+    if (!selectedLesson) return
+
+    // Próximo tema da lição ainda não concluído (cai no 1º tema, ou no título).
+    const nextTheme = selectedLesson.themesRemaining?.[0] || selectedLesson.themes?.[0] || null
+    const newMessage = `Parliamo del tema: ${nextTheme?.theme ?? selectedLesson.title}.`
 
     try {
-      setIsCompletingLesson(true)
-      setError(null)
-      await completeLesson(user.userId, selectedLesson.lessonId)
-      await loadLessons()
-    } catch (completeError) {
-      setError(completeError.message || 'Não foi possível concluir a lição.')
+      setIsStartingLesson(true)
+
+      // Nova lição = conversa nova: descarta qualquer histórico anterior.
+      const messageStore = useMessageStore.getState()
+      messageStore.clearMessages()
+      const { messages } = useMessageStore.getState()
+
+      pushUserMessage(newMessage)
+      const response = await sendChat({
+        userId: user.userId,
+        level: user.level,
+        lesson: selectedLesson.title,
+        lessonId: selectedLessonId,
+        themeId: nextTheme?.themeId,
+        theme: nextTheme?.theme,
+        newMessage,
+        history: [...messages, { role: 'user', content: newMessage }],
+      })
+      const finalResponse = response.finalResponse
+      // O back já manda o texto pronto (pergunta ou "Agora é a sua vez" no fim).
+      const messageStr = finalResponse.response || ''
+      contextChatStore.setContext({
+        lessonId: response.current.lessonId,
+        lessonTitle: response.current.lesson,
+        themeId: response.current.themeId,
+        theme: response.current.theme,
+        userId: user.userId,
+      })
+      useMessageStore.getState().clearMessages()
+      pushSystemMessage(messageStr)
+      donStore.triggerDon({
+        toListen: messageStr,
+        lessonId: selectedLessonId,
+        audio: response.donAudio || '',
+      })
+      navigate('/your-time')
+    } catch (chatError) {
+      if (chatError.code === 'premium_required') {
+        useMessageStore.getState().clearMessages()
+        setPremiumDialog('locked')
+        return
+      }
+      setError(chatError.message || 'Não foi possível iniciar a conversa sobre a lição.')
     } finally {
-      setIsCompletingLesson(false)
+      setIsStartingLesson(false)
     }
   }
 
@@ -310,10 +359,10 @@ function LessonTimePage() {
                 <button
                   type="button"
                   className="lesson-chat-button"
-                  onClick={markLessonDone}
-                  disabled={isCompletingLesson}
+                  onClick={askAboutLesson}
+                  disabled={isStartingLesson}
                 >
-                  {isCompletingLesson ? 'Salvando...' : 'Marcar lição como concluída'}
+                  {isStartingLesson ? 'Iniciando...' : 'Conversar sobre Lição'}
                 </button>
               )}
             </div>

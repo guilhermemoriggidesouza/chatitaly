@@ -5,17 +5,8 @@ import logger from '../logger';
 // conversational-node: a descrição do tema (gerada junto com a lição, curta e
 // completa). Tema sem descrição (lições antigas): cai na lição inteira. Sem
 // nada ou com falha no Mongo devolve '': o Don segue a conversa sem conteúdo.
-export async function getThemeContent(
-  themeId: string | undefined,
-  lessonId: string | undefined,
-  themeKind?: 'lesson' | 'conversation',
-): Promise<string> {
+export async function getThemeContent(themeId: string | undefined, lessonId: string | undefined): Promise<string> {
   try {
-    if (themeKind === 'conversation') {
-      if (!themeId) return '';
-      const conversationTheme = await mongoDb.findOne('conversation_themes', { themeId });
-      return conversationTheme?.description ?? '';
-    }
     if (themeId) {
       const theme = await mongoDb.findOne('themes', { themeId });
       if (theme?.description) return theme.description;

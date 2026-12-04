@@ -33,7 +33,7 @@ export function conversationalNode(llm: LLMService) {
     const history = themeChanged ? [] : state.messages ?? [];
 
     // const ragContext = await ragService.search(state.current.lessonId, state.current.theme ?? '', rag.topKTheme);
-    const themeContent = await getThemeContent(state.current.themeId, state.current.lessonId, state.current.themeKind);
+    const themeContent = await getThemeContent(state.current.themeId, state.current.lessonId);
 
     const sysPrompt = buildConversationalSystemPrompt(
       state.errors ?? [],

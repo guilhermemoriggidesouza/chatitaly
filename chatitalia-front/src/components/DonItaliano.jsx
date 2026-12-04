@@ -171,17 +171,10 @@ function DonItaliano({
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               onClick={(event) => event.stopPropagation()}
             >
-              {achievement.kind === 'conversation' ? (
-                <p className="achievement-text">
-                  Parabéns, você concluiu o tema <strong>{achievement.theme}</strong>!
-                  Escolha o próximo tema na lista.
-                </p>
-              ) : (
-                <p className="achievement-text">
-                  Parabéns, você concluiu o tema atual!!
-                  agora vamos falar de: <strong>{achievement.newTheme}</strong>
-                </p>
-              )}
+              <p className="achievement-text">
+                Parabéns, você concluiu o tema atual!!
+                agora vamos falar de: <strong>{achievement.newTheme}</strong>
+              </p>
               <button type="button" className="achievement-button" onClick={clearAchievement}>
                 Continuar
               </button>

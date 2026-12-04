@@ -416,163 +416,103 @@ img {
   white-space: nowrap;
 }
 
-.conversation-themes {
+.lesson-themes {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   width: min(92vw, 560px);
   margin: 0 auto;
   padding: 18px 16px;
+  border: 1px solid rgba(255, 93, 93, 0.2);
   border-radius: 20px;
-  border: 1px solid var(--panel-border);
   background: var(--bg);
   box-shadow: 0 10px 24px var(--shadow-black);
 }
 
-.conversation-themes-head {
+.lesson-themes-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
 }
 
-.conversation-themes-head h2 {
+.lesson-themes-head h2 {
   margin: 0;
   font-size: 1.25rem;
 }
 
-.conversation-themes-progress {
-  display: grid;
-  gap: 6px;
-}
-
-.conversation-themes-progress strong {
+.lesson-themes-head strong {
+  flex-shrink: 0;
   color: var(--text);
-  font-size: 0.85rem;
-}
-
-.conversation-levels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.conversation-level {
-  min-width: 52px;
-  min-height: 44px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
   font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
 }
 
-.conversation-level.is-active {
-  border-color: var(--red-vivid);
-  background: var(--red-vivid);
-  color: #fff;
-}
-
-.conversation-theme-list {
+.lesson-themes-list {
   display: grid;
   gap: 8px;
-  margin: 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.conversation-theme {
+.lesson-themes-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 10px 14px;
-  border: 1px solid transparent;
-  border-radius: 18px;
-  background: var(--surface);
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
   color: var(--text);
-  font-family: var(--font-sans);
-  text-align: left;
-  cursor: pointer;
 }
 
-.conversation-theme:disabled {
-  cursor: progress;
-  opacity: 0.7;
+.lesson-themes-item.is-done {
+  color: var(--muted);
 }
 
-.conversation-theme.is-active {
+.lesson-themes-item.is-current {
   border-color: var(--red-vivid);
   background: var(--surface-soft);
+  color: var(--text);
 }
 
-.conversation-theme-index {
+.lesson-themes-index {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--bg);
-  font-size: 0.8rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #f2f2f2;
+  font-size: 0.85rem;
   font-weight: 800;
 }
 
-.conversation-theme.is-done .conversation-theme-index {
+.lesson-themes-item.is-done .lesson-themes-index {
   background: var(--green-italia-soft);
   color: var(--green-italia-hover);
 }
 
-.conversation-theme-title {
-  display: grid;
+.lesson-themes-title {
   flex: 1;
-  gap: 2px;
   min-width: 0;
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.35;
 }
 
-.conversation-theme-title small {
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.conversation-theme-badge {
+.lesson-themes-badge {
   flex-shrink: 0;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--red-lesson);
-  color: var(--red-lesson-text);
+  background: var(--red-vivid);
+  color: #fff;
   font-size: 0.72rem;
   font-weight: 800;
 }
 
-.conversation-theme-badge.is-current {
-  background: var(--red-vivid);
-  color: #fff;
-}
-
-.conversation-themes-note {
-  width: min(92vw, 560px);
-  margin: 0 auto;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.5;
-  text-align: center;
-}
-
 @media (min-width: 720px) {
-  .conversation-themes {
+  .lesson-themes {
     padding: 22px 24px;
-  }
-
-  .conversation-theme-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -611,7 +551,6 @@ img {
   font-size: 0.92rem;
   line-height: 1.55;
 }
-
 
 .equalizer {
   display: flex;
@@ -756,7 +695,6 @@ img {
   opacity: 0.6;
   cursor: not-allowed;
 }
-
 
 .top-nav {
   position: absolute;
@@ -1147,6 +1085,8 @@ img {
 .lesson-list-item.is-done .lesson-list-copy small {
   color: #287044;
 }
+
+/* Barra de progresso da lição (por temas) */
 
 .lesson-progress-bar {
   height: 10px;

@@ -16,7 +16,7 @@ export function plainNode(llm: LLMService) {
       const userMessagesOnTheme = history.filter((message) => message.role === 'user').length;
 
       // const ragContext = await ragService.search(state.current.lessonId, state.current.theme ?? '', rag.topKMessage);
-      const themeContent = await getThemeContent(state.current.themeId, state.current.lessonId, state.current.themeKind);
+      const themeContent = await getThemeContent(state.current.themeId, state.current.lessonId);
       const sysPrompt = buildSystemPrompt(state.current, userMessagesOnTheme, themeContent);
       const response = await llm.generatedStructure<PlannerResponseType>(
         sysPrompt,

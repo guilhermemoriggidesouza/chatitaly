@@ -119,30 +119,6 @@ export async function resetLesson(userId, lessonId) {
   return res.json()
 }
 
-export async function completeLesson(userId, lessonId) {
-  const res = await fetch(
-    `${API_BASE}/user/${encodeURIComponent(userId)}/lessons/${encodeURIComponent(lessonId)}/complete`,
-    { method: 'POST', headers: await authHeaders() }
-  )
-
-  if (!res.ok) {
-    throw new Error(`Falha ao concluir lição: ${res.statusText}`)
-  }
-
-  return res.json()
-}
-
-export async function getConversationThemes(level) {
-  const query = level ? `?level=${encodeURIComponent(level)}` : ''
-  const res = await fetch(`${API_BASE}/user/conversation-themes${query}`, { headers: await authHeaders() })
-
-  if (!res.ok) {
-    throw new Error(`Falha ao buscar temas: ${res.statusText}`)
-  }
-
-  return res.json()
-}
-
 export async function getBooks() {
   const res = await fetch(`${API_BASE}/books`, { headers: await authHeaders() })
 
@@ -364,4 +340,4 @@ export async function getVerb(infinitive) {
   return res.json()
 }
 
-export default { API_BASE, generatePresignedUrl, uploadToPresignedUrl, processPdf, processRag, getUserLessons, getLesson, resetLesson, completeLesson, getConversationThemes, sendChat, getBooks, switchUserBook, transcribeAudio, getVerbs, getVerb, getWhatsConfig, saveWhatsConfig, sendWhatsTest, startWhatsTrial, enablePremium, cancelSubscription }
+export default { API_BASE, generatePresignedUrl, uploadToPresignedUrl, processPdf, processRag, getUserLessons, getLesson, resetLesson, sendChat, getBooks, switchUserBook, transcribeAudio, getVerbs, getVerb, getWhatsConfig, saveWhatsConfig, sendWhatsTest, startWhatsTrial, enablePremium, cancelSubscription }

@@ -52,7 +52,7 @@ export const buildSystemPrompt = (
 ): SystemPrompt => {
     const level = (context.level || "A1").toUpperCase();
     const band = level.startsWith("B") ? "B" : level.startsWith("C") ? "C" : "A";
-    const hasTheme = Boolean(context.themeId && (context.lessonId || context.themeKind === 'conversation'));
+    const hasTheme = Boolean(context.themeId && context.lessonId);
     // Nível com referência do CELI: a régua é a escala oficial da prova oral.
     // Sem referência (níveis ainda não cadastrados), vale a régua da faixa.
     const celi = getCeliReference(level);

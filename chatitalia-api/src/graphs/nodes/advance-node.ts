@@ -2,7 +2,6 @@ import logger from '../../logger';
 import { Datastore } from '../../infra/mongodb';
 import { advanceTheme } from '../../services/advance-theme';
 import { selectNextTheme } from '../../services/theme-selector';
-import { completeConversationTheme } from '../../services/conversation-themes';
 import { GraphState } from '../build-graph';
 
 export function advanceNode(db: Datastore) {
@@ -10,21 +9,6 @@ export function advanceNode(db: Datastore) {
     logger.info({ state }, 'input advanceNode');
 
     try {
-      if (state.current.themeKind === 'conversation') {
-        await completeConversationTheme(
-          db,
-          state.current.userId,
-          state.current.themeId,
-          state.finalConsiderations ?? '',
-        );
-        return {
-          ...state,
-          plannerLogic: 'conversation_theme_completed',
-          executed: true,
-          current: { ...state.current },
-          completed: { themeId: state.current.themeId, theme: state.current.theme },
-        };
-      }
       const advanceResult = await advanceTheme(
         db,
         state.current,

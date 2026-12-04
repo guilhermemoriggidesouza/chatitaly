@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useDonStore } from '../stores/donStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useRecordingStore } from '../stores/recordingStore'
 import { useUserStore } from '../stores/userStore'
 import { audioRecorder } from '../services/audioRecorder'
 import PremiumDialog from '../components/PremiumDialog'
+import PremiumRequired from '../components/PremiumRequired'
 import LoadingSpinner from '../components/LoadingSpinner'
 import httpClient from '../infra/httpClient'
 import { useContextChatStore } from '../stores/contextChatStore'
@@ -28,25 +29,24 @@ function YourTimePage() {
   const [status, setStatus] = useState('Pronto para gravar')
   const [isRequesting, setIsRequesting] = useState(false)
   const [pulseHeights, setPulseHeights] = useState(bars)
-  const [themesData, setThemesData] = useState(null)
-  const [selectedLevel, setSelectedLevel] = useState(null)
-  const [startingThemeId, setStartingThemeId] = useState(null)
+  const [lessonProgress, setLessonProgress] = useState(null)
   const contextChatStore = useContextChatStore()
   const currentLessonId = contextChatStore.context.lessonId
-  const activeConversationThemeId =
-    contextChatStore.context.themeKind === 'conversation' ? contextChatStore.context.themeId : undefined
   const navigate = useNavigate()
   const [showPremium, setShowPremium] = useState(false)
-  const freeChatLocked =
-    Boolean(user.userId) && !user.premium && !currentLessonId && !activeConversationThemeId
+  const freeChatLocked = Boolean(user.userId) && !user.premium && !currentLessonId
 
-  const loadThemes = async (level) => {
+  const loadLessonProgress = async (lessonId) => {
+    if (!lessonId) {
+      setLessonProgress(null)
+      return
+    }
     try {
-      const response = await httpClient.getConversationThemes(level)
-      setThemesData(response)
-      setSelectedLevel(response.level)
+      const response = await httpClient.getUserLessons()
+      const lesson = (response.lessons || []).find((item) => item.lessonId === lessonId)
+      setLessonProgress(lesson || null)
     } catch {
-      setThemesData(null)
+      // silencioso: a barra some se não conseguir carregar
     }
   }
 
@@ -71,66 +71,8 @@ function YourTimePage() {
   }, [isRecording])
 
   useEffect(() => {
-    if (!user.userId) return
-    loadThemes(selectedLevel || undefined)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user.userId])
-
-  const changeLevel = (level) => {
-    if (level === selectedLevel) return
-    setSelectedLevel(level)
-    loadThemes(level)
-  }
-
-  const startTheme = async (theme) => {
-    if (theme.locked) {
-      setShowPremium(true)
-      return
-    }
-    const newMessage = `Parliamo del tema: ${theme.titleIt}.`
-    try {
-      setStartingThemeId(theme.themeId)
-      clearMessages()
-      pushUserMessage(newMessage)
-      const response = await httpClient.sendChat({
-        userId: user.userId,
-        level: theme.level,
-        themeId: theme.themeId,
-        theme: theme.title,
-        themeKind: 'conversation',
-        newMessage,
-        history: [{ role: 'user', content: newMessage }],
-      })
-      const messageStr = response.finalResponse?.response || ''
-      contextChatStore.setContext({
-        lessonId: undefined,
-        lessonTitle: undefined,
-        themeId: theme.themeId,
-        theme: theme.title,
-        themeKind: 'conversation',
-      })
-      clearMessages()
-      pushSystemMessage(messageStr)
-      donStore.triggerDon({
-        toListen: messageStr,
-        lessonId: theme.themeId,
-        audio: response.donAudio || '',
-      })
-      setSavedTranscript('')
-      setIsEditing(false)
-      setStatus('Pronto para gravar')
-    } catch (err) {
-      clearMessages()
-      if (err.code === 'premium_required') {
-        setShowPremium(true)
-        return
-      }
-      console.error(err)
-      alert('Ocorreu um erro, tente novamente mais tarde')
-    } finally {
-      setStartingThemeId(null)
-    }
-  }
+    loadLessonProgress(currentLessonId)
+  }, [currentLessonId])
 
   const startRecording = async () => {
     if (isRecording || isTranscribing) return
@@ -223,7 +165,6 @@ function YourTimePage() {
         lessonId: contextChatStore.context.lessonId,
         themeId: contextChatStore.context.themeId,
         theme: contextChatStore.context.theme,
-        themeKind: contextChatStore.context.themeKind,
         newMessage,
         inputMode: 'audio',
         history,
@@ -239,39 +180,24 @@ function YourTimePage() {
         return
       }
 
+      const previousThemeId = contextChatStore.context.themeId
+
       // O back já manda o texto pronto (pergunta ou "Agora é a sua vez" no fim).
       const messageStr = response.finalResponse.response || ''
+      contextChatStore.setContext({
+        lessonId: response.current.lessonId,
+        lessonTitle: response.current.lesson,
+        themeId: response.current.themeId,
+        theme: response.current.theme,
+      })
       donStore.triggerDon({
         toListen: messageStr,
         lessonId: 'mock-lesson',
         audio: response.donAudio || '',
       })
 
-      if (response.plannerLogic === 'conversation_theme_completed') {
-        useAchievementStore.getState().showConversationThemeCompleted(contextChatStore.context.theme)
-        contextChatStore.setContext({
-          lessonId: undefined,
-          lessonTitle: undefined,
-          themeId: undefined,
-          theme: undefined,
-          themeKind: undefined,
-        })
-        clearMessages()
-        pushSystemMessage(messageStr)
-        loadThemes(selectedLevel || undefined)
-        setSavedTranscript('')
-        setIsEditing(false)
-        setStatus('Tema concluído! Escolha o próximo.')
-        return
-      }
-
-      contextChatStore.setContext({
-        lessonId: response.current.lessonId,
-        lessonTitle: response.current.lesson,
-        themeId: response.current.themeId,
-        theme: response.current.theme,
-        themeKind: contextChatStore.context.themeKind,
-      })
+      // Atualiza a barra de progresso (o backend pode ter marcado um tema como feito).
+      loadLessonProgress(response.current?.lessonId || currentLessonId)
 
       // Tema concluído: modal de parabéns por cima do Don Italiano.
       if (
@@ -280,7 +206,7 @@ function YourTimePage() {
         useAchievementStore.getState().showThemeCompleted(response.current?.theme)
         clearMessages()
       }
-
+      
       pushSystemMessage(messageStr)
 
 
@@ -300,101 +226,27 @@ function YourTimePage() {
     }
   }
 
-  const premiumDialog = showPremium && (
-    <PremiumDialog title="Continue no Premium" onClose={() => setShowPremium(false)}>
-      O primeiro tema de cada nível é grátis. Com o Premium, você libera todos os temas e a conversa livre.
-    </PremiumDialog>
-  )
-
-  const themesPanel = themesData && (
-    <section className="conversation-themes" aria-label="Temas de conversa">
-      <div className="conversation-themes-head">
-        <h2>Temas de conversa</h2>
-      </div>
-
-      <div className="conversation-themes-progress">
-        <div
-          className="lesson-progress-bar"
-          role="progressbar"
-          aria-label={`Progresso nos temas do ${themesData.level}`}
-          aria-valuemin={0}
-          aria-valuemax={themesData.total}
-          aria-valuenow={themesData.doneCount}
-        >
-          <div
-            className="lesson-progress-fill"
-            style={{ width: `${Math.round((themesData.progress || 0) * 100)}%` }}
-          />
-        </div>
-        <strong>
-          {themesData.doneCount}/{themesData.total} temas do {themesData.level}
-        </strong>
-      </div>
-
-      <div className="conversation-levels" role="group" aria-label="Nível">
-        {(themesData.levels || []).map((level) => (
-          <button
-            key={level}
-            type="button"
-            className={`conversation-level ${level === themesData.level ? 'is-active' : ''}`}
-            aria-pressed={level === themesData.level}
-            onClick={() => changeLevel(level)}
-          >
-            {level}
-          </button>
-        ))}
-      </div>
-
-      <ul className="conversation-theme-list">
-        {(themesData.themes || []).map((theme) => (
-          <li key={theme.themeId}>
-            <button
-              type="button"
-              className={`conversation-theme ${theme.themeId === activeConversationThemeId ? 'is-active' : ''} ${theme.done ? 'is-done' : ''} ${theme.locked ? 'is-locked' : ''}`}
-              onClick={() => startTheme(theme)}
-              disabled={Boolean(startingThemeId)}
-              aria-label={`${theme.title}${theme.themeId === activeConversationThemeId ? ', falando agora' : ''}${theme.done ? ', concluído' : ''}${theme.locked ? ', Premium' : ''}`}
-              aria-current={theme.themeId === activeConversationThemeId ? 'true' : undefined}
-            >
-              <span className="conversation-theme-index" aria-hidden="true">
-                {theme.done ? '✓' : String(theme.order).padStart(2, '0')}
-              </span>
-              <span className="conversation-theme-title">
-                {theme.title}
-                <small>{theme.titleIt}</small>
-              </span>
-              {theme.themeId === activeConversationThemeId && (
-                <span className="conversation-theme-badge is-current">Falando agora</span>
-              )}
-              {theme.locked && <span className="conversation-theme-badge">Premium</span>}
-              {startingThemeId === theme.themeId && <LoadingSpinner size={18} />}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-
   if (freeChatLocked) {
     return (
-      <main className="page-shell">
-        {premiumDialog}
-        <div className="center-stack">
-          {themesPanel}
-          <p className="conversation-themes-note">
-            No plano gratuito, você conversa sobre o primeiro tema de cada nível. Escolha um tema para começar.
-          </p>
-        </div>
-      </main>
+      <PremiumRequired
+        title="A conversa livre é do Premium"
+        text="No plano gratuito, você conversa só sobre a primeira lição de cada nível."
+      >
+        <Link className="premium-required-link" to="/lesson-time">
+          Ir para a primeira lição
+        </Link>
+      </PremiumRequired>
     )
   }
 
   return (
     <main className="page-shell">
-      {premiumDialog}
+      {showPremium && (
+        <PremiumDialog title="Continue no Premium" onClose={() => setShowPremium(false)}>
+          A primeira lição de cada nível é grátis. Com o Premium, você libera as outras e a conversa livre.
+        </PremiumDialog>
+      )}
       <div className="center-stack">
-        {themesPanel}
-
         {(contextChatStore.context.lessonTitle || contextChatStore.context.theme) && (
           <aside className="learning-context" aria-label="Contexto da conversa">
             {contextChatStore.context.lessonTitle && (
@@ -410,6 +262,49 @@ function YourTimePage() {
               </div>
             )}
           </aside>
+        )}
+
+        {lessonProgress?.themesTotal > 0 && (
+          <section className="lesson-themes" aria-label="Temas da lição">
+            <div className="lesson-themes-head">
+              <h2>Temas da lição</h2>
+              <strong>
+                {lessonProgress.themesDoneCount}/{lessonProgress.themesTotal} temas
+              </strong>
+            </div>
+            <div
+              className="lesson-progress-bar"
+              role="progressbar"
+              aria-label="Progresso nos temas da lição"
+              aria-valuemin={0}
+              aria-valuemax={lessonProgress.themesTotal}
+              aria-valuenow={lessonProgress.themesDoneCount}
+            >
+              <div
+                className="lesson-progress-fill"
+                style={{ width: `${Math.round((lessonProgress.progress || 0) * 100)}%` }}
+              />
+            </div>
+            <ol className="lesson-themes-list">
+              {(lessonProgress.themes || []).map((theme, index) => {
+                const isDone = (lessonProgress.themesDone || []).some((item) => item.themeId === theme.themeId)
+                const isCurrent = theme.themeId === contextChatStore.context.themeId
+                return (
+                  <li
+                    key={theme.themeId}
+                    className={`lesson-themes-item ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}`}
+                    aria-current={isCurrent ? 'true' : undefined}
+                  >
+                    <span className="lesson-themes-index" aria-hidden="true">
+                      {isDone ? '✓' : String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="lesson-themes-title">{theme.theme}</span>
+                    {isCurrent && <span className="lesson-themes-badge">Falando agora</span>}
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
         )}
 
         <div

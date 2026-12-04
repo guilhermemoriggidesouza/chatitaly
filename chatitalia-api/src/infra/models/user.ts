@@ -38,7 +38,6 @@ export type User = {
     email?: string,
     level: string,
     lessons: Lesson[],
-    conversationThemes?: { themeId: string, completedAt: string, considerations: string }[],
     whatsConfig?: WhatsConfig | null,
     // Dia local (YYYY-MM-DD) do último envio agendado de cada tipo. Fica fora
     // do whatsConfig pra não ser apagado quando o aluno salva a configuração.
