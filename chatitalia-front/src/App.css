@@ -385,7 +385,7 @@ img {
   display: grid;
   gap: 12px;
   width: min(92vw, 560px);
-  margin: 0 auto;
+  margin: 24px auto 0;
   padding: 18px 16px;
   border: 1px solid rgba(255, 93, 93, 0.2);
   border-radius: 20px;
