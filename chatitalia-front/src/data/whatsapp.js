@@ -14,7 +14,7 @@ export const WHATSAPP_STEPS = [
   },
   {
     title: 'O Don manda a lição do dia',
-    text: 'Chega o verbo do dia, com a conjugação, frases de exemplo e o áudio, e uma pergunta sobre o tema que você está estudando.',
+    text: 'Chega o verbo do dia, com a conjugação, frases de exemplo e o áudio, e uma pergunta sobre a lição que você está estudando.',
   },
   {
     title: 'Você responde, ele corrige',
@@ -32,7 +32,7 @@ export const WHATSAPP_FEATURES = [
   {
     icon: '❓',
     title: 'Pergunta do dia',
-    text: 'O Don pergunta sobre os temas das suas lições, sempre com um assunto diferente.',
+    text: 'O Don pergunta sobre as lições dos seus capítulos, sempre com um assunto diferente.',
   },
   {
     icon: '🎙️',

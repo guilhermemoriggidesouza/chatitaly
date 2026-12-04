@@ -58,7 +58,7 @@ function LessonTimePage() {
       )
     } catch (contentError) {
       if (contentError.code === 'premium_required') return setPremiumDialog('locked')
-      setError(contentError.message || 'Não foi possível carregar o conteúdo da lição.')
+      setError(contentError.message || 'Não foi possível carregar o conteúdo do capítulo.')
     } finally {
       setLoadingContentId((current) => (current === lessonId ? null : current))
     }
@@ -169,7 +169,7 @@ function LessonTimePage() {
         setPremiumDialog('locked')
         return
       }
-      setError(chatError.message || 'Não foi possível iniciar a conversa sobre o tema.')
+      setError(chatError.message || 'Não foi possível iniciar a conversa sobre a lição.')
     } finally {
       setIsStartingLesson(false)
       setStartingThemeId(null)
@@ -216,7 +216,7 @@ function LessonTimePage() {
     } catch (loadError) {
       setLessons([])
       setSelectedLessonId(null)
-      setError(loadError.message || 'Não foi possível carregar as lições.')
+      setError(loadError.message || 'Não foi possível carregar os capítulos.')
     } finally {
       setLoading(false)
     }
@@ -254,7 +254,7 @@ function LessonTimePage() {
       await resetLesson(user.userId, selectedLesson.lessonId)
       await loadLessons()
     } catch (resetError) {
-      setError(resetError.message || 'Não foi possível refazer a lição.')
+      setError(resetError.message || 'Não foi possível refazer o capítulo.')
     } finally {
       setIsResettingLesson(false)
     }
@@ -265,19 +265,19 @@ function LessonTimePage() {
       {tutorialOpen && <LessonTutorial onClose={closeTutorial} />}
       {premiumDialog && (
         <PremiumDialog
-          title={premiumDialog === 'completed' ? 'Parabéns! Você concluiu a primeira lição.' : 'Essa lição é do Premium'}
+          title={premiumDialog === 'completed' ? 'Parabéns! Você concluiu o primeiro capítulo.' : 'Esse capítulo é do Premium'}
           onClose={() => setPremiumDialog(null)}
         >
           {premiumDialog === 'completed'
-            ? 'Continue no Premium: todas as lições de todos os níveis, conversa livre com o Don e prática no WhatsApp.'
-            : 'A primeira lição de cada nível é grátis. Com o Premium, você libera todas as outras. O seu progresso continua salvo.'}
+            ? 'Continue no Premium: todos os capítulos de todos os níveis, conversa livre com o Don e prática no WhatsApp.'
+            : 'O primeiro capítulo de cada nível é grátis. Com o Premium, você libera todos os outros. O seu progresso continua salvo.'}
         </PremiumDialog>
       )}
-      <aside className="lesson-sidebar" aria-label="Lista de lições">
+      <aside className="lesson-sidebar" aria-label="Lista de capítulos">
         <div className="lesson-sidebar-header">
           <span className="lesson-badge">Biblioteca</span>
-          <h1>Suas lições</h1>
-          <p>{loading ? 'Carregando suas lições...' : 'Escolha um capítulo para estudar.'}</p>
+          <h1>Seus capítulos</h1>
+          <p>{loading ? 'Carregando seus capítulos...' : 'Escolha um capítulo para estudar.'}</p>
           <button type="button" className="lesson-help-button" onClick={() => setTutorialRequested(true)}>
             Como funciona
           </button>
@@ -321,7 +321,7 @@ function LessonTimePage() {
               </span>
               <span className="lesson-list-copy">
                 <strong>{lesson.title}</strong>
-                <small>{lesson.finalConsiderations ? 'CONCLUÍDA' : lesson.level?.toUpperCase() || 'LIÇÃO'}</small>
+                <small>{lesson.finalConsiderations ? 'CONCLUÍDO' : lesson.level?.toUpperCase() || 'CAPÍTULO'}</small>
               </span>
               {lesson.locked && (
                 <svg className="lesson-lock" viewBox="0 0 24 24" role="img" aria-label="Premium">
@@ -333,11 +333,11 @@ function LessonTimePage() {
           {loading && !lessons.length && (
             <p className="lesson-loading">
               <LoadingSpinner size={18} color="currentColor" />
-              Carregando suas lições...
+              Carregando seus capítulos...
             </p>
           )}
           {!loading && !lessons.length && !error && (
-            <p className="lesson-empty">Nenhuma lição encontrada.</p>
+            <p className="lesson-empty">Nenhum capítulo encontrado.</p>
           )}
         </div>
       </aside>
@@ -347,14 +347,14 @@ function LessonTimePage() {
         {loading && !selectedLesson && (
           <div className="lesson-content-loading">
             <LoadingSpinner size={36} stroke={3} color="currentColor" />
-            <p>Carregando suas lições...</p>
+            <p>Carregando seus capítulos...</p>
           </div>
         )}
         {!loading && !selectedLesson && !error && (
           <div className="lesson-content-empty">
-            <span className="lesson-content-kicker">Hora da lição</span>
+            <span className="lesson-content-kicker">Hora do capítulo</span>
             <h2>Selecione um capítulo para começar.</h2>
-            <p>Escolha uma lição na lateral.</p>
+            <p>Escolha um capítulo na lateral.</p>
           </div>
         )}
         {selectedLesson && (
@@ -367,11 +367,11 @@ function LessonTimePage() {
                   onClick={redoLesson}
                   disabled={isResettingLesson}
                 >
-                  {isResettingLesson ? 'Limpando...' : 'Refazer lição'}
+                  {isResettingLesson ? 'Limpando...' : 'Refazer capítulo'}
                 </button>
               </div>
             )}
-            <span className="lesson-content-kicker">{selectedLesson.level?.toUpperCase() || 'LIÇÃO'}</span>
+            <span className="lesson-content-kicker">{selectedLesson.level?.toUpperCase() || 'CAPÍTULO'}</span>
             <h2 className="lesson-topics-title">{selectedLesson.title}</h2>
 
             {selectedLesson.finalConsiderations && (
@@ -384,7 +384,7 @@ function LessonTimePage() {
             {selectedLesson.themes?.length > 0 ? (
               <>
                 <p className="lesson-topics-progress">
-                  {selectedLesson.themesDoneCount}/{selectedLesson.themesTotal} temas conversados
+                  {selectedLesson.themesDoneCount}/{selectedLesson.themesTotal} lições conversadas
                 </p>
                 <ol className="lesson-topics">
                   {selectedLesson.themes.map((theme, index) => {
@@ -404,7 +404,7 @@ function LessonTimePage() {
                             {isDone ? '✓' : String(index + 1).padStart(2, '0')}
                           </span>
                           <span className="lesson-topic-name" lang="it">{theme.theme}</span>
-                          {isDone && <span className="lesson-topic-done">Conversado</span>}
+                          {isDone && <span className="lesson-topic-done">Conversada</span>}
                           <svg className="lesson-topic-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                             <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
@@ -422,7 +422,7 @@ function LessonTimePage() {
                               onClick={() => talkAboutTheme(theme)}
                               disabled={busy}
                             >
-                              {startingThemeId === theme.themeId ? 'Iniciando...' : 'Conversar sobre o tema'}
+                              {startingThemeId === theme.themeId ? 'Iniciando...' : 'Conversar sobre a lição'}
                             </button>
                           </div>
                         )}
@@ -432,7 +432,7 @@ function LessonTimePage() {
                 </ol>
               </>
             ) : (
-              <p className="lesson-pending">Esta lição ainda está sendo preparada.</p>
+              <p className="lesson-pending">Este capítulo ainda está sendo preparado.</p>
             )}
 
             <button
@@ -443,7 +443,7 @@ function LessonTimePage() {
                 loadLessonContent(selectedLesson.lessonId)
               }}
             >
-              Resumo da lição
+              Resumo do capítulo
             </button>
           </article>
         )}

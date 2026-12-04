@@ -230,10 +230,10 @@ function YourTimePage() {
     return (
       <PremiumRequired
         title="A conversa livre é do Premium"
-        text="No plano gratuito, você conversa só sobre a primeira lição de cada nível."
+        text="No plano gratuito, você conversa só sobre o primeiro capítulo de cada nível."
       >
         <Link className="premium-required-link" to="/lesson-time">
-          Ir para a primeira lição
+          Ir para o primeiro capítulo
         </Link>
       </PremiumRequired>
     )
@@ -243,7 +243,7 @@ function YourTimePage() {
     <main className="page-shell">
       {showPremium && (
         <PremiumDialog title="Continue no Premium" onClose={() => setShowPremium(false)}>
-          A primeira lição de cada nível é grátis. Com o Premium, você libera as outras e a conversa livre.
+          O primeiro capítulo de cada nível é grátis. Com o Premium, você libera os outros e a conversa livre.
         </PremiumDialog>
       )}
       <div className="center-stack">
@@ -251,13 +251,13 @@ function YourTimePage() {
           <aside className="learning-context" aria-label="Contexto da conversa">
             {contextChatStore.context.lessonTitle && (
               <div>
-                <span>Lição</span>
+                <span>Capítulo</span>
                 <strong>{contextChatStore.context.lessonTitle}</strong>
               </div>
             )}
             {contextChatStore.context.theme && (
               <div>
-                <span>Tema</span>
+                <span>Lição</span>
                 <strong>{contextChatStore.context.theme}</strong>
               </div>
             )}
@@ -265,17 +265,17 @@ function YourTimePage() {
         )}
 
         {lessonProgress?.themesTotal > 0 && (
-          <section className="lesson-themes" aria-label="Temas da lição">
+          <section className="lesson-themes" aria-label="Lições do capítulo">
             <div className="lesson-themes-head">
-              <h2>Temas da lição</h2>
+              <h2>Lições do capítulo</h2>
               <strong>
-                {lessonProgress.themesDoneCount}/{lessonProgress.themesTotal} temas
+                {lessonProgress.themesDoneCount}/{lessonProgress.themesTotal} lições
               </strong>
             </div>
             <div
               className="lesson-progress-bar"
               role="progressbar"
-              aria-label="Progresso nos temas da lição"
+              aria-label="Progresso nas lições do capítulo"
               aria-valuemin={0}
               aria-valuemax={lessonProgress.themesTotal}
               aria-valuenow={lessonProgress.themesDoneCount}

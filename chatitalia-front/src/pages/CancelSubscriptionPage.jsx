@@ -97,7 +97,7 @@ export default function CancelSubscriptionPage() {
         <section className="cancel-card">
           <p>
             Ao cancelar, as mensagens do Don no WhatsApp e a lista de verbos deixam de ficar disponíveis no fim do
-            período já pago. As suas lições e o seu progresso continuam salvos.
+            período já pago. Os seus capítulos e o seu progresso continuam salvos.
           </p>
           <button type="button" className="cancel-button" onClick={() => setModalOpen(true)}>
             Cancelar assinatura

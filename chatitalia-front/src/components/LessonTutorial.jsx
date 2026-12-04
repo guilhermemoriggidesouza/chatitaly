@@ -11,21 +11,21 @@ const STEPS = [
   },
   {
     target: '.lesson-list',
-    title: 'A lição',
+    title: 'O capítulo',
     body: (
       <p>
-        Cada lição é dividida em temas curtos. No fim dos temas, o botão “Resumo da lição” mostra a lição
-        inteira. A primeira lição de cada nível é grátis; as outras são do Premium.
+        Cada capítulo é dividido em lições curtas. No fim das lições, o botão “Resumo do capítulo” mostra o
+        capítulo inteiro. O primeiro capítulo de cada nível é grátis; os outros são do Premium.
       </p>
     ),
   },
   {
     target: '.lesson-topics',
-    title: 'Os temas',
+    title: 'As lições',
     body: (
       <p>
-        Toque num tema para ler a explicação e depois em <strong>“Conversar sobre o tema”</strong>. O Don treina
-        esse tema com você, e o seu progresso conta.
+        Toque numa lição para ler a explicação e depois em <strong>“Conversar sobre a lição”</strong>. O Don
+        treina essa lição com você, e o seu progresso conta.
       </p>
     ),
   },
@@ -37,8 +37,8 @@ const STEPS = [
         <p>Aqui você grava a sua fala, confere o texto e envia. O Don corrige e continua a conversa.</p>
         <p className="tutorial-warning">
           <strong>Atenção:</strong> entrando direto pelo menu, é conversa livre (só no Premium). Você{' '}
-          <strong>não treina os temas e nada conta no progresso</strong>. Para contar, comece sempre por
-          “Conversar sobre o tema”.
+          <strong>não treina as lições e nada conta no progresso</strong>. Para contar, comece sempre por
+          “Conversar sobre a lição”.
         </p>
       </>
     ),

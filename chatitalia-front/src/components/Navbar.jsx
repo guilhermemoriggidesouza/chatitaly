@@ -5,7 +5,7 @@ import { useUserStore } from '../stores/userStore'
 import { COMPANY } from '../data/company'
 
 const NAV_LINKS = [
-  { to: '/lesson-time', label: 'Lições' },
+  { to: '/lesson-time', label: 'Capítulos' },
   { to: '/your-time', label: 'Seu momento' },
   { to: '/verbs', label: 'Verbos', premium: true },
   { to: '/whatsapp', label: 'Configurar WhatsApp', premium: true },

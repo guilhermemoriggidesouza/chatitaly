@@ -25,7 +25,7 @@ function LessonSummaryModal({ open, title, content, loading, onClose }) {
     >
       <div className="tense-guide-content">
         <header className="tense-guide-header">
-          <h2 id="lesson-summary-title">Resumo da lição: {title}</h2>
+          <h2 id="lesson-summary-title">Resumo do capítulo: {title}</h2>
           <button type="button" className="tense-guide-close" aria-label="Fechar" onClick={onClose}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -39,10 +39,10 @@ function LessonSummaryModal({ open, title, content, loading, onClose }) {
           ) : loading ? (
             <p className="lesson-pending lesson-loading">
               <LoadingSpinner size={18} color="currentColor" />
-              Carregando a lição...
+              Carregando o capítulo...
             </p>
           ) : (
-            <p className="lesson-pending">Esta lição ainda está sendo preparada.</p>
+            <p className="lesson-pending">Este capítulo ainda está sendo preparado.</p>
           )}
         </div>
       </div>

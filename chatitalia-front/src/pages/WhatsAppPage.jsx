@@ -18,7 +18,7 @@ const WEEKDAYS = [
 // Os dois envios que o aluno pode habilitar.
 const SCHEDULES = [
   { type: 'verbs', title: 'Verbo do dia', description: 'Um verbo com a conjugação e um desafio para praticar.' },
-  { type: 'lesson', title: 'Pergunta do dia', description: 'O Don pergunta sobre o tema que você está estudando e corrige a sua resposta.' },
+  { type: 'lesson', title: 'Pergunta do dia', description: 'O Don pergunta sobre a lição que você está estudando e corrige a sua resposta.' },
 ]
 
 // Fuso do navegador: é o valor inicial pra quem ainda não escolheu.

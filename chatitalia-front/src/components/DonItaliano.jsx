@@ -172,7 +172,7 @@ function DonItaliano({
               onClick={(event) => event.stopPropagation()}
             >
               <p className="achievement-text">
-                Parabéns, você concluiu o tema atual!!
+                Parabéns, você concluiu a lição atual!!
                 agora vamos falar de: <strong>{achievement.newTheme}</strong>
               </p>
               <button type="button" className="achievement-button" onClick={clearAchievement}>
