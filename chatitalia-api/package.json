@@ -10,6 +10,7 @@
     "queue:dev": "ts-node-dev --respawn --transpile-only src/queue/index.ts",
     "demo": "ts-node src/demo-langgraph.ts",
     "verbs:seed": "ts-node src/scripts/seed-verbs.ts",
+    "conversation-themes:seed": "ts-node --transpile-only src/scripts/seed-conversation-themes.ts",
     "user:clean": "ts-node --transpile-only src/scripts/clean-user.ts",
     "user:clean:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/clean-user.ts",
     "books:reset": "ts-node --transpile-only src/scripts/reset-books.ts",

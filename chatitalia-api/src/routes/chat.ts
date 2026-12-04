@@ -26,6 +26,7 @@ router.post('/', requireAuth(), requireSelf('userId', 'body'), requireChatAccess
         lesson: req.body.lesson,
         themeId: req.body.themeId,
         theme: req.body.theme,
+        themeKind: req.body.themeKind === 'conversation' ? 'conversation' as const : undefined,
         level,
         studentName: user?.name,
         // 'audio' quando a mensagem veio da gravação (transcrição); senão texto.

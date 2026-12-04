@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { getAuth } from '@clerk/express';
 import { mongoDb } from '../infra/mongodb';
 import { getFreeLessonId } from '../services/lesson-access';
+import { findConversationTheme, isFreeConversationTheme } from '../services/conversation-themes';
 
 const denyAccess = (res: Response) => res.status(403).json({ error: 'premium required' });
 
@@ -31,7 +32,13 @@ export function requireChatAccess() {
     try {
       if (await isPremium(req)) return next();
 
-      const { lessonId, themeId } = req.body;
+      const { lessonId, themeId, themeKind } = req.body;
+      if (themeKind === 'conversation') {
+        if (typeof themeId !== 'string') return denyAccess(res);
+        const conversationTheme = await findConversationTheme(mongoDb, themeId);
+        if (!isFreeConversationTheme(conversationTheme)) return denyAccess(res);
+        return next();
+      }
       if (typeof lessonId !== 'string' || typeof themeId !== 'string') return denyAccess(res);
 
       const theme = await mongoDb.findOne('themes', { themeId, lessonId });

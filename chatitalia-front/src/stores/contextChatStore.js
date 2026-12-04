@@ -7,6 +7,7 @@ export const useContextChatStore = create((set) => ({
     lessonTitle: undefined,
     themeId: undefined,
     theme: undefined,
+    themeKind: undefined,
   },
   setContext: (context) =>
     set({

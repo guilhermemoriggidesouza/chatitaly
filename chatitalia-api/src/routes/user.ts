@@ -11,8 +11,11 @@ import { requireAuth, requireSelf } from '../middleware/auth';
 import logger from '../logger';
 import { addAdminNotification } from '../queue/queues/whatsapp';
 import { levelsForBook } from '../data/book-levels'
+import { isFreeConversationTheme, listConversationThemes } from '../services/conversation-themes'
 
 const router = express.Router();
+
+const CONVERSATION_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 // E-mail principal de um usuário no formato do webhook do Clerk (snake_case).
 function primaryEmailFromWebhook(data: any): string | undefined {
@@ -180,6 +183,45 @@ router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
     }
 })
 
+router.get('/conversation-themes', requireAuth(), async (req: Request, res: Response) => {
+    try {
+        const { userId } = getAuth(req)
+        const user = await mongoDb.findOne('users', { userId })
+        if (!user) {
+            res.status(404).json({ error: 'user not found' })
+            return
+        }
+
+        const requested = String(req.query.level ?? '').toUpperCase()
+        const level = CONVERSATION_LEVELS.includes(requested) ? requested : String(user.level ?? 'A1').toUpperCase()
+
+        const themes = await listConversationThemes(mongoDb, level)
+        const doneIds = new Set((user.conversationThemes ?? []).map((progress: any) => progress.themeId))
+        const items = themes.map((theme) => ({
+            themeId: theme.themeId,
+            level: theme.level,
+            order: theme.order,
+            title: theme.title,
+            titleIt: theme.titleIt,
+            done: doneIds.has(theme.themeId),
+            locked: !user.premium && !isFreeConversationTheme(theme),
+        }))
+        const doneCount = items.filter((item) => item.done).length
+
+        res.status(200).json({
+            level,
+            levels: CONVERSATION_LEVELS,
+            themes: items,
+            total: items.length,
+            doneCount,
+            progress: items.length ? doneCount / items.length : 0,
+        })
+    } catch (error: any) {
+        logger.error({ error: error.message }, 'Error retrieving conversation themes')
+        res.status(500).json({ error: 'Error retrieving conversation themes', detail: error.message })
+    }
+})
+
 router.get('/:userId', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
     const user = await mongoDb.findOne('users', {
         userId: req.params.userId,
@@ -213,6 +255,28 @@ router.post('/:userId/lessons/:lessonId/reset', requireAuth(), requireSelf('user
     }
 
     res.status(200).send({ userId, lessonId, reset: true })
+})
+
+router.post('/:userId/lessons/:lessonId/complete', requireAuth(), requireSelf('userId', 'params'), async (req: Request, res: Response) => {
+    const { userId, lessonId } = req.params
+    const completedOn = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+
+    const result = await mongoDb.updateOne('users',
+        {
+            userId,
+            'lessons.lessonId': lessonId,
+        },
+        {
+            $set: { 'lessons.$.finalConsiderations': `Lição concluída em ${completedOn}.` },
+        }
+    )
+
+    if (result.matchedCount === 0) {
+        res.status(404).send({ message: 'lesson not found for user' })
+        return
+    }
+
+    res.status(200).send({ userId, lessonId, completed: true })
 })
 
 // Troca o livro (nível) do usuário. O progresso dos outros níveis fica salvo
