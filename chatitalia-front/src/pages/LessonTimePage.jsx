@@ -8,14 +8,20 @@ import { useContextChatStore } from '../stores/contextChatStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useUserStore } from '../stores/userStore'
 import LessonTutorial from '../components/LessonTutorial'
+import LessonSummaryModal from '../components/LessonSummaryModal'
 import PremiumDialog from '../components/PremiumDialog'
 import LoadingSpinner from '../components/LoadingSpinner'
+
+const toMarkdownBold = (text) => (text || '').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1**$2**')
 
 function LessonTimePage() {
   const [lessons, setLessons] = useState([])
   const [selectedLessonId, setSelectedLessonId] = useState(null)
   const [loading, setLoading] = useState(false)
   const [isStartingLesson, setIsStartingLesson] = useState(false)
+  const [startingThemeId, setStartingThemeId] = useState(null)
+  const [openThemeId, setOpenThemeId] = useState(null)
+  const [showSummary, setShowSummary] = useState(false)
   const [isResettingLesson, setIsResettingLesson] = useState(false)
   const [loadingContentId, setLoadingContentId] = useState(null)
   const [books, setBooks] = useState([])
@@ -70,6 +76,8 @@ function LessonTimePage() {
     }
 
     setSelectedLessonId(lessonId)
+    setOpenThemeId(null)
+    setShowSummary(false)
     loadLessonContent(lessonId)
 
     // Volta o conteúdo para o topo e, no layout empilhado (mobile/tablet),
@@ -106,15 +114,20 @@ function LessonTimePage() {
     }
   }
 
-  const askAboutLesson = async () => {
-    if (!selectedLesson) return
+  const nextThemeId = selectedLesson
+    ? (selectedLesson.themesRemaining?.[0] || selectedLesson.themes?.[0])?.themeId || null
+    : null
+  const expandedThemeId = openThemeId === null ? nextThemeId : openThemeId
+  const doneThemeIds = new Set((selectedLesson?.themesDone || []).map((theme) => theme.themeId))
 
-    // Próximo tema da lição ainda não concluído (cai no 1º tema, ou no título).
-    const nextTheme = selectedLesson.themesRemaining?.[0] || selectedLesson.themes?.[0] || null
-    const newMessage = `Parliamo del tema: ${nextTheme?.theme ?? selectedLesson.title}.`
+  const talkAboutTheme = async (theme) => {
+    if (!selectedLesson || !theme) return
+
+    const newMessage = `Parliamo del tema: ${theme.theme}.`
 
     try {
       setIsStartingLesson(true)
+      setStartingThemeId(theme.themeId)
 
       // Nova lição = conversa nova: descarta qualquer histórico anterior.
       const messageStore = useMessageStore.getState()
@@ -127,8 +140,8 @@ function LessonTimePage() {
         level: user.level,
         lesson: selectedLesson.title,
         lessonId: selectedLessonId,
-        themeId: nextTheme?.themeId,
-        theme: nextTheme?.theme,
+        themeId: theme.themeId,
+        theme: theme.theme,
         newMessage,
         history: [...messages, { role: 'user', content: newMessage }],
       })
@@ -156,9 +169,10 @@ function LessonTimePage() {
         setPremiumDialog('locked')
         return
       }
-      setError(chatError.message || 'Não foi possível iniciar a conversa sobre a lição.')
+      setError(chatError.message || 'Não foi possível iniciar a conversa sobre o tema.')
     } finally {
       setIsStartingLesson(false)
+      setStartingThemeId(null)
     }
   }
 
@@ -345,8 +359,8 @@ function LessonTimePage() {
         )}
         {selectedLesson && (
           <article className="markdown-lesson">
-            <div className="lesson-action-bar">
-              {selectedLesson.finalConsiderations ? (
+            {selectedLesson.finalConsiderations && (
+              <div className="lesson-action-bar">
                 <button
                   type="button"
                   className="lesson-chat-button lesson-redo-button"
@@ -355,18 +369,10 @@ function LessonTimePage() {
                 >
                   {isResettingLesson ? 'Limpando...' : 'Refazer lição'}
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  className="lesson-chat-button"
-                  onClick={askAboutLesson}
-                  disabled={isStartingLesson}
-                >
-                  {isStartingLesson ? 'Iniciando...' : 'Conversar sobre Lição'}
-                </button>
-              )}
-            </div>
+              </div>
+            )}
             <span className="lesson-content-kicker">{selectedLesson.level?.toUpperCase() || 'LIÇÃO'}</span>
+            <h2 className="lesson-topics-title">{selectedLesson.title}</h2>
 
             {selectedLesson.finalConsiderations && (
               <section className="lesson-final-considerations">
@@ -374,18 +380,80 @@ function LessonTimePage() {
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{selectedLesson.finalConsiderations}</ReactMarkdown>
               </section>
             )}
-            {selectedLesson.lessonContent ? (
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{selectedLesson.lessonContent}</ReactMarkdown>
-            ) : loadingContentId === selectedLesson.lessonId ? (
-              <p className="lesson-pending lesson-loading">
-                <LoadingSpinner size={18} color="currentColor" />
-                Carregando conteúdo da lição...
-              </p>
+
+            {selectedLesson.themes?.length > 0 ? (
+              <>
+                <p className="lesson-topics-progress">
+                  {selectedLesson.themesDoneCount}/{selectedLesson.themesTotal} temas conversados
+                </p>
+                <ol className="lesson-topics">
+                  {selectedLesson.themes.map((theme, index) => {
+                    const isOpen = theme.themeId === expandedThemeId
+                    const isDone = doneThemeIds.has(theme.themeId)
+                    const panelId = `lesson-topic-${theme.themeId}`
+                    return (
+                      <li key={theme.themeId} className={`lesson-topic ${isOpen ? 'is-open' : ''} ${isDone ? 'is-done' : ''}`}>
+                        <button
+                          type="button"
+                          className="lesson-topic-head"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => setOpenThemeId(isOpen ? '' : theme.themeId)}
+                        >
+                          <span className="lesson-topic-index" aria-hidden="true">
+                            {isDone ? '✓' : String(index + 1).padStart(2, '0')}
+                          </span>
+                          <span className="lesson-topic-name" lang="it">{theme.theme}</span>
+                          {isDone && <span className="lesson-topic-done">Conversado</span>}
+                          <svg className="lesson-topic-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </button>
+                        {isOpen && (
+                          <div className="lesson-topic-body" id={panelId}>
+                            {theme.description ? (
+                              <ReactMarkdown remarkPlugins={[remarkGfm]}>{toMarkdownBold(theme.description)}</ReactMarkdown>
+                            ) : (
+                              <p className="lesson-pending">Descrição em preparação.</p>
+                            )}
+                            <button
+                              type="button"
+                              className="lesson-chat-button lesson-topic-chat"
+                              onClick={() => talkAboutTheme(theme)}
+                              disabled={busy}
+                            >
+                              {startingThemeId === theme.themeId ? 'Iniciando...' : 'Conversar sobre o tema'}
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ol>
+              </>
             ) : (
               <p className="lesson-pending">Esta lição ainda está sendo preparada.</p>
             )}
+
+            <button
+              type="button"
+              className="lesson-summary-button"
+              onClick={() => {
+                setShowSummary(true)
+                loadLessonContent(selectedLesson.lessonId)
+              }}
+            >
+              Resumo da lição
+            </button>
           </article>
         )}
+        <LessonSummaryModal
+          open={showSummary}
+          title={selectedLesson?.title || ''}
+          content={selectedLesson?.lessonContent || ''}
+          loading={loadingContentId === selectedLesson?.lessonId}
+          onClose={() => setShowSummary(false)}
+        />
       </section>
     </main>
   )

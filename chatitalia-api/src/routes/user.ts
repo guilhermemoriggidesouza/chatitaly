@@ -138,9 +138,13 @@ router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
         const allThemes = await mongoDb.find<any[]>('themes', {
             lessonId: { $in: lessons.map((lesson: any) => lesson.lessonId) },
         })
-        const themesByLesson: Record<string, { themeId: string; theme: string }[]> = {}
+        const themesByLesson: Record<string, { themeId: string; theme: string; description: string }[]> = {}
         for (const theme of allThemes) {
-            ;(themesByLesson[theme.lessonId] ??= []).push({ themeId: theme.themeId, theme: theme.theme })
+            ;(themesByLesson[theme.lessonId] ??= []).push({
+                themeId: theme.themeId,
+                theme: theme.theme,
+                description: theme.description ?? '',
+            })
         }
 
         const freeLessonId = user.premium ? undefined : await getFreeLessonId(user.bookId)
@@ -150,14 +154,17 @@ router.get('/lessons', requireAuth(), async (req: Request, res: Response) => {
             const userLesson = userLessonsById[lesson.lessonId]
             const finalConsiderations = userLesson?.finalConsiderations ?? null
 
-            const themes = themesByLesson[lesson.lessonId] ?? []
+            const locked = !user.premium && lesson.lessonId !== freeLessonId
+            const themes = (themesByLesson[lesson.lessonId] ?? []).map((theme) =>
+                locked ? { ...theme, description: '' } : theme
+            )
             const doneThemeIds: string[] = userLesson?.themeIds ?? []
             const themesDone = themes.filter((theme) => doneThemeIds.includes(theme.themeId))
             const themesRemaining = themes.filter((theme) => !doneThemeIds.includes(theme.themeId))
 
             return {
                 ...rest,
-                locked: !user.premium && lesson.lessonId !== freeLessonId,
+                locked,
                 finalConsiderations,
                 done: Boolean(finalConsiderations),
                 themes,
