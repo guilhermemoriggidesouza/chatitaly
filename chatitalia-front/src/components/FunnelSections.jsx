@@ -157,9 +157,9 @@ export function WhatsAppSection({ children }) {
         <div>
           <span className="fn-whatsapp-tag">
             <WhatsAppIcon />
-            Aviso da rotina
+            Don no WhatsApp
           </span>
-          <h2>O Don te avisa na hora da sua rotina</h2>
+          <h2>O Don te avisa na hora da rotina e tira suas dúvidas</h2>
           <ul className="fn-whatsapp-points">
             {WHATSAPP_POINTS.map((point) => (
               <li key={point.title}>
@@ -184,7 +184,8 @@ export function WhatsAppSection({ children }) {
           <div className="wa-chat-body">
             <p className="wa-bubble wa-bubble-in">Hora da sua rotina com o Don! 🇮🇹</p>
             <p className="wa-bubble wa-bubble-in">donitaliano.yourlesson.online/rotina</p>
-            <p className="wa-bubble wa-bubble-out">Bora! 💪</p>
+            <p className="wa-bubble wa-bubble-out">Don, como se diz &quot;estou com saudade&quot; em italiano?</p>
+            <p className="wa-bubble wa-bubble-in">Si dice &quot;mi manchi&quot; 🇮🇹 Literalmente: &quot;você me falta&quot;.</p>
           </div>
         </div>
       </div>

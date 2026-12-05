@@ -15,6 +15,7 @@ export const WHATSAPP_POINTS = [
   { title: 'No seu horário', text: 'Você escolhe os dias e a hora, e o Don te chama para a rotina.' },
   { title: 'No WhatsApp ou no celular', text: 'O aviso chega pelo WhatsApp, por notificação no celular ou pelos dois.' },
   { title: 'Um toque e você começa', text: 'O link abre a sua rotina do dia, já na primeira etapa.' },
+  { title: 'Dúvidas do dia a dia', text: 'Mande qualquer pergunta de italiano por texto ou áudio, como "como se diz...?", e o Don responde ali mesmo.' },
 ]
 
 export const ROUTINE_STEPS = [
