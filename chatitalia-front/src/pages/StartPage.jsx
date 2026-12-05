@@ -5,7 +5,7 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import { COMPANY } from '../data/company'
 import { TRIAL_DAYS } from '../data/plans'
 
-const AFTER_SIGNUP = '/lesson-time'
+const AFTER_SIGNUP = '/rotina'
 
 function StartPage() {
   const { isLoaded, isSignedIn } = useAuth()

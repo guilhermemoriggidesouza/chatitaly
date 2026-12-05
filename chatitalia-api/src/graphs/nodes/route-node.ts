@@ -17,7 +17,9 @@ export function routeNode() {
     const userMessagesOnTheme = history.filter((message) => message.role === 'user').length;
 
     let entryRoute: 'answer' | 'conversational' | 'plain';
-    if (!hasTheme) {
+    if (state.current.verbPractice) {
+      entryRoute = 'conversational';
+    } else if (!hasTheme) {
       entryRoute = 'answer';
     } else if (userMessagesOnTheme >= MIN_USER_MESSAGES_TO_ADVANCE) {
       entryRoute = 'plain';

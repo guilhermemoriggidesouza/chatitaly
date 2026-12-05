@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@clerk/react'
-import { Audience, CorrectionDemo, FunnelFaq, HowItWorks, MeetDon, WhatsAppButton, WhatsAppSection } from '../components/FunnelSections'
+import { Audience, CorrectionDemo, FunnelFaq, MeetDon, RoutineShowcase, WhatsAppSection } from '../components/FunnelSections'
 import PlanFeatureList from '../components/PlanFeatureList'
 import SiteFooter from '../components/SiteFooter'
 import { COMPANY } from '../data/company'
@@ -21,8 +21,8 @@ function LandingPage() {
   }, [location.hash])
 
   const primaryCta = isSignedIn
-    ? { to: '/lesson-time', label: 'Ir para as lições' }
-    : { to: '/sign-up', label: 'Começar grátis' }
+    ? { to: '/rotina', label: 'Ir para a rotina' }
+    : { to: '/sign-up', label: 'Montar minha rotina' }
   const subscribeTo = isSignedIn ? '/plans' : '/sign-up?redirect=/plans'
 
   return (
@@ -32,7 +32,7 @@ function LandingPage() {
           <img src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
           <span>{COMPANY.brand}</span>
         </Link>
-        <Link to={isSignedIn ? '/lesson-time' : '/sign-in'} className="fn-header-link">
+        <Link to={isSignedIn ? '/rotina' : '/sign-in'} className="fn-header-link">
           {isSignedIn ? 'Entrar no app' : 'Entrar'}
         </Link>
       </header>
@@ -46,13 +46,17 @@ function LandingPage() {
                 Hoje, <strong>+30 pessoas</strong> já escolheram aprender italiano com o Don
               </span>
             </p>
+            <p className="fn-new-badge">
+              <span>Novo</span>
+              Rotina de estudos com o Don
+            </p>
             <h1>
-              Aprenda italiano <span>falando.</span>
+              Sua rotina diária de <span>italiano.</span>
             </h1>
             <p className="fn-lead">{COMPANY.pitch}</p>
             <div className="fn-ctas">
               <Link to={primaryCta.to} className="lp-btn lp-btn-primary">{primaryCta.label}</Link>
-              <WhatsAppButton />
+              <a href="#rotina" className="lp-btn lp-btn-ghost">Ver como é a rotina</a>
             </div>
             <p className="fn-note">Primeira lição de cada nível grátis, sem cartão.</p>
           </div>
@@ -60,7 +64,9 @@ function LandingPage() {
         </section>
 
         <MeetDon />
-        <HowItWorks />
+        <RoutineShowcase>
+          <Link to={primaryCta.to} className="lp-btn lp-btn-primary fn-routine-cta">{primaryCta.label}</Link>
+        </RoutineShowcase>
         <WhatsAppSection>
           <Link to={subscribeTo} className="lp-btn lp-btn-primary">Testar {TRIAL_DAYS} dias grátis</Link>
         </WhatsAppSection>
@@ -84,12 +90,12 @@ function LandingPage() {
               onClick={(event) => !isOwnControl(event) && navigate(subscribeTo)}
             >
               <span className="plans-promo">{TRIAL_DAYS} dias grátis</span>
-              <h3>Premium: curso completo e WhatsApp</h3>
+              <h3>Premium: rotina e curso completo</h3>
               <p className="plans-price">
                 <strong>{PREMIUM_PRICE}</strong>
                 <span>/mês</span>
               </p>
-              <p className="plans-note">Todas as lições e a prática no WhatsApp. Os primeiros {TRIAL_DAYS} dias são grátis.</p>
+              <p className="plans-note">A rotina diária e todas as lições. Os primeiros {TRIAL_DAYS} dias são grátis.</p>
               <PlanFeatureList items={PAID_FEATURES} />
               <Link to={subscribeTo} className="lp-btn lp-btn-ghost lp-plans-cta">
                 Testar {TRIAL_DAYS} dias grátis

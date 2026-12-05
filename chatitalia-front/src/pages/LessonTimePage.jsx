@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useRoutineStore } from '../stores/routineStore'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { getBooks, getLesson, getUserLessons, resetLesson, sendChat, switchUserBook, markTutorialSeen } from '../infra/httpClient'
-import { useDonStore } from '../stores/donStore'
-import { useContextChatStore } from '../stores/contextChatStore'
+import { getBooks, getLesson, getUserLessons, resetLesson, switchUserBook, markTutorialSeen } from '../infra/httpClient'
 import { useMessageStore } from '../stores/messageStore'
+import { startThemeConversation } from '../services/conversation'
 import { useUserStore } from '../stores/userStore'
 import LessonTutorial from '../components/LessonTutorial'
 import LessonSummaryModal from '../components/LessonSummaryModal'
@@ -27,13 +27,14 @@ function LessonTimePage() {
   const [books, setBooks] = useState([])
   const [lessonsBookId, setLessonsBookId] = useState(null)
   const [switchingBookId, setSwitchingBookId] = useState(null)
-  const contextChatStore = useContextChatStore()
   const user = useUserStore((state) => state.user)
-  const pushUserMessage = useMessageStore((state) => state.pushUserMessage)
-  const pushSystemMessage = useMessageStore((state) => state.pushSystemMessage)
-  const donStore = useDonStore()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
+  const routineThemeId = useRoutineStore((state) => {
+    const screen = state.playerOpen ? state.today?.screens?.[state.today?.index] : null
+    return screen?.type === 'lessonReading' ? screen.themeId : ''
+  })
+  const readingInRoutine = Boolean(routineThemeId)
   const [error, setError] = useState(null)
   const contentRef = useRef(null)
   const [tutorialRequested, setTutorialRequested] = useState(false)
@@ -123,44 +124,15 @@ function LessonTimePage() {
   const talkAboutTheme = async (theme) => {
     if (!selectedLesson || !theme) return
 
-    const newMessage = `Parliamo del tema: ${theme.theme}.`
-
     try {
       setIsStartingLesson(true)
       setStartingThemeId(theme.themeId)
-
-      // Nova lição = conversa nova: descarta qualquer histórico anterior.
-      const messageStore = useMessageStore.getState()
-      messageStore.clearMessages()
-      const { messages } = useMessageStore.getState()
-
-      pushUserMessage(newMessage)
-      const response = await sendChat({
-        userId: user.userId,
-        level: user.level,
-        lesson: selectedLesson.title,
+      await startThemeConversation({
+        user,
         lessonId: selectedLessonId,
+        lessonTitle: selectedLesson.title,
         themeId: theme.themeId,
         theme: theme.theme,
-        newMessage,
-        history: [...messages, { role: 'user', content: newMessage }],
-      })
-      const finalResponse = response.finalResponse
-      // O back já manda o texto pronto (pergunta ou "Agora é a sua vez" no fim).
-      const messageStr = finalResponse.response || ''
-      contextChatStore.setContext({
-        lessonId: response.current.lessonId,
-        lessonTitle: response.current.lesson,
-        themeId: response.current.themeId,
-        theme: response.current.theme,
-        userId: user.userId,
-      })
-      useMessageStore.getState().clearMessages()
-      pushSystemMessage(messageStr)
-      donStore.triggerDon({
-        toListen: messageStr,
-        lessonId: selectedLessonId,
-        audio: response.donAudio || '',
       })
       navigate('/your-time')
     } catch (chatError) {
@@ -226,6 +198,33 @@ function LessonTimePage() {
     // Carrega assim que o usuário estiver disponível (traz o progresso: considerações finais).
     if (user?.userId) loadLessons()
   }, [user?.userId])
+
+  const paramThemeId = searchParams.get('themeId')
+  useEffect(() => {
+    if (!paramThemeId || loading || !lessons.length) return undefined
+    const timer = setTimeout(() => {
+      const lesson = lessons.find(
+        (item) => !item.locked && (item.themes || []).some((theme) => theme.themeId === paramThemeId)
+      )
+      if (lesson) {
+        setSelectedLessonId(lesson.lessonId)
+        setOpenThemeId(paramThemeId)
+        setShowSummary(false)
+        setTimeout(() => {
+          document
+            .querySelector(`[aria-controls="lesson-topic-${paramThemeId}"]`)
+            ?.closest('li')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }, 200)
+      }
+      setSearchParams((current) => {
+        current.delete('themeId')
+        current.delete('lessonId')
+        return current
+      }, { replace: true })
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [paramThemeId, loading, lessons, setSearchParams])
 
   useEffect(() => {
     // Livros disponíveis para os botões de nível (sempre até 3).
@@ -388,6 +387,7 @@ function LessonTimePage() {
                 </p>
                 <ol className="lesson-topics">
                   {selectedLesson.themes.map((theme, index) => {
+                    if (readingInRoutine && theme.themeId !== routineThemeId) return null
                     const isOpen = theme.themeId === expandedThemeId
                     const isDone = doneThemeIds.has(theme.themeId)
                     const panelId = `lesson-topic-${theme.themeId}`
@@ -416,14 +416,16 @@ function LessonTimePage() {
                             ) : (
                               <p className="lesson-pending">Descrição em preparação.</p>
                             )}
-                            <button
-                              type="button"
-                              className="lesson-chat-button lesson-topic-chat"
-                              onClick={() => talkAboutTheme(theme)}
-                              disabled={busy}
-                            >
-                              {startingThemeId === theme.themeId ? 'Iniciando...' : 'Conversar sobre a lição'}
-                            </button>
+                            {!readingInRoutine && (
+                              <button
+                                type="button"
+                                className="lesson-chat-button lesson-topic-chat"
+                                onClick={() => talkAboutTheme(theme)}
+                                disabled={busy}
+                              >
+                                {startingThemeId === theme.themeId ? 'Iniciando...' : 'Conversar sobre a lição'}
+                              </button>
+                            )}
                           </div>
                         )}
                       </li>

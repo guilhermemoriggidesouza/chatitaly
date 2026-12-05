@@ -10,7 +10,6 @@ import { wahaService } from '../infra/waha';
 import logger from '../logger';
 import { buildVerbExamplesSystemPrompt, VerbExamplesSchema, VerbExamplesType } from '../prompts/verb-examples';
 import { TTSService } from '../infra/tts';
-import { appendToConversation } from './whatsapp-conversation';
 import { buildDailyQuestionSystemPrompt, DailyQuestionSchema, DailyQuestionType } from '../prompts/daily-question';
 
 const HOUR_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -103,7 +102,7 @@ export async function pickNextVerb(readVerbs: string[] = []): Promise<{ verb: an
 }
 
 // Os tempos do cartão do verbo, na ordem em que os exemplos aparecem.
-const VERB_TENSES: { key: keyof VerbExamplesType; label: string }[] = [
+export const VERB_TENSES: { key: keyof VerbExamplesType; label: string }[] = [
   { key: 'presente', label: 'Presente' },
   { key: 'passatoProssimo', label: 'Pretérito perfeito' },
   { key: 'imperfetto', label: 'Pretérito imperfeito' },
@@ -114,7 +113,7 @@ const VERB_TENSES: { key: keyof VerbExamplesType; label: string }[] = [
 
 // Frases de exemplo do verbo, uma por tempo, geradas numa chamada só ao
 // modelo e salvas no verbo (o mesmo verbo serve pra todos os alunos).
-async function getVerbExamples(verb: any): Promise<VerbExamplesType> {
+export async function getVerbExamples(verb: any): Promise<VerbExamplesType> {
   if (VERB_TENSES.every(({ key }) => verb.examples?.[key]?.italian)) return verb.examples;
 
   const response = await new LLMService(llmConfig.responseModel).generatedStructure<VerbExamplesType>(
@@ -275,98 +274,8 @@ export async function buildQuestionMessage(
   return { parts: [{ text }] };
 }
 
-const randomPause = () =>
-  new Promise((resolve) => setTimeout(resolve, 1500 + Math.random() * 2500));
-
-// Pausa curta entre as mensagens de um mesmo envio.
-const shortPause = () => new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 1200));
-
 export async function sendPart(chatId: string, part: MessagePart) {
   if (part.imageBase64) await wahaService.sendImage(chatId, part.imageBase64, part.text);
   else await wahaService.sendText(chatId, part.text);
   if (part.voiceBase64) await wahaService.sendVoice(chatId, part.voiceBase64);
-}
-
-// Roda a cada minuto no worker: acha quem está na hora e envia. Um aluno com
-// erro não impede os outros.
-export async function runScheduleTick(date: Date = new Date()): Promise<{ sent: number; failed: number }> {
-  // Quem assinou e ainda não informou o celular já tem os envios padrão,
-  // mas fica de fora até salvar o número.
-  const users = await mongoDb.find<any[]>('users', {
-    premium: true,
-    'whatsConfig.phone': { $nin: ['', null] },
-    'whatsConfig.configs.0': { $exists: true },
-  });
-
-  let sent = 0;
-  let failed = 0;
-  for (const user of users) {
-    const { phone, timezone, configs } = user.whatsConfig;
-
-    for (const config of configs as WhatsSchedule[]) {
-      if (!isDue(config, timezone, user.whatsLastSent?.[config.type], date)) continue;
-
-      const { dateKey } = localNow(timezone, date)!;
-      const lastSentField = `whatsLastSent.${config.type}`;
-
-      // Marca ANTES de enviar e só segue se foi este tick que marcou — garante
-      // um envio por dia mesmo com dois ticks/workers concorrentes.
-      const claim = await mongoDb.updateOne(
-        'users',
-        { userId: user.userId, [lastSentField]: { $ne: dateKey } },
-        { $set: { [lastSentField]: dateKey } },
-      );
-      if (claim.modifiedCount === 0) continue;
-
-      try {
-        const message: ScheduledMessage | null = config.type === 'verbs'
-          ? await buildVerbsMessage(user)
-          : await buildQuestionMessage(user, dateKey);
-        if (!message) {
-          logger.info({ userId: user.userId, type: config.type }, 'WhatsApp agendado: nada pra enviar');
-          continue;
-        }
-
-        const chatId = await wahaService.findChatId(phone);
-        if (!chatId) throw new Error('phone is not on WhatsApp');
-
-        // A primeira mensagem decide: se falhar, nada foi enviado e o envio é
-        // tentado de novo no próximo minuto. As seguintes, se falharem, ficam
-        // só no log — repetir tudo duplicaria o que já chegou.
-        const [first, ...rest] = message.parts;
-        await sendPart(chatId, first);
-        for (const part of rest) {
-          await shortPause();
-          await sendPart(chatId, part).catch((error: any) => {
-            logger.warn({ userId: user.userId, type: config.type, error: error.message }, 'Uma das mensagens do envio falhou');
-          });
-        }
-        // Só depois de enviado: marca o verbo como lido, pro próximo ser outro.
-        if (message.readVerbs) {
-          await mongoDb.updateOne('users', { userId: user.userId }, { $set: { whatsReadVerbs: message.readVerbs } });
-        }
-        // Guarda na conversa do dia, pro Don saber ao que o aluno está respondendo.
-        await appendToConversation(user.userId, dateKey, [
-          { role: 'assistant', content: message.parts.map((part) => part.text).join('\n\n') },
-        ]);
-
-        sent++;
-        logger.info({ userId: user.userId, type: config.type }, 'WhatsApp agendado enviado');
-      } catch (error: any) {
-        failed++;
-        // Desfaz a marca pra tentar de novo no próximo minuto (dentro da tolerância).
-        await mongoDb.updateOne(
-          'users',
-          { userId: user.userId, [lastSentField]: dateKey },
-          { $unset: { [lastSentField]: '' } },
-        );
-        logger.error({ userId: user.userId, type: config.type, error: error.message }, 'Falha no WhatsApp agendado');
-      }
-
-      // Pausa aleatória entre envios: rajada de mensagens é padrão de spam.
-      await randomPause();
-    }
-  }
-
-  return { sent, failed };
 }

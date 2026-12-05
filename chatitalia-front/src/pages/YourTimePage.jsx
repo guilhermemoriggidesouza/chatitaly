@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDonStore } from '../stores/donStore'
 import { useMessageStore } from '../stores/messageStore'
 import { useRecordingStore } from '../stores/recordingStore'
@@ -11,6 +11,8 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import httpClient from '../infra/httpClient'
 import { useContextChatStore } from '../stores/contextChatStore'
 import { useAchievementStore } from '../stores/achievementStore'
+import { sentencesFor, useRoutineStore, VERB_SENTENCES_REQUIRED } from '../stores/routineStore'
+import { toVerbPractice } from '../services/conversation'
 
 const bars = [26, 60, 18, 82, 36, 94, 44, 66, 24, 88, 52, 70, 28, 78, 40, 58]
 
@@ -22,19 +24,28 @@ function YourTimePage() {
   const recordingRequest = useRecordingStore((state) => state.recordingRequest)
   const resetRecordingRequest = useRecordingStore((state) => state.resetRecordingRequest)
   const user = useUserStore((state) => state.user)
+  const [searchParams] = useSearchParams()
+  const isTextMode = searchParams.get('modo') === 'texto'
   const [isRecording, setIsRecording] = useState(false)
   const [isTranscribing, setIsTranscribing] = useState(false)
   const [savedTranscript, setSavedTranscript] = useState('')
   const [isEditing, setIsEditing] = useState(false)
-  const [status, setStatus] = useState('Pronto para gravar')
+  const [status, setStatus] = useState(isTextMode ? 'Escreva sua resposta em italiano.' : 'Pronto para gravar')
   const [isRequesting, setIsRequesting] = useState(false)
   const [pulseHeights, setPulseHeights] = useState(bars)
   const [lessonProgress, setLessonProgress] = useState(null)
+  const [textReply, setTextReply] = useState('')
+  const routineToday = useRoutineStore((state) => state.today)
+  const verbSentences = useRoutineStore((state) => state.verbSentences)
+  const sentencesSent = routineToday?.date ? sentencesFor(verbSentences, routineToday.date) : 0
   const contextChatStore = useContextChatStore()
   const currentLessonId = contextChatStore.context.lessonId
   const navigate = useNavigate()
   const [showPremium, setShowPremium] = useState(false)
   const freeChatLocked = Boolean(user.userId) && !user.premium && !currentLessonId
+  const verbPractice =
+    contextChatStore.context.verbPractice ||
+    (isTextMode && routineToday?.verbs?.length ? toVerbPractice(routineToday.verbs) : undefined)
 
   const loadLessonProgress = async (lessonId) => {
     if (!lessonId) {
@@ -134,7 +145,7 @@ function YourTimePage() {
       return
     }
     resetRecordingRequest()
-    if (freeChatLocked) return
+    if (freeChatLocked || isTextMode) return
     startRecording()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recordingRequest, resetRecordingRequest])
@@ -165,13 +176,23 @@ function YourTimePage() {
         lessonId: contextChatStore.context.lessonId,
         themeId: contextChatStore.context.themeId,
         theme: contextChatStore.context.theme,
+        verbPractice,
         newMessage,
-        inputMode: 'audio',
+        inputMode: isTextMode ? 'text' : 'audio',
         history,
       })
 
       const completedLessonId =
         contextChatStore.context.lessonId || response.current?.lessonId
+
+      const routineState = useRoutineStore.getState()
+      const routineScreen = routineState.playerOpen ? routineState.today?.screens?.[routineState.today?.index] : null
+      if (
+        routineScreen?.type === 'lessonSpeaking' &&
+        ['theme_completed', 'lesson_completed'].includes(response.plannerLogic)
+      ) {
+        routineState.markLessonTalkDone(routineState.today.date)
+      }
 
       // Só redireciona para a tela de lições se REALMENTE havia uma lição em
       // andamento. Sem lição (conversa livre / sem tema), segue no chat.
@@ -189,12 +210,18 @@ function YourTimePage() {
         lessonTitle: response.current.lesson,
         themeId: response.current.themeId,
         theme: response.current.theme,
+        ...(verbPractice ? { verbPractice } : {}),
       })
-      donStore.triggerDon({
-        toListen: messageStr,
-        lessonId: 'mock-lesson',
-        audio: response.donAudio || '',
-      })
+      if (isTextMode) {
+        setTextReply(messageStr)
+        if (routineToday?.date) useRoutineStore.getState().countVerbSentence(routineToday.date)
+      } else {
+        donStore.triggerDon({
+          toListen: messageStr,
+          lessonId: 'mock-lesson',
+          audio: response.donAudio || '',
+        })
+      }
 
       // Atualiza a barra de progresso (o backend pode ter marcado um tema como feito).
       loadLessonProgress(response.current?.lessonId || currentLessonId)
@@ -224,6 +251,11 @@ function YourTimePage() {
     } finally {
       setIsRequesting(false)
     }
+  }
+
+  const blockClipboard = (event) => {
+    event.preventDefault()
+    setStatus('Digite sua resposta, sem colar 😉')
   }
 
   if (freeChatLocked) {
@@ -290,7 +322,7 @@ function YourTimePage() {
           </section>
         )}
 
-        <div
+        {!isTextMode && <div
           className={`equalizer ${isRecording ? 'is-recording is-speaking' : ''}`}
           aria-label="Equalizador de áudio"
         >
@@ -301,10 +333,47 @@ function YourTimePage() {
               style={{ height: `${height}px` }}
             />
           ))}
-        </div>
+        </div>}
 
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          {!isRequesting &&
+        {isTextMode && verbPractice?.verbs?.length > 0 && (
+          <section className="verb-practice" aria-label="Exemplos do verbo">
+            {verbPractice.verbs.map((verb) => (
+              <div key={verb.infinitive} className="verb-practice-verb">
+                <h2 lang="it">{verb.infinitive}</h2>
+                {verb.translation && <p className="verb-practice-translation">{verb.translation}</p>}
+                <ul className="verb-practice-examples">
+                  {(verb.examples || []).map((example) => (
+                    <li key={example.italian}>
+                      <strong lang="it">{example.italian}</strong>
+                      <span>{example.portuguese}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p className="verb-practice-turn">
+              Agora é a sua vez! Monte uma frase usando o verbo{' '}
+              <strong lang="it">{verbPractice.verbs.map((verb) => verb.infinitive).join(' e ')}</strong>.
+            </p>
+            {routineToday?.date && (
+              <p className={`verb-practice-goal ${sentencesSent >= VERB_SENTENCES_REQUIRED ? 'is-done' : ''}`}>
+                {sentencesSent >= VERB_SENTENCES_REQUIRED
+                  ? 'Pronto! Toque em Concluir para seguir.'
+                  : `Faça no mínimo ${VERB_SENTENCES_REQUIRED} interações para seguir (${sentencesSent}/${VERB_SENTENCES_REQUIRED})`}
+              </p>
+            )}
+          </section>
+        )}
+
+        {isTextMode && textReply && (
+          <section className="verb-practice-reply" aria-live="polite">
+            <span>Don Italiano</span>
+            <p>{textReply}</p>
+          </section>
+        )}
+
+        {!isTextMode && <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          {!isRequesting && !isTextMode &&
             <button
               type="button"
               className={`record-button ${isTranscribing ? 'is-loading' : ''}`}
@@ -327,15 +396,41 @@ function YourTimePage() {
           >
             {isRequesting ? <LoadingSpinner size={18} /> : 'Enviar resposta'}
           </button>}
-        </div>
+        </div>}
 
-        {donStore.toListen ? (
+        {!isTextMode && donStore.toListen ? (
           <p className="don-prompt">Don Italiano: {donStore.toListen}</p>
         ) : null}
 
         <div className="transcript-block">
           <p className="status-text">{status}</p>
-          {isEditing && !isRecording && !isTranscribing ? (
+          {isTextMode ? (
+            <>
+            <textarea
+              className="transcript-edit"
+              value={savedTranscript}
+              onChange={(event) => setSavedTranscript(event.target.value)}
+              onPaste={blockClipboard}
+              onCopy={blockClipboard}
+              onCut={blockClipboard}
+              onDrop={blockClipboard}
+              onContextMenu={blockClipboard}
+              disabled={isRequesting}
+              rows={3}
+              autoComplete="off"
+              aria-label="Escreva sua resposta"
+              placeholder="Escreva sua resposta em italiano..."
+            />
+            <button
+              type="button"
+              className="record-button"
+              onClick={sendResponse}
+              disabled={isRequesting || !savedTranscript.trim()}
+            >
+              {isRequesting ? <LoadingSpinner size={18} /> : 'Enviar texto'}
+            </button>
+            </>
+          ) : isEditing && !isRecording && !isTranscribing ? (
             <>
               <textarea
                 className="transcript-edit"
@@ -353,13 +448,15 @@ function YourTimePage() {
             <p className="transcript-text">Sua fala aparecerá aqui...</p>
           )}
         </div>
-        <div className="pep-talk">
-          <h2>Não tenha medo de errar, tenha medo de nunca tentar!</h2>
-          <p>
-            Tente formular a frase o mais complexa possível, não tenha medo dos erros, o Don está aqui
-            para ajudá-lo, os erros são parte do aprendizado.
-          </p>
-        </div>
+        {!isTextMode && (
+          <div className="pep-talk">
+            <h2>Não tenha medo de errar, tenha medo de nunca tentar!</h2>
+            <p>
+              Tente formular a frase o mais complexa possível, não tenha medo dos erros, o Don está aqui
+              para ajudá-lo, os erros são parte do aprendizado.
+            </p>
+          </div>
+        )}
       </div>
     </main>
   )

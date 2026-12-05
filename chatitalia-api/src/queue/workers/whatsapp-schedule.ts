@@ -1,11 +1,11 @@
 import { whatsappScheduleQueue } from '../queues/schedule';
-import { runScheduleTick } from '../../services/whatsapp-schedule';
+import { runRoutineTick } from '../../services/routine';
 import logger from '../../logger';
 
 // Registra o processador e o job repetido (a cada minuto) do agendador.
 export async function registerWhatsAppSchedule() {
     whatsappScheduleQueue.process(1, async () => {
-        const result = await runScheduleTick();
+        const result = await runRoutineTick();
         if (result.sent || result.failed) {
             logger.info(result, 'WhatsApp schedule tick');
         }

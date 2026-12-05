@@ -5,10 +5,10 @@ import { useUserStore } from '../stores/userStore'
 import { COMPANY } from '../data/company'
 
 const NAV_LINKS = [
+  { to: '/rotina', label: 'Rotina', premium: true },
   { to: '/lesson-time', label: 'Capítulos' },
   { to: '/your-time', label: 'Seu momento' },
   { to: '/verbs', label: 'Verbos', premium: true },
-  { to: '/whatsapp', label: 'Configurar WhatsApp', premium: true },
   // Só aparece pra quem assina.
   { to: '/cancel-subscription', label: 'Cancelar assinatura', onlyPremium: true }]
 
@@ -42,7 +42,7 @@ function Navbar() {
     <>
       <header className="navbar">
         <div className="navbar-inner">
-          <NavLink to="/lesson-time" className="navbar-brand" onClick={closeMenu}>
+          <NavLink to="/rotina" className="navbar-brand" onClick={closeMenu}>
             <img className="navbar-logo" src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
             <span>{COMPANY.brand}</span>
           </NavLink>

@@ -19,7 +19,26 @@ const TRANSCRIBE_SYSTEM = [
   `Trascrivi le parole che ha detto con l'ortografia italiana standard (es. "ho", "hanno", "perché", "residenza"). Scrivi i numeri in lettere ("venti", non "20").`,
   `Le parole portoghesi restano in portoghese.`,
   `Rispondi SOLO con la trascrizione, senza virgolette né commenti. Se non si capisce niente, rispondi solo "-".`,
+  `L'ultimo messaggio del Don serve solo come contesto per capire le parole dello studente: non trascriverlo mai e non ripeterlo. Se nell'audio non c'è la voce dello studente (silenzio, rumore o solo la voce del Don), rispondi solo "-".`,
 ].join('\n');
+
+const wordsOf = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+
+const echoesContext = (text: string, context: string) => {
+  const textWords = wordsOf(text);
+  const contextWords = wordsOf(context);
+  if (!textWords.length || !contextWords.length) return false;
+  const contextSet = new Set(contextWords);
+  const shared = textWords.filter((word) => contextSet.has(word)).length;
+  return shared / textWords.length >= 0.8 && textWords.length >= contextWords.length * 0.6;
+};
 
 // Palavra solta ("Sì") às vezes volta em chinês/coreano/japonês. O aluno só
 // fala italiano ou português, então isso é tratado como "não entendi".
@@ -64,6 +83,11 @@ export class STTService {
       .replace(/^["«“]|["»”]$/g, '');
 
     if (!text || text === '-') return '';
+
+    if (context && echoesContext(text, context)) {
+      logger.warn({ text }, 'STT: transcrição repetiu a fala do Don, descartada');
+      return '';
+    }
 
     if (hasAsianScript(text)) {
       logger.warn({ text }, 'STT: transcrição em escrita asiática, descartada');

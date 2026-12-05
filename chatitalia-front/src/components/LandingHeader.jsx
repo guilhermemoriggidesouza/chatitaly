@@ -14,7 +14,7 @@ function LandingHeader() {
       </Link>
       <nav className="lp-header-nav">
         {isSignedIn ? (
-          <Link to="/lesson-time" className="lp-btn lp-btn-primary lp-btn-sm">
+          <Link to="/rotina" className="lp-btn lp-btn-primary lp-btn-sm">
             Entrar no app
           </Link>
         ) : (

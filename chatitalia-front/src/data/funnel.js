@@ -12,9 +12,16 @@ export const AUDIENCE = [
 ]
 
 export const WHATSAPP_POINTS = [
-  { title: 'Verbo do dia', text: 'Um cartão com a conjugação, exemplos e o áudio da pronúncia.' },
-  { title: 'Pergunta do dia', text: 'Uma pergunta sobre o tema que você está estudando.' },
-  { title: 'Correção na conversa', text: 'Responda por texto ou áudio e receba a correção ali mesmo.' },
+  { title: 'No seu horário', text: 'Você escolhe os dias e a hora, e o Don te chama para a rotina.' },
+  { title: 'No WhatsApp ou no celular', text: 'O aviso chega pelo WhatsApp, por notificação no celular ou pelos dois.' },
+  { title: 'Um toque e você começa', text: 'O link abre a sua rotina do dia, já na primeira etapa.' },
+]
+
+export const ROUTINE_STEPS = [
+  { icon: '📘', title: 'Verbo do dia', text: 'O cartão com a conjugação e exemplos, regular ou irregular.' },
+  { icon: '✍️', title: 'Escrita com o verbo', text: 'Você escreve frases com o verbo e o Don corrige.' },
+  { icon: '📖', title: 'Leitura da lição', text: 'Uma lição curta, explicada em português.' },
+  { icon: '🎙️', title: 'Fala com o Don', text: 'Você conversa sobre a lição até dominar o tema.' },
 ]
 
 export const CORRECTION_EXAMPLE = {
@@ -31,7 +38,7 @@ export const FAQ = [
   {
     question: 'É grátis mesmo?',
     answer:
-      'A primeira lição de cada nível é grátis, com conversa e correção, e não pede cartão. O plano Premium, pago, libera todas as outras lições, a conversa livre e a prática pelo WhatsApp.',
+      'A primeira lição de cada nível é grátis, com conversa e correção, e não pede cartão. O plano Premium, pago, libera a rotina diária, todas as outras lições e a conversa livre.',
   },
   {
     question: 'Falo com uma pessoa?',

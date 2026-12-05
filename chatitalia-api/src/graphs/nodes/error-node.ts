@@ -3,11 +3,17 @@ import { Datastore } from '../../infra/mongodb';
 import logger from '../../logger';
 import { buildErrorSystemPrompt, ErrorAgentSchema, ErrorAgentType } from '../../prompts/error-agent';
 import { selectNextTheme } from '../../services/theme-selector';
-import { isSameSoundError, isWritingOnlyError } from '../../utils/spoken-errors';
+import { isSameSoundError, isWritingOnlyError, normalizeForSpeech } from '../../utils/spoken-errors';
 import { GraphState } from '../build-graph';
 
 // 1º node do grafo: resolve o tema (se faltar) e extrai os erros da última
 // mensagem. Separado do plain-node para cada agente ter um job único.
+const requestedRepeat = (messages: GraphState['messages']) => {
+  const lastDon = [...(messages ?? [])].reverse().find((message: any) => message.role !== 'user') as any;
+  const match = String(lastDon?.content ?? '').match(/fale:\s*'([^']+)'/);
+  return match ? normalizeForSpeech(match[1]) : '';
+};
+
 export function errorNode(llm: LLMService, db: Datastore) {
   return async (state: GraphState): Promise<Partial<GraphState>> => {
     logger.info({ state }, 'input ErrorNode');
@@ -16,12 +22,18 @@ export function errorNode(llm: LLMService, db: Datastore) {
 
     // Sem tema selecionado: escolhe programaticamente (mesma lógica da tool).
     // Roda aqui pq é o 1º node — o plain-node já recebe o tema resolvido.
-    if (!current.themeId) {
+    if (!current.themeId && !current.verbPractice) {
       const picked = await selectNextTheme(db, current);
       if (picked?.themeId) {
         current = { ...current, ...picked };
         logger.info({ picked }, 'ErrorNode: theme choosed programatically (select_theme_for_lesson)');
       }
+    }
+
+    const repeatTarget = requestedRepeat(state.messages);
+    if (repeatTarget && repeatTarget === normalizeForSpeech(state.input ?? '')) {
+      logger.info({ repeatTarget }, 'ErrorNode: aluno repetiu a frase pedida, sem erros');
+      return { ...state, current, errors: [] };
     }
 
     try {

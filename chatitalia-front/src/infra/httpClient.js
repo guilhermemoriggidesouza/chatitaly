@@ -307,6 +307,71 @@ export async function saveWhatsConfig(config) {
   return res.json()
 }
 
+export async function getRoutineConfig() {
+  const res = await fetch(`${API_BASE}/routine/config`, { headers: await authHeaders() })
+
+  if (res.status === 403) throw premiumRequiredError()
+  if (!res.ok) throw new Error('Não foi possível carregar a configuração da rotina.')
+
+  return res.json()
+}
+
+export async function saveRoutineConfig(config) {
+  const res = await fetch(`${API_BASE}/routine/config`, {
+    method: 'PUT',
+    headers: await authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(config),
+  })
+
+  if (res.status === 400) throw new Error('Confira as etapas, o número, os dias e o horário.')
+  if (res.status === 403) throw premiumRequiredError()
+  if (res.status === 409) throw new Error('Este número já está cadastrado em outra conta.')
+  if (!res.ok) throw new Error('Não foi possível salvar a configuração.')
+
+  return res.json()
+}
+
+export async function getRoutineStatus() {
+  const res = await fetch(`${API_BASE}/routine/status`, { headers: await authHeaders() })
+
+  if (res.status === 403) throw premiumRequiredError()
+  if (!res.ok) throw new Error('Não foi possível carregar a sua rotina.')
+
+  return res.json()
+}
+
+export async function startRoutine() {
+  const res = await fetch(`${API_BASE}/routine/today`, { method: 'POST', headers: await authHeaders() })
+
+  if (res.status === 403) throw premiumRequiredError()
+  if (res.status === 422) throw new Error('Não há etapas para fazer hoje. Confira a configuração da rotina.')
+  if (!res.ok) throw new Error('Não foi possível iniciar a rotina.')
+
+  return res.json()
+}
+
+export async function advanceRoutine(index) {
+  const res = await fetch(`${API_BASE}/routine/today/advance`, {
+    method: 'POST',
+    headers: await authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ index }),
+  })
+
+  if (res.status === 403) throw premiumRequiredError()
+  if (!res.ok) throw new Error('Não foi possível avançar a rotina.')
+
+  return res.json()
+}
+
+export async function completeRoutine() {
+  const res = await fetch(`${API_BASE}/routine/today/complete`, { method: 'POST', headers: await authHeaders() })
+
+  if (res.status === 403) throw premiumRequiredError()
+  if (!res.ok) throw new Error('Não foi possível concluir a rotina.')
+
+  return res.json()
+}
+
 // Teste de 1 dia do Don no WhatsApp (público, sem conta). Ao cadastrar, o
 // Don já chama a pessoa; `whatsappUrl` abre a conversa com ele.
 export async function startWhatsTrial({ phone, name, level, consent }) {

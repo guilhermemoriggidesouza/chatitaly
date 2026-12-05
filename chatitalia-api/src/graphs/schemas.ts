@@ -21,7 +21,8 @@ export const Context = z.object({
     studentName: z.string().optional(),
     // Como a última mensagem chegou: 'audio' = transcrição da fala (grafia
     // não conta como erro); 'text' = digitada.
-    inputMode: z.enum(['audio', 'text']).optional()
+    inputMode: z.enum(['audio', 'text']).optional(),
+    verbPractice: z.string().optional()
 })
 export type StepState = z.infer<typeof Step>;
 export type ContextState = z.infer<typeof Context>;

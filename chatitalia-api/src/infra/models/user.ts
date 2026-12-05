@@ -58,7 +58,53 @@ export type User = {
     premiumCancelRequest?: { reason: string, comment?: string, at: string }
     lastActiveAt?: string,
     pushSubscriptions?: PushSubscriptionData[],
-    inactivityPushAt?: string
+    inactivityPushAt?: string,
+    routine?: Routine,
+    routineToday?: RoutinePlan | null,
+    routineDays?: string[],
+    routineLastNotified?: string
+}
+
+export type RoutineStepType = 'verbs' | 'verbsSpeaking' | 'lessonReading' | 'lessonSpeaking' | 'quiz'
+
+export type RoutineStep = {
+    type: RoutineStepType,
+    enabled: boolean
+}
+
+export type Routine = {
+    steps: RoutineStep[],
+    channels: { whatsapp: boolean, push: boolean },
+    weekDays: number[],
+    hour: string,
+    timezone: string
+}
+
+export type RoutineScreenType = 'verbRegular' | 'verbIrregular' | 'verbsSpeaking' | 'lessonReading' | 'lessonSpeaking' | 'quiz'
+
+export type RoutineScreen = {
+    type: RoutineScreenType,
+    verb?: string,
+    lessonId?: string,
+    lessonTitle?: string,
+    themeId?: string,
+    theme?: string
+}
+
+export type RoutineVerb = {
+    infinitive: string,
+    translation: string,
+    irregular: boolean,
+    examples: { italian: string, portuguese: string }[]
+}
+
+export type RoutinePlan = {
+    date: string,
+    verbs: RoutineVerb[],
+    screens: RoutineScreen[],
+    index: number,
+    startedAt: string,
+    completedAt?: string
 }
 
 export type PushSubscriptionData = {

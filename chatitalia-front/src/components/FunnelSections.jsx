@@ -1,8 +1,7 @@
 import { COMPANY } from '../data/company'
-import { AUDIENCE, CORRECTION_EXAMPLE, FAQ, HOW_IT_WORKS, WHATSAPP_POINTS } from '../data/funnel'
+import { AUDIENCE, CORRECTION_EXAMPLE, FAQ, HOW_IT_WORKS, ROUTINE_STEPS, WHATSAPP_POINTS } from '../data/funnel'
 import { PREMIUM_PRICE, TRIAL_DAYS } from '../data/plans'
 import WhatsAppIcon from './WhatsAppIcon'
-import { WhatsAppSampleChat } from './WhatsAppShowcase'
 
 export function CorrectionDemo() {
   return (
@@ -22,6 +21,76 @@ export function CorrectionDemo() {
         <small>{CORRECTION_EXAMPLE.why}</small>
       </div>
     </figure>
+  )
+}
+
+const WEEK = [
+  { day: 'S', done: true },
+  { day: 'T', done: true },
+  { day: 'Q', done: true },
+  { day: 'Q', done: true },
+  { day: 'S', done: true },
+  { day: 'S', done: false },
+  { day: 'D', done: false },
+]
+
+export function RoutineShowcase({ children }) {
+  return (
+    <section className="fn-section fn-routine" id="rotina">
+      <span className="fn-routine-tag">Nosso jeito de estudar</span>
+      <h2>Um pouco de italiano todo dia, do seu jeito</h2>
+      <p className="fn-routine-lead">
+        Você monta a sua rotina uma vez. Todo dia, no seu horário, o Don te avisa e você segue as etapas, uma depois
+        da outra.
+      </p>
+      <div className="fn-routine-grid">
+        <ol className="fn-routine-steps">
+          {ROUTINE_STEPS.map((step, index) => (
+            <li key={step.title}>
+              <span className="fn-routine-icon" aria-hidden="true">{step.icon}</span>
+              <div>
+                <small>Etapa {index + 1}</small>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <figure className="fn-routine-preview" aria-label="Exemplo do placar e do player da rotina">
+          <div className="fn-routine-score">
+            <div>
+              <strong>🔥 5 dias</strong>
+              <span>de sequência</span>
+            </div>
+            <ul className="fn-routine-week">
+              {WEEK.map((item, index) => (
+                <li key={index} className={item.done ? 'is-done' : ''}>
+                  <span>{item.day}</span>
+                  <b aria-hidden="true">{item.done ? '✓' : ''}</b>
+                </li>
+              ))}
+            </ul>
+            <p className="fn-routine-medals">
+              <span>🥉 3 dias</span>
+              <span className="is-locked">🥈 7 dias</span>
+              <span className="is-locked">🥇 30 dias</span>
+            </p>
+          </div>
+          <div className="fn-routine-player" aria-hidden="true">
+            <div className="fn-routine-player-info">
+              <small>Escrita com o verbo</small>
+              <strong lang="it">andare</strong>
+              <span className="fn-routine-player-bar">
+                <i />
+              </span>
+            </div>
+            <span className="fn-routine-player-next">Concluir</span>
+          </div>
+        </figure>
+      </div>
+      <p className="fn-routine-close">Constância é o que faz você aprender. A rotina cuida disso por você.</p>
+      {children}
+    </section>
   )
 }
 
@@ -88,9 +157,9 @@ export function WhatsAppSection({ children }) {
         <div>
           <span className="fn-whatsapp-tag">
             <WhatsAppIcon />
-            Também no WhatsApp
+            Aviso da rotina
           </span>
-          <h2>Seu italiano do dia chega no WhatsApp</h2>
+          <h2>O Don te avisa na hora da sua rotina</h2>
           <ul className="fn-whatsapp-points">
             {WHATSAPP_POINTS.map((point) => (
               <li key={point.title}>
@@ -104,7 +173,20 @@ export function WhatsAppSection({ children }) {
             No plano Premium: {TRIAL_DAYS} dias grátis, depois {PREMIUM_PRICE} por mês.
           </p>
         </div>
-        <WhatsAppSampleChat name={COMPANY.product} image="/favicon-96.webp" />
+        <div className="wa-chat" aria-label={`Exemplo de aviso de ${COMPANY.product}`}>
+          <div className="wa-chat-header">
+            <img src="/favicon-96.webp" alt="" aria-hidden="true" />
+            <div>
+              <strong>{COMPANY.product}</strong>
+              <small>online</small>
+            </div>
+          </div>
+          <div className="wa-chat-body">
+            <p className="wa-bubble wa-bubble-in">Hora da sua rotina com o Don! 🇮🇹</p>
+            <p className="wa-bubble wa-bubble-in">donitaliano.yourlesson.online/rotina</p>
+            <p className="wa-bubble wa-bubble-out">Bora! 💪</p>
+          </div>
+        </div>
       </div>
     </section>
   )

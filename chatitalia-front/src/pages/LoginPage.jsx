@@ -2,7 +2,7 @@ import { SignIn } from '@clerk/react'
 import { useSearchParams } from 'react-router-dom'
 import { COMPANY } from '../data/company'
 
-const AFTER_LOGIN = '/lesson-time'
+const AFTER_LOGIN = '/rotina'
 
 function LoginPage() {
   // `?redirect=/plans`: pra onde ir depois de entrar. Só caminhos internos

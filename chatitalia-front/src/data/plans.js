@@ -11,11 +11,11 @@ export const FREE_FEATURES = [
 ]
 
 export const PAID_FEATURES = [
+  'Rotina diária de estudos com o Don',
+  'Você escolhe as etapas, a ordem, os dias e o horário',
+  'Aviso da rotina no WhatsApp ou no celular',
+  'Sequência e medalhas para manter a constância',
   'Todas as lições de todos os níveis',
   'Conversa livre com o Don Italiano no site',
-  'Verbo do dia no WhatsApp: cartão com a conjugação, exemplos e áudio',
-  'Pergunta do dia no WhatsApp sobre os temas das suas lições',
-  'Converse pelo WhatsApp, por texto ou áudio, e receba as correções',
-  'Você escolhe os dias, o horário e o fuso dos envios',
   'Lista de verbos com a conjugação completa no site',
 ]

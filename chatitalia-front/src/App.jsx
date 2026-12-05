@@ -5,6 +5,7 @@ import './App.css'
 import LandingPage from './pages/LandingPage'
 import DonItaliano from './components/DonItaliano'
 import PushInvite from './components/PushInvite'
+import RoutinePlayer from './components/RoutinePlayer'
 import LoadingSpinner from './components/LoadingSpinner'
 import Navbar from './components/Navbar'
 import CookieConsent from './components/CookieConsent'
@@ -20,7 +21,7 @@ const VerbsPage = lazy(() => import('./pages/VerbsPage'))
 const VerbCardPage = lazy(() => import('./pages/VerbCardPage'))
 const PlansPage = lazy(() => import('./pages/PlansPage'))
 const EnablePremiumPage = lazy(() => import('./pages/EnablePremiumPage'))
-const WhatsAppPage = lazy(() => import('./pages/WhatsAppPage'))
+const RoutinePage = lazy(() => import('./pages/RoutinePage'))
 const CancelSubscriptionPage = lazy(() => import('./pages/CancelSubscriptionPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const SignUpPage = lazy(() => import('./pages/SignUpPage'))
@@ -87,7 +88,8 @@ function AppRoutes() {
               <Route path="/verbs" element={<VerbsPage />} />
               <Route path="/plans" element={<PlansPage />} />
               <Route path="/enable-premium" element={<EnablePremiumPage />} />
-              <Route path="/whatsapp" element={<WhatsAppPage />} />
+              <Route path="/rotina" element={<RoutinePage />} />
+              <Route path="/whatsapp" element={<Navigate to="/rotina?aba=configuracao" replace />} />
               <Route path="/cancel-subscription" element={<CancelSubscriptionPage />} />
             </Route>
           </Routes>
@@ -152,6 +154,11 @@ function AppContent() {
           </div>
         )}
         <AppRoutes />
+        {isSignedIn && !isLanding && (
+          <div className="clarity-masked" data-clarity-mask="True">
+            <RoutinePlayer />
+          </div>
+        )}
         <CookieConsent />
       </PushInvite>
     </DonItaliano>
