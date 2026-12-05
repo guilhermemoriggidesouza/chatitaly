@@ -27,6 +27,8 @@ router.get('/', requireAuth(), async (req: Request, res: Response) => {
       translation: verb.translation,
       auxiliary: verb.auxiliary,
       isc: Boolean(verb.isc),
+      irregular: Boolean(verb.irregular),
+      ...(verb.irregular ? { forms: verb.forms } : {}),
     }));
 
   res.json({ verbs: ordered });
@@ -50,6 +52,8 @@ router.get('/:infinitive', async (req: Request, res: Response) => {
     translation: verb.translation,
     auxiliary: verb.auxiliary,
     isc: Boolean(verb.isc),
+    irregular: Boolean(verb.irregular),
+    ...(verb.irregular ? { forms: verb.forms } : {}),
   });
 });
 

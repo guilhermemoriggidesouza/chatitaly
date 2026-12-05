@@ -91,7 +91,11 @@ export async function pickNextVerb(readVerbs: string[] = []): Promise<{ verb: an
   );
   if (!verbs.length) return null;
 
-  const unread = verbs.find((verb) => !readVerbs.includes(verb.infinitive));
+  const lastRead = verbs.find((verb) => verb.infinitive === readVerbs[readVerbs.length - 1]);
+  const wantIrregular = lastRead ? !lastRead.irregular : false;
+  const unreadVerbs = verbs.filter((verb) => !readVerbs.includes(verb.infinitive));
+  const unread =
+    unreadVerbs.find((verb) => Boolean(verb.irregular) === wantIrregular) ?? unreadVerbs[0];
   if (unread) return { verb: unread, readVerbs: [...readVerbs, unread.infinitive] };
 
   // Já leu todos: nova volta, a partir do mais usado.

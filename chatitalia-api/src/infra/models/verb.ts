@@ -16,5 +16,20 @@ export type Verb = {
     createdAt: string,
     // Frases de exemplo enviadas com o verbo do dia no WhatsApp, uma por tempo
     // do cartão. Geradas na primeira vez que o verbo sai e reaproveitadas.
-    examples?: Record<string, { italian: string, portuguese: string }>
+    examples?: Record<string, { italian: string, portuguese: string }>,
+    irregular?: boolean,
+    forms?: IrregularForms
+}
+
+export type IrregularForms = {
+    presente: string[],
+    imperfetto: string[],
+    passatoRemoto: string[],
+    futuro: string[],
+    condizionale: string[],
+    congiuntivoPresente: string[],
+    congiuntivoImperfetto: string[],
+    imperativo: (string | null)[],
+    participio: string,
+    gerundio: string
 }

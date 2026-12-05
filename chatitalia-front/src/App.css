@@ -3270,6 +3270,41 @@ img {
 }
 
 /* Abas dos modos: rolam na horizontal no celular, sem quebrar a página. */
+.verbs-categories {
+  display: flex;
+  gap: 8px;
+}
+
+.verbs-category {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 93, 93, 0.35);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.verbs-category:hover {
+  background: var(--surface-soft);
+}
+
+.verbs-category.is-active {
+  border-color: var(--red-vivid);
+  background: var(--red-vivid);
+  color: #fff;
+}
+
+.verbs-category:focus-visible {
+  outline: 2px solid var(--red-vivid);
+  outline-offset: 2px;
+}
+
 .verbs-moods {
   display: flex;
   gap: 8px;

@@ -99,7 +99,105 @@ export function analyzeVerb(infinitive) {
   return { stem: word.slice(0, -3), group }
 }
 
+function conjugateIrregular(verb) {
+  const forms = verb.forms
+  const infinitive = String(verb.infinitive).toLowerCase()
+  const auxiliary = AUXILIARIES[verb.auxiliary] ? verb.auxiliary : 'avere'
+  const withEssere = auxiliary === 'essere'
+  const participle = (plural) => {
+    if (!withEssere) return forms.participio
+    const base = forms.participio.slice(0, -1)
+    return plural ? `${base}i/e` : `${base}o/a`
+  }
+  const rows = (pronouns, list) => pronouns.map((pronoun, index) => ({ pronoun, parts: list[index] }))
+  const simple = (list, pronouns = PRONOUNS) =>
+    rows(pronouns, list.map((form) => (form ? [strong(form)] : [plain('—')])))
+  const compound = (auxTense, pronouns = PRONOUNS) =>
+    rows(
+      pronouns,
+      AUXILIARIES[auxiliary][auxTense].map((aux, index) => [strong(aux), plain(' '), strong(participle(index >= 3))])
+    )
+  const che = PRONOUNS.map((pronoun) => `che ${pronoun}`)
+
+  return {
+    irregular: true,
+    stem: infinitive.slice(0, -3),
+    group: 'irregular',
+    auxiliary,
+    moods: [
+      {
+        id: 'indicativo',
+        label: 'Indicativo',
+        tenses: [
+          { id: 'presente', label: 'Presente', original: 'Presente', rows: simple(forms.presente) },
+          { id: 'passato-prossimo', label: 'Pretérito perfeito', original: 'Passato prossimo', rows: compound('presente') },
+          { id: 'imperfetto', label: 'Pretérito imperfeito', original: 'Imperfetto', rows: simple(forms.imperfetto) },
+          { id: 'trapassato-prossimo', label: 'Mais-que-perfeito', original: 'Trapassato prossimo', rows: compound('imperfetto') },
+          { id: 'passato-remoto', label: 'Passado remoto', original: 'Passato remoto', rows: simple(forms.passatoRemoto) },
+          { id: 'trapassato-remoto', label: 'Mais-que-perfeito remoto', original: 'Trapassato remoto', rows: compound('passatoRemoto') },
+          { id: 'futuro-semplice', label: 'Futuro simples', original: 'Futuro semplice', rows: simple(forms.futuro) },
+          { id: 'futuro-anteriore', label: 'Futuro composto', original: 'Futuro anteriore', rows: compound('futuro') },
+        ],
+      },
+      {
+        id: 'congiuntivo',
+        label: 'Subjuntivo',
+        tenses: [
+          { id: 'presente', label: 'Presente', original: 'Presente', rows: simple(forms.congiuntivoPresente, che) },
+          { id: 'passato', label: 'Pretérito perfeito', original: 'Passato', rows: compound('congiuntivoPresente', che) },
+          { id: 'imperfetto', label: 'Pretérito imperfeito', original: 'Imperfetto', rows: simple(forms.congiuntivoImperfetto, che) },
+          { id: 'trapassato', label: 'Mais-que-perfeito', original: 'Trapassato', rows: compound('congiuntivoImperfetto', che) },
+        ],
+      },
+      {
+        id: 'condizionale',
+        label: 'Condicional',
+        tenses: [
+          { id: 'presente', label: 'Presente', original: 'Presente', rows: simple(forms.condizionale) },
+          { id: 'passato', label: 'Passado', original: 'Passato', rows: compound('condizionale') },
+        ],
+      },
+      {
+        id: 'imperativo',
+        label: 'Imperativo',
+        tenses: [{ id: 'presente', label: 'Presente', original: 'Presente', rows: simple(forms.imperativo) }],
+      },
+      {
+        id: 'forme-nominali',
+        label: 'Infinitivo, particípio, gerúndio',
+        tenses: [
+          {
+            id: 'infinito',
+            label: 'Infinitivo',
+            original: 'Infinito',
+            rows: rows(['presente', 'passado'], [
+              [strong(infinitive)],
+              [strong(auxiliary), plain(' '), strong(participle(false))],
+            ]),
+          },
+          {
+            id: 'participio',
+            label: 'Particípio',
+            original: 'Participio',
+            rows: rows(['presente', 'passado'], [[plain('—')], [strong(participle(false))]]),
+          },
+          {
+            id: 'gerundio',
+            label: 'Gerúndio',
+            original: 'Gerundio',
+            rows: rows(['presente', 'passado'], [
+              [strong(forms.gerundio)],
+              [strong(AUXILIARIES[auxiliary].gerundio), plain(' '), strong(participle(false))],
+            ]),
+          },
+        ],
+      },
+    ],
+  }
+}
+
 export function conjugate(verb) {
+  if (verb?.irregular && verb.forms) return conjugateIrregular(verb)
   const analysis = analyzeVerb(verb?.infinitive)
   if (!analysis) return null
 

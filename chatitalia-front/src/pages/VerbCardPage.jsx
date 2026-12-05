@@ -123,7 +123,11 @@ export default function VerbCardPage() {
         <header className="verb-card-header">
           <div>
             <h1>
-              <VerbForm parts={[{ text: conjugation.stem }, { text: verb.infinitive.slice(-3), highlight: true }]} />
+              {conjugation.irregular ? (
+                <VerbForm parts={[{ text: verb.infinitive, highlight: true }]} />
+              ) : (
+                <VerbForm parts={[{ text: conjugation.stem }, { text: verb.infinitive.slice(-3), highlight: true }]} />
+              )}
             </h1>
             <p>{verb.translation}</p>
           </div>
@@ -167,7 +171,11 @@ export default function VerbCardPage() {
         </div>
 
         <p className="verb-card-legend">
-          O radical não muda. O que está em <strong>destaque</strong> é a conjugação.
+          {conjugation.irregular ? (
+            <>Verbo irregular: em <strong>destaque</strong>, cada forma conjugada.</>
+          ) : (
+            <>O radical não muda. O que está em <strong>destaque</strong> é a conjugação.</>
+          )}
         </p>
       </article>
     </main>

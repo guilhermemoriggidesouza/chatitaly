@@ -13,6 +13,11 @@ const GROUP_LABELS = {
   isc: '-ire (-isc-)',
 }
 
+const CATEGORIES = [
+  { id: 'regular', label: 'Regulares' },
+  { id: 'irregular', label: 'Irregulares' },
+]
+
 // Busca sem diferenciar maiúsculas nem acentos ("e" acha "è").
 const normalize = (text) =>
   String(text ?? '')
@@ -39,6 +44,7 @@ export default function VerbsPage() {
   const [locked, setLocked] = useState(false)
   const [query, setQuery] = useState('')
   const [moodId, setMoodId] = useState('indicativo')
+  const [category, setCategory] = useState(null)
   const [guideOpen, setGuideOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const listRef = useRef(null)
@@ -66,27 +72,43 @@ export default function VerbsPage() {
     }
   }, [])
 
-  const filteredVerbs = useMemo(() => {
-    const term = normalize(query)
-    if (!term) return verbs
-    return verbs.filter(
-      (verb) => normalize(verb.infinitive).includes(term) || normalize(verb.translation).includes(term)
-    )
-  }, [verbs, query])
-
-  // O verbo selecionado vem da URL (/verbs?verb=parlare), então o link de um
-  // verbo pode ser compartilhado. Sem o parâmetro (ou se ele não existir na
-  // lista), abre no primeiro.
   const requestedVerb = normalize(searchParams.get('verb'))
   const verbFromUrl = requestedVerb
     ? verbs.find((verb) => normalize(verb.infinitive) === requestedVerb) ?? null
     : null
-  const selectedVerb = verbFromUrl ?? verbs[0] ?? null
+  const activeCategory = category ?? (verbFromUrl?.irregular ? 'irregular' : 'regular')
+
+  const categoryVerbs = useMemo(
+    () => verbs.filter((verb) => Boolean(verb.irregular) === (activeCategory === 'irregular')),
+    [verbs, activeCategory]
+  )
+
+  const filteredVerbs = useMemo(() => {
+    const term = normalize(query)
+    if (!term) return categoryVerbs
+    return categoryVerbs.filter(
+      (verb) => normalize(verb.infinitive).includes(term) || normalize(verb.translation).includes(term)
+    )
+  }, [categoryVerbs, query])
+
+  // O verbo selecionado vem da URL (/verbs?verb=parlare), então o link de um
+  // verbo pode ser compartilhado. Sem o parâmetro (ou se ele não existir na
+  // lista), abre no primeiro.
+  const urlVerbInCategory = verbFromUrl && Boolean(verbFromUrl.irregular) === (activeCategory === 'irregular')
+  const selectedVerb = (urlVerbInCategory ? verbFromUrl : null) ?? categoryVerbs[0] ?? null
   const selectedId = selectedVerb?.verbId ?? null
   const unknownVerb = requestedVerb && verbs.length > 0 && !verbFromUrl ? searchParams.get('verb') : null
 
   // `replace` pra trocar de verbo não encher o histórico do navegador.
   const selectVerb = (verb) => setSearchParams({ verb: verb.infinitive }, { replace: true })
+
+  const changeCategory = (id) => {
+    if (id === activeCategory) return
+    setCategory(id)
+    setQuery('')
+    const first = verbs.find((verb) => Boolean(verb.irregular) === (id === 'irregular'))
+    if (first) selectVerb(first)
+  }
 
   // Deixa o verbo selecionado visível na lista (ex.: veio pela URL e está lá
   // embaixo). Rola só a caixa da lista, não a página.
@@ -117,9 +139,23 @@ export default function VerbsPage() {
     <main className="verbs-page">
       <section className="verbs-picker" aria-label="Escolha um verbo">
         <header className="verbs-picker-header">
-          <span className="lesson-badge">Verbos regulares</span>
+          <span className="lesson-badge">{activeCategory === 'irregular' ? 'Verbos irregulares' : 'Verbos regulares'}</span>
           <h1>Conjugação</h1>
         </header>
+
+        <div className="verbs-categories" role="group" aria-label="Tipo de verbo">
+          {CATEGORIES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`verbs-category ${item.id === activeCategory ? 'is-active' : ''}`}
+              aria-pressed={item.id === activeCategory}
+              onClick={() => changeCategory(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
 
         <input
           type="search"
@@ -131,8 +167,8 @@ export default function VerbsPage() {
         />
 
         {error && <p className="verbs-message is-error">{error}</p>}
-        {!error && verbs.length === 0 && <p className="verbs-message">Nenhum verbo cadastrado ainda.</p>}
-        {!error && verbs.length > 0 && filteredVerbs.length === 0 && (
+        {!error && categoryVerbs.length === 0 && <p className="verbs-message">Nenhum verbo cadastrado ainda.</p>}
+        {!error && categoryVerbs.length > 0 && filteredVerbs.length === 0 && (
           <p className="verbs-message">Nenhum verbo encontrado para “{query}”.</p>
         )}
 
@@ -163,16 +199,34 @@ export default function VerbsPage() {
         <section className="verbs-detail" aria-live="polite">
           <header className="verbs-detail-header">
             <h2>
-              <VerbForm parts={[{ text: conjugation.stem }, { text: selectedVerb.infinitive.slice(-3), highlight: true }]} />
+              {conjugation.irregular ? (
+                <VerbForm parts={[{ text: selectedVerb.infinitive, highlight: true }]} />
+              ) : (
+                <VerbForm parts={[{ text: conjugation.stem }, { text: selectedVerb.infinitive.slice(-3), highlight: true }]} />
+              )}
             </h2>
             <p className="verbs-detail-translation">{selectedVerb.translation}</p>
             <ul className="verbs-tags">
-              <li>Grupo {GROUP_LABELS[conjugation.group]}</li>
-              <li>Auxiliar {conjugation.auxiliary}</li>
-              <li>Radical {conjugation.stem}-</li>
+              {conjugation.irregular ? (
+                <>
+                  <li>Irregular</li>
+                  <li>Auxiliar {conjugation.auxiliary}</li>
+                  <li>Particípio {selectedVerb.forms.participio}</li>
+                </>
+              ) : (
+                <>
+                  <li>Grupo {GROUP_LABELS[conjugation.group]}</li>
+                  <li>Auxiliar {conjugation.auxiliary}</li>
+                  <li>Radical {conjugation.stem}-</li>
+                </>
+              )}
             </ul>
             <p className="verbs-legend">
-              O radical não muda. O que está em <strong>destaque</strong> é a conjugação.
+              {conjugation.irregular ? (
+                <>Verbo irregular: as formas não seguem a regra, vale decorar. Em <strong>destaque</strong>, cada forma conjugada.</>
+              ) : (
+                <>O radical não muda. O que está em <strong>destaque</strong> é a conjugação.</>
+              )}
             </p>
             <div className="verbs-actions">
             <button type="button" className="verbs-help" onClick={() => setGuideOpen(true)}>
