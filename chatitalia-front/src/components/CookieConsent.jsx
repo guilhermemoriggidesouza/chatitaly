@@ -62,7 +62,7 @@ function CookieConsent() {
   return (
     <div className="cookie-consent" role="region" aria-label="Aviso de cookies">
       <p>
-        Usamos cookies para entender como o site é usado, melhorar a sua experiência e medir os nossos anúncios.{' '}
+        Usamos cookies.{' '}
         <Link to="/privacidade">Saiba mais</Link>
       </p>
       <div className="cookie-consent-actions">

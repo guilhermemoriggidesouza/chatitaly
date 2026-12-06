@@ -4,7 +4,7 @@ import { useAuth } from '@clerk/react'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { enablePremium, getUser } from '../infra/httpClient'
 import { PREMIUM_PRICE_VALUE } from '../data/plans'
-import { trackEvent } from '../services/analytics'
+import { trackEvent, trackStep } from '../services/analytics'
 import { useUserStore } from '../stores/userStore'
 
 // WhatsApp de contato pra dúvidas (só dígitos, com DDI).
@@ -37,6 +37,7 @@ export default function EnablePremiumPage() {
         // na ativação, não quando a página é recarregada.
         if (!result?.alreadyActive) {
           trackEvent('StartTrial', { value: PREMIUM_PRICE_VALUE, currency: 'BRL', predicted_ltv: PREMIUM_PRICE_VALUE })
+          trackStep('premium_enabled')
         }
         // Atualiza o usuário da sessão: libera os recursos premium na hora.
         const user = await getUser(userId)

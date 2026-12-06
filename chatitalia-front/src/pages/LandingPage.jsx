@@ -6,6 +6,7 @@ import PlanFeatureList from '../components/PlanFeatureList'
 import SiteFooter from '../components/SiteFooter'
 import { COMPANY } from '../data/company'
 import { FREE_FEATURES, PAID_FEATURES, PREMIUM_PRICE, TRIAL_DAYS } from '../data/plans'
+import { trackStep } from '../services/analytics'
 
 function isOwnControl(event) {
   return Boolean(event.target.closest('a, button'))
@@ -17,6 +18,10 @@ function LandingPage() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    trackStep('landing_view')
+  }, [])
+
+  useEffect(() => {
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth' })
   }, [location.hash])
 
@@ -24,6 +29,8 @@ function LandingPage() {
     ? { to: '/rotina', label: 'Ir para a rotina' }
     : { to: '/sign-up', label: 'Montar minha rotina' }
   const subscribeTo = isSignedIn ? '/plans' : '/sign-up?redirect=/plans'
+  const trialLabel = `Testar ${TRIAL_DAYS} dias grátis`
+  const trackTrialClick = () => trackStep('trial_cta_click')
 
   return (
     <div className="lp fn">
@@ -55,10 +62,10 @@ function LandingPage() {
             </h1>
             <p className="fn-lead">{COMPANY.pitch}</p>
             <div className="fn-ctas">
-              <Link to={primaryCta.to} className="lp-btn lp-btn-primary">{primaryCta.label}</Link>
+              <Link to={subscribeTo} className="lp-btn lp-btn-primary" onClick={trackTrialClick}>{trialLabel}</Link>
               <a href="#rotina" className="lp-btn lp-btn-ghost">Ver como é a rotina</a>
             </div>
-            <p className="fn-note">Primeira lição de cada nível grátis, sem cartão.</p>
+            <p className="fn-note">Os primeiros {TRIAL_DAYS} dias são grátis. Depois, {PREMIUM_PRICE}/mês.</p>
           </div>
           <CorrectionDemo />
         </section>
@@ -113,6 +120,10 @@ function LandingPage() {
       </main>
 
       <SiteFooter />
+
+      <div className="fn-sticky-cta">
+        <Link to={subscribeTo} className="lp-btn lp-btn-primary" onClick={trackTrialClick}>{trialLabel}</Link>
+      </div>
     </div>
   )
 }

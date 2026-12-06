@@ -1,8 +1,11 @@
+import { useEffect } from 'react'
 import { SignUp } from '@clerk/react'
 import { useSearchParams } from 'react-router-dom'
 import { COMPANY } from '../data/company'
+import { trackStep } from '../services/analytics'
 
 const AFTER_SIGNUP = '/rotina'
+const CLERK_APPEARANCE = { layout: { socialButtonsPlacement: 'bottom' } }
 
 function SignUpPage() {
   // `?redirect=/plans`: pra onde ir depois de entrar. Só caminhos internos
@@ -11,6 +14,11 @@ function SignUpPage() {
   const [searchParams] = useSearchParams()
   const redirect = searchParams.get('redirect')
   const redirectUrl = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : undefined
+
+  useEffect(() => {
+    trackStep('signup_view')
+  }, [])
+
   return (
     <main className="auth-page">
       <div className="auth-page-brand">
@@ -22,6 +30,7 @@ function SignUpPage() {
         path="/sign-up"
         signInUrl={redirectUrl ? `/sign-in?redirect=${redirectUrl}` : '/sign-in'}
         forceRedirectUrl={redirectUrl || AFTER_SIGNUP}
+        appearance={CLERK_APPEARANCE}
       />
     </main>
   )

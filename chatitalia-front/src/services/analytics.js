@@ -51,6 +51,14 @@ export function trackEvent(name, params) {
   }
 }
 
+export function trackStep(name) {
+  try {
+    window.clarity?.('event', name)
+  } catch {
+    /* ignora */
+  }
+}
+
 // Erro de tela (ErrorBoundary): vai para o console e vira evento no Clarity,
 // para achar a gravação da sessão que quebrou.
 export function reportError(error, where) {
