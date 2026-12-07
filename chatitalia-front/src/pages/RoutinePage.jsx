@@ -11,6 +11,7 @@ import { currentPlayableIndex, playableIndexes, ROUTINE_MEDALS, routineInProgres
 
 const WEEK_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 const SETTINGS_TAB = 'configuracao'
+const STATUS_RETRIES = 2
 
 function RoutineBoard() {
   const today = useRoutineStore((state) => state.today)
@@ -139,14 +140,21 @@ export default function RoutinePage() {
   const lock = useCallback(() => setLocked(true), [])
 
   useEffect(() => {
+    if (tab === SETTINGS_TAB) return undefined
     let cancelled = false
-    getRoutineStatus()
+    const load = (attempt) =>
+      getRoutineStatus().catch((loadError) => {
+        if (cancelled || loadError.code === 'premium_required' || attempt >= STATUS_RETRIES) throw loadError
+        return new Promise((resolve) => setTimeout(resolve, 1500)).then(() => load(attempt + 1))
+      })
+    load(0)
       .then((data) => {
         if (!cancelled) useRoutineStore.getState().setStatus(data)
       })
       .catch((loadError) => {
         if (cancelled) return
         if (loadError.code === 'premium_required') setLocked(true)
+        else if (loadError instanceof TypeError) setError('Sem conexão com o servidor. Confira a internet e tente de novo.')
         else setError(loadError.message)
       })
       .finally(() => {
@@ -155,9 +163,13 @@ export default function RoutinePage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [tab])
 
   const selectTab = (next) => {
+    if (next !== SETTINGS_TAB && tab === SETTINGS_TAB) {
+      setLoading(true)
+      setError('')
+    }
     setSearchParams(next === SETTINGS_TAB ? { aba: SETTINGS_TAB } : {}, { replace: true })
   }
 
