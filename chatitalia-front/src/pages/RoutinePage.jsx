@@ -154,7 +154,7 @@ export default function RoutinePage() {
       .catch((loadError) => {
         if (cancelled) return
         if (loadError.code === 'premium_required') setLocked(true)
-        else if (loadError instanceof TypeError) setError('Sem conexão com o servidor. Confira a internet e tente de novo.')
+        else if (loadError instanceof TypeError) setError('Não foi possível carregar a sua rotina. Tente de novo em instantes.')
         else setError(loadError.message)
       })
       .finally(() => {
