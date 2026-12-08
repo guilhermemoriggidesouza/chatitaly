@@ -5,6 +5,7 @@ import cors from 'cors';
 import { clerkMiddleware } from '@clerk/express';
 import logger from './logger';
 import { notFoundHandler, errorHandler, installProcessGuards } from './middleware/error';
+import { expirePremium } from './middleware/premium-expiry';
 import uploadRoutes from './routes/upload';
 import pdfRoutes from './routes/pdf';
 import userRoutes from './routes/user';
@@ -47,6 +48,7 @@ app.get('/health', (_req: Request, res: Response) => {
 // Lê a sessão Clerk (cookie/Bearer) e anexa `req.auth`. Não bloqueia nada
 // sozinho — o bloqueio é feito por `requireAuth()` nas rotas protegidas.
 app.use(clerkMiddleware());
+app.use(expirePremium());
 
 app.use('/upload', uploadRoutes);
 app.use('/pdf', pdfRoutes);

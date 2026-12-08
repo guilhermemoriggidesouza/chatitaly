@@ -39,22 +39,15 @@ export type User = {
     level: string,
     lessons: Lesson[],
     whatsConfig?: WhatsConfig | null,
-    // Dia local (YYYY-MM-DD) do último envio agendado de cada tipo. Fica fora
-    // do whatsConfig pra não ser apagado quando o aluno salva a configuração.
     whatsLastSent?: Partial<Record<WhatsSchedule['type'], string>>,
-    // Verbos do dia que o aluno já recebeu (infinitivos). O próximo envio é o
-    // primeiro da ordem dos verbos que ainda não está aqui; quando ele já
-    // recebeu todos, a lista recomeça.
     whatsReadVerbs?: string[],
     premium?: boolean,
     tutorialSeenAt?: string,
-    // Último teste de envio pedido na tela Configurar WhatsApp (ISO). Limita
-    // a um teste por minuto.
     whatsTestAt?: string,
     premiumEnabledAt?: string,
-    // Pedido de cancelamento feito pelo aluno (página Cancelar assinatura).
-    // O premium continua até o admin cancelar a cobrança no Mercado Pago e
-    // tirar o `premium` do usuário.
+    premiumExpiresAt?: string,
+    premiumExpiredAt?: string,
+    premiumGrantedBy?: string,
     premiumCancelRequest?: { reason: string, comment?: string, at: string }
     lastActiveAt?: string,
     pushSubscriptions?: PushSubscriptionData[],

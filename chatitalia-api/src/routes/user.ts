@@ -12,6 +12,7 @@ import logger from '../logger';
 import { addAdminNotification } from '../queue/queues/whatsapp';
 import { levelsForBook } from '../data/book-levels'
 import { markActive } from '../services/push';
+import { giftPremiumFields, GIFT_GRANTED_BY, sendGiftEmail } from '../services/premium-gift';
 
 const router = express.Router();
 
@@ -86,9 +87,6 @@ router.post('/create', async (req: Request, res: Response) => {
 
     const lessons = bookId ? await mongoDb.find<Lesson[]>('lessons', { bookId }) : []
 
-    // Celular informado no cadastro do Clerk: já fica salvo como o WhatsApp
-    // do aluno. Sem premium ninguém fala com ele; ao assinar, a ativação
-    // aproveita o número e liga os envios padrão.
     const clerkPhone = (data.phone_numbers ?? []).find((item: any) => item.id === data.primary_phone_number_id)
         ?? data.phone_numbers?.[0]
     const phone = normalizePhone(clerkPhone?.phone_number)
@@ -103,9 +101,15 @@ router.post('/create', async (req: Request, res: Response) => {
         ...(email ? { email } : {}),
         bookId: bookId,
         lessons: lessons.map(lesson => ({ name: lesson.title, lessonId: lesson.lessonId, themeIds: [] } as lessonUser)),
-        ...(whatsConfig ? { whatsConfig } : {}),
+        ...giftPremiumFields(whatsConfig),
     })
     res.status(201).send({ success: true })
+
+    if (email) {
+        sendGiftEmail(email, `${data.first_name ?? ''}`.trim()).catch((error: any) => {
+            logger.error({ userId: data.id, error: error.message }, 'Presente premium: falha ao enviar o e-mail do presente')
+        })
+    }
 
 })
 // Lições do usuário autenticado (com o progresso dele). O markdown de cada
@@ -307,8 +311,11 @@ router.post('/:userId/premium', requireAuth(), requireSelf('userId', 'params'), 
     // admin. Recarregar a página (ou chamada duplicada) não manda de novo.
     const result = await mongoDb.updateOne(
         'users',
-        { userId, premium: { $ne: true } },
-        { $set: { premium: true, premiumEnabledAt: new Date().toISOString(), ...(whatsConfig ? { whatsConfig } : {}) } },
+        { userId, $or: [{ premium: { $ne: true } }, { premiumGrantedBy: GIFT_GRANTED_BY }] },
+        {
+            $set: { premium: true, premiumEnabledAt: new Date().toISOString(), ...(whatsConfig ? { whatsConfig } : {}) },
+            $unset: { premiumExpiresAt: '', premiumGrantedBy: '' },
+        },
     )
     if (result.modifiedCount === 0) {
         res.status(200).send({ premium: true, alreadyActive: true })

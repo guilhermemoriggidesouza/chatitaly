@@ -18,6 +18,8 @@
     "users:grant-premium:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/grant-premium-all.ts",
     "email:premium-gift": "ts-node --transpile-only src/scripts/email-premium-gift.ts",
     "email:premium-gift:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/email-premium-gift.ts",
+    "users:gift-premium": "ts-node --transpile-only src/scripts/gift-premium.ts",
+    "users:gift-premium:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/gift-premium.ts",
     "books:reset": "ts-node --transpile-only src/scripts/reset-books.ts",
     "books:reset:prod": "DOTENV_CONFIG_PATH=.env.prod ts-node --transpile-only src/scripts/reset-books.ts",
     "users:assign-book": "ts-node --transpile-only src/scripts/assign-book.ts",
