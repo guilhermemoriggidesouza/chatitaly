@@ -8,6 +8,7 @@ import { TTSService } from '../infra/tts';
 import { buildSpeechText } from '../prompts/language-mix';
 import { markActive } from '../services/push';
 import { buildVerbPracticeContext } from '../prompts/verb-practice';
+import { buildLessonPracticeContext } from '../prompts/lesson-practice';
 
 const router = express.Router();
 
@@ -18,7 +19,7 @@ router.post('/', requireAuth(), requireSelf('userId', 'body'), requireChatAccess
     const [user] = await mongoDb.find<any[]>('users', { userId });
     const level = user?.level || req.body.level || 'A1';
     const bookId = user?.bookId || req.body.bookId;
-    const verbPractice = buildVerbPracticeContext(req.body.verbPractice);
+    const practice = buildVerbPracticeContext(req.body.verbPractice) ?? buildLessonPracticeContext(req.body.lessonPractice);
 
     const chatState = {
       messages: req.body.history,
@@ -26,14 +27,13 @@ router.post('/', requireAuth(), requireSelf('userId', 'body'), requireChatAccess
       current: {
         userId,
         bookId,
-        lessonId: verbPractice ? undefined : req.body.lessonId,
-        lesson: verbPractice ? undefined : req.body.lesson,
-        themeId: verbPractice ? undefined : req.body.themeId,
-        theme: verbPractice ? verbPractice.theme : req.body.theme,
-        ...(verbPractice ? { verbPractice: verbPractice.content } : {}),
+        lessonId: practice ? undefined : req.body.lessonId,
+        lesson: practice ? undefined : req.body.lesson,
+        themeId: practice ? undefined : req.body.themeId,
+        theme: practice ? practice.theme : req.body.theme,
+        ...(practice ? { verbPractice: practice.content } : {}),
         level,
         studentName: user?.name,
-        // 'audio' quando a mensagem veio da gravação (transcrição); senão texto.
         inputMode: req.body.inputMode === 'audio' ? 'audio' as const : 'text' as const,
       }
     };

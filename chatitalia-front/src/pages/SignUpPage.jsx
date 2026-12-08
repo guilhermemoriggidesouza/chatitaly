@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { COMPANY } from '../data/company'
 import { trackStep } from '../services/analytics'
 
-const AFTER_SIGNUP = '/rotina'
+const AFTER_SIGNUP = '/onboarding'
 const CLERK_APPEARANCE = { layout: { socialButtonsPlacement: 'bottom' } }
 
 function SignUpPage() {
@@ -29,7 +29,7 @@ function SignUpPage() {
         routing="path"
         path="/sign-up"
         signInUrl={redirectUrl ? `/sign-in?redirect=${redirectUrl}` : '/sign-in'}
-        forceRedirectUrl={redirectUrl || AFTER_SIGNUP}
+        forceRedirectUrl={redirectUrl ? `${AFTER_SIGNUP}?depois=${encodeURIComponent(redirectUrl)}` : AFTER_SIGNUP}
         appearance={CLERK_APPEARANCE}
       />
     </main>

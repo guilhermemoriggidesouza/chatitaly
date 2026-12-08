@@ -5,6 +5,26 @@ const TOP = 88
 
 const STEPS = [
   {
+    title: 'Sua rotina diária',
+    body: (
+      <>
+        <p>
+          O jeito mais fácil de estudar é pela <strong>Rotina</strong>, no menu. Todo dia ela monta um treino curto
+          com as etapas na ordem: o verbo do dia, frases escritas com esse verbo, a leitura de uma lição e uma
+          conversa com o Don sobre ela.
+        </p>
+        <p>
+          Toque em <strong>“Iniciar rotina”</strong> e siga a barra no rodapé da tela. Ela leva você de uma etapa à
+          outra, inclusive para as lições e o Seu momento que você vai ver aqui.
+        </p>
+        <p>
+          Na aba <strong>Configuração</strong> você escolhe as etapas, os dias, o horário e se quer o aviso do Don no
+          WhatsApp ou no celular.
+        </p>
+      </>
+    ),
+  },
+  {
     target: '.lesson-level-buttons',
     title: 'Os níveis',
     body: <p>Escolha o seu nível aqui. Pode trocar quando quiser: o progresso de cada um fica salvo.</p>,
@@ -37,8 +57,8 @@ const STEPS = [
         <p>Aqui você grava a sua fala, confere o texto e envia. O Don corrige e continua a conversa.</p>
         <p className="tutorial-warning">
           <strong>Atenção:</strong> entrando direto pelo menu, é conversa livre (só no Premium). Você{' '}
-          <strong>não treina as lições e nada conta no progresso</strong>. Para contar, comece sempre por
-          “Conversar sobre a lição”.
+          <strong>não treina as lições e nada conta no progresso</strong>. Para contar, entre pela etapa de
+          conversa da Rotina ou por “Conversar sobre a lição”.
         </p>
       </>
     ),

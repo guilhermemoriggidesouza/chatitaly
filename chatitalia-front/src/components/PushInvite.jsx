@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useUserStore } from '../stores/userStore'
 import { enablePush, isIos, isPushSupported, isStandalone, pushPermission, syncPushSubscription } from '../services/push'
 
-const HIDDEN_ON = ['/plans', '/enable-premium', '/don-no-whatsapp']
+const HIDDEN_ON = ['/plans', '/enable-premium', '/don-no-whatsapp', '/onboarding']
 const DISMISSED_AT_KEY = 'push-invite-dismissed-at'
 const HIDE_FOR_MS = 7 * 24 * 60 * 60 * 1000
 

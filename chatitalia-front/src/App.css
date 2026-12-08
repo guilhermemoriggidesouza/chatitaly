@@ -6925,3 +6925,509 @@ body.has-routine-player .verb-card {
     font-size: 1.1rem;
   }
 }
+
+.onb-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 640px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+  color: var(--text);
+}
+
+.onb-page h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  outline: none;
+}
+
+.onb-centered {
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+}
+
+.onb-centered h1 {
+  text-align: center;
+}
+
+.onb-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.onb-don-hero {
+  width: min(52vw, 220px);
+  height: auto;
+}
+
+.onb-don-bubble {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px var(--shadow-black);
+  line-height: 1.5;
+}
+
+.onb-don-bubble p {
+  margin: 0;
+}
+
+.onb-don-bubble p + p,
+.onb-don-bubble ol + p {
+  margin-top: 10px;
+}
+
+.onb-step-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: onb-step;
+}
+
+.onb-step-list li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg);
+  counter-increment: onb-step;
+}
+
+.onb-step-list li::before {
+  content: counter(onb-step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--red-lesson);
+  color: var(--red-lesson-text);
+  font-weight: 700;
+}
+
+.onb-step-list small,
+.onb-examples small,
+.onb-conjugations small {
+  color: var(--muted);
+}
+
+.onb-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.onb-actions.is-row {
+  flex-direction: row;
+}
+
+.onb-primary,
+.onb-secondary {
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.onb-primary {
+  flex: 1;
+  background: var(--red-vivid);
+  color: #fff;
+  box-shadow: 0 8px 20px var(--shadow-red-soft);
+}
+
+.onb-primary:hover:not(:disabled) {
+  background: var(--red-vivid-hover);
+}
+
+.onb-primary:disabled {
+  background: var(--red-soft);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.onb-secondary {
+  background: var(--bg);
+  border-color: var(--red-soft);
+  color: var(--red-lesson-text);
+}
+
+.onb-secondary:hover {
+  background: var(--surface-soft);
+}
+
+.onb-record {
+  flex: none;
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.05rem;
+}
+
+.onb-record.is-recording {
+  background: var(--red-vivid-hover);
+  animation: onb-record-pulse 1.4s ease-in-out infinite;
+}
+
+.onb-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.onb-recording {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--red-soft);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--red-lesson-text);
+}
+
+.onb-recording.is-transcribing {
+  border-color: var(--panel-border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.onb-recording-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red-vivid);
+  animation: onb-blink 1s ease-in-out infinite;
+}
+
+.onb-recording-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.onb-recording-bars span {
+  width: 4px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--red-vivid);
+  transform-origin: center;
+  animation: onb-bars 0.9s ease-in-out infinite;
+}
+
+.onb-recording-bars span:nth-child(2) {
+  animation-delay: -0.6s;
+}
+
+.onb-recording-bars span:nth-child(3) {
+  animation-delay: -0.3s;
+}
+
+.onb-recording-bars span:nth-child(4) {
+  animation-delay: -0.75s;
+}
+
+.onb-recording-bars span:nth-child(5) {
+  animation-delay: -0.45s;
+}
+
+.onb-recording-time {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes onb-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes onb-bars {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes onb-record-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--shadow-red);
+  }
+  50% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.onb-primary:focus-visible,
+.onb-secondary:focus-visible,
+.onb-link:focus-visible {
+  outline: 3px solid var(--shadow-red);
+  outline-offset: 2px;
+}
+
+.onb-link {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.onb-step-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onb-progress-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.onb-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--red-lesson);
+  overflow: hidden;
+}
+
+.onb-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--red-vivid);
+  transition: width 0.3s ease;
+}
+
+.onb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: 0 10px 28px var(--shadow-black);
+}
+
+.onb-card p,
+.onb-card h3 {
+  margin: 0;
+}
+
+.onb-card h3 {
+  font-size: 1.05rem;
+}
+
+.onb-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.onb-card-header h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.onb-tense {
+  color: var(--green-italia);
+  font-weight: 700;
+}
+
+.onb-highlight {
+  color: var(--green-italia);
+}
+
+.onb-conjugations,
+.onb-examples {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onb-conjugations li,
+.onb-examples li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.onb-tip {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  line-height: 1.5;
+}
+
+.onb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onb-chips li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.92rem;
+}
+
+.onb-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.onb-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onb-msg {
+  max-width: 88%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.onb-msg.is-don {
+  align-self: flex-start;
+  border-top-left-radius: 4px;
+  background: var(--surface);
+}
+
+.onb-msg.is-user {
+  align-self: flex-end;
+  border-top-right-radius: 4px;
+  background: var(--red-lesson);
+}
+
+.onb-msg.is-typing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.onb-chat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.onb-chat-form textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 1px solid var(--red-soft);
+  border-radius: 18px;
+  font: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.onb-chat-form textarea:focus {
+  outline: 3px solid var(--shadow-red-soft);
+  border-color: var(--red-vivid);
+}
+
+.onb-error {
+  margin: 0;
+  color: var(--red-lesson-text);
+}
+
+.onb-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.onb-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-progress span {
+    transition: none;
+  }
+
+  .onb-record.is-recording,
+  .onb-recording-dot,
+  .onb-recording-bars span {
+    animation: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .onb-page {
+    padding: 40px 24px 56px;
+  }
+
+  .onb-page h1 {
+    font-size: 2.1rem;
+  }
+
+  .onb-centered .onb-actions {
+    flex-direction: row-reverse;
+    justify-content: center;
+  }
+
+  .onb-centered .onb-primary {
+    flex: none;
+    min-width: 200px;
+  }
+
+  .onb-card {
+    padding: 24px 22px;
+  }
+}

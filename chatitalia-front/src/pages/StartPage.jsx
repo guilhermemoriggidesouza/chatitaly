@@ -5,12 +5,13 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import { COMPANY } from '../data/company'
 import { TRIAL_DAYS } from '../data/plans'
 
-const AFTER_SIGNUP = '/rotina'
+const AFTER_SIGNUP = '/onboarding'
+const AFTER_LOGIN = '/rotina'
 
 function StartPage() {
   const { isLoaded, isSignedIn } = useAuth()
 
-  if (isSignedIn) return <Navigate to={AFTER_SIGNUP} replace />
+  if (isSignedIn) return <Navigate to={AFTER_LOGIN} replace />
 
   return (
     <div className="lp fn">
@@ -19,7 +20,7 @@ function StartPage() {
           <img src="/logo-yourlessonia.webp" alt="" aria-hidden="true" />
           <span>{COMPANY.brand}</span>
         </Link>
-        <Link to={`/sign-in?redirect=${AFTER_SIGNUP}`} className="fn-header-link">Entrar</Link>
+        <Link to={`/sign-in?redirect=${AFTER_LOGIN}`} className="fn-header-link">Entrar</Link>
       </header>
 
       <main>
@@ -42,7 +43,7 @@ function StartPage() {
               <SignUp
                 routing="path"
                 path="/comece"
-                signInUrl={`/sign-in?redirect=${AFTER_SIGNUP}`}
+                signInUrl={`/sign-in?redirect=${AFTER_LOGIN}`}
                 forceRedirectUrl={AFTER_SIGNUP}
               />
             ) : (

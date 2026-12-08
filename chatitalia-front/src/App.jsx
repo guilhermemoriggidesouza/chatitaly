@@ -22,6 +22,7 @@ const VerbCardPage = lazy(() => import('./pages/VerbCardPage'))
 const PlansPage = lazy(() => import('./pages/PlansPage'))
 const EnablePremiumPage = lazy(() => import('./pages/EnablePremiumPage'))
 const RoutinePage = lazy(() => import('./pages/RoutinePage'))
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 const CancelSubscriptionPage = lazy(() => import('./pages/CancelSubscriptionPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const SignUpPage = lazy(() => import('./pages/SignUpPage'))
@@ -89,6 +90,7 @@ function AppRoutes() {
               <Route path="/plans" element={<PlansPage />} />
               <Route path="/enable-premium" element={<EnablePremiumPage />} />
               <Route path="/rotina" element={<RoutinePage />} />
+              <Route path="/onboarding" element={<OnboardingPage />} />
               <Route path="/whatsapp" element={<Navigate to="/rotina?aba=configuracao" replace />} />
               <Route path="/cancel-subscription" element={<CancelSubscriptionPage />} />
             </Route>
@@ -144,17 +146,18 @@ function AppContent() {
   // Páginas de venda: têm o próprio cabeçalho, sem a navbar do app.
   const isLanding =
     ['/', '/don-no-whatsapp'].includes(location.pathname) || location.pathname.startsWith('/comece')
+  const showAppChrome = isSignedIn && !isLanding && location.pathname !== '/onboarding'
 
   return (
     <DonItaliano>
       <PushInvite>
-        {isSignedIn && !isLanding && (
+        {showAppChrome && (
           <div className="clarity-masked" data-clarity-mask="True">
             <Navbar />
           </div>
         )}
         <AppRoutes />
-        {isSignedIn && !isLanding && (
+        {showAppChrome && (
           <div className="clarity-masked" data-clarity-mask="True">
             <RoutinePlayer />
           </div>
