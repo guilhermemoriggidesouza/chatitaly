@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import LoadingSpinner from '../components/LoadingSpinner'
 import PremiumRequired from '../components/PremiumRequired'
+import LessonTutorial from '../components/LessonTutorial'
 import RoutineSettings from '../components/RoutineSettings'
-import { getRoutineStatus, startRoutine } from '../infra/httpClient'
+import { getRoutineStatus, markTutorialSeen, startRoutine } from '../infra/httpClient'
 import { useRoutineStore } from '../stores/routineStore'
 import { useUserStore } from '../stores/userStore'
 import { goToRoutineScreen } from '../services/routineNavigation'
@@ -138,6 +139,16 @@ export default function RoutinePage() {
   const [locked, setLocked] = useState(false)
   const [error, setError] = useState('')
   const lock = useCallback(() => setLocked(true), [])
+  const user = useUserStore((state) => state.user)
+  const setTutorialSeen = useUserStore((state) => state.setTutorialSeen)
+  const playerOpen = useRoutineStore((state) => state.playerOpen)
+  const tutorialOpen = Boolean(user.userId && user.premium && !user.tutorialSeen && !playerOpen && !locked)
+
+  const closeTutorial = () => {
+    if (user.tutorialSeen) return
+    setTutorialSeen()
+    markTutorialSeen(user.userId).catch(() => {})
+  }
 
   useEffect(() => {
     if (tab === SETTINGS_TAB) return undefined
@@ -188,6 +199,7 @@ export default function RoutinePage() {
 
   return (
     <main className="routine-page">
+      {tutorialOpen && <LessonTutorial onClose={closeTutorial} />}
       <header className="routine-header">
         <span className="lesson-badge">Assinantes</span>
         <h1>Rotina</h1>

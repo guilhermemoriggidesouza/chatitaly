@@ -40,6 +40,7 @@ function LessonTimePage() {
     return screen?.type === "lesson" ? screen.themeId : "";
   });
   const readingInRoutine = Boolean(routineThemeId);
+  const routinePlayerOpen = useRoutineStore((state) => state.playerOpen);
   const [error, setError] = useState(null);
   const contentRef = useRef(null);
   const [tutorialRequested, setTutorialRequested] = useState(false);
@@ -237,7 +238,7 @@ function LessonTimePage() {
   const tutorialOpen =
     lessons.length > 0 &&
     Boolean(selectedLesson) &&
-    (tutorialRequested || !user.tutorialSeen);
+    (tutorialRequested || (!user.tutorialSeen && !routinePlayerOpen));
 
   const closeTutorial = () => {
     setTutorialRequested(false);

@@ -137,7 +137,7 @@ function LessonTutorial({ onClose }) {
         <div className="tutorial-dim" aria-hidden="true" />
       )}
 
-      <section className={`tutorial-card ${step.target ? '' : 'is-centered'}`} ref={cardRef}>
+      <section className={`tutorial-card ${step.target && spot ? '' : 'is-centered'}`} ref={cardRef}>
         <span className="tutorial-count">
           {index + 1} de {STEPS.length}
         </span>
