@@ -407,7 +407,7 @@ function YourTimePage() {
           </section>
         )}
 
-        {!isTextMode && <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, alignItems: 'center' }}>
+        {!isTextMode && <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           {!isRequesting && !isTextMode &&
             <button
               type="button"
@@ -422,18 +422,6 @@ function YourTimePage() {
                   : 'Iniciar gravação'}
             </button>
           }
-
-          {isEditing && !isRecording && !isTranscribing && canSpeak() && (
-            <button
-              type="button"
-              className="record-button"
-              onClick={toggleListening}
-              disabled={isRequesting || !savedTranscript.trim()}
-              aria-label={isSpeaking ? 'Parar a pronúncia' : 'Ouvir a sua frase com a pronúncia em italiano'}
-            >
-              {isSpeaking ? 'Parar' : '🔊 Ouvir pronúncia'}
-            </button>
-          )}
 
           {isEditing && <button
             type="button"
@@ -478,7 +466,7 @@ function YourTimePage() {
             </button>
             </>
           ) : isEditing && !isRecording && !isTranscribing ? (
-            <>
+            <div className="transcript-edit-wrap">
               <textarea
                 className="transcript-edit"
                 value={savedTranscript}
@@ -488,7 +476,19 @@ function YourTimePage() {
                 aria-label="Edite sua fala antes de enviar"
                 placeholder="Edite sua fala antes de enviar..."
               />
-            </>
+              {canSpeak() && (
+                <button
+                  type="button"
+                  className={`transcript-listen ${isSpeaking ? 'is-speaking' : ''}`}
+                  onClick={toggleListening}
+                  disabled={isRequesting || !savedTranscript.trim()}
+                  aria-label={isSpeaking ? 'Parar a pronúncia' : 'Ouvir a pronúncia em italiano'}
+                  title={isSpeaking ? 'Parar' : 'Ouvir a pronúncia'}
+                >
+                  <span aria-hidden="true">{isSpeaking ? '■' : '🔊'}</span>
+                </button>
+              )}
+            </div>
           ) : isTranscribing ? (
             <p className="transcript-text"><LoadingSpinner size={18} /> Transcrevendo...</p>
           ) : (
