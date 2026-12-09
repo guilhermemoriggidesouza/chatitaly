@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { advanceRoutine, completeRoutine, getRoutineStatus } from '../infra/httpClient'
 import { readOpenRoutineDate, sentencesFor, useRoutineStore, VERB_SENTENCES_REQUIRED } from '../stores/routineStore'
 import { useUserStore } from '../stores/userStore'
-import { currentPlayableIndex, playableIndexes, ROUTINE_MEDALS, screenInfo } from '../services/routine'
+import { currentPlayableIndex, playableIndexes, ROUTINE_MEDALS, ROUTINE_TABS, routineTabFor, screenInfo } from '../services/routine'
 import { goToRoutineScreen } from '../services/routineNavigation'
 import LoadingSpinner from './LoadingSpinner'
 
@@ -75,6 +75,7 @@ function RoutineCelebration() {
 
 function RoutinePlayer() {
   const navigate = useNavigate()
+  const location = useLocation()
   const user = useUserStore((state) => state.user)
   const today = useRoutineStore((state) => state.today)
   const playerOpen = useRoutineStore((state) => state.playerOpen)
@@ -142,11 +143,19 @@ function RoutinePlayer() {
   const nextIndex = indexes.find((index) => index > current)
   const isLast = nextIndex === undefined
   const previousIndex = [...indexes].reverse().find((index) => index < current)
-  const info = screenInfo(today.screens[current], today)
+  const screenType = today.screens[current]?.type
+  const info = screenInfo(today.screens[current])
+  const tabs = ROUTINE_TABS[screenType] ?? []
+  const activeTab = routineTabFor(location)
   const sentencesSent = sentencesFor(verbSentences, today.date)
-  const needsSentences =
-    atFrontier && today.screens[current]?.type === 'verbsSpeaking' && sentencesSent < VERB_SENTENCES_REQUIRED
-  const needsLessonTalk = atFrontier && today.screens[current]?.type === 'lessonSpeaking' && lessonTalkDate !== today.date
+  const needsSentences = atFrontier && screenType === 'verbs' && sentencesSent < VERB_SENTENCES_REQUIRED
+  const needsLessonTalk = atFrontier && screenType === 'lesson' && lessonTalkDate !== today.date
+
+  const handleTab = (tab) =>
+    run(async () => {
+      if (tab === activeTab) return
+      await goToRoutineScreen({ plan: today, index: current, navigate, user, tab })
+    })
 
   const handleBack = () =>
     run(async () => {
@@ -180,6 +189,23 @@ function RoutinePlayer() {
     <>
       <RoutineCelebration />
       <section className="routine-player" ref={barRef} aria-label="Rotina em andamento">
+        {tabs.length > 0 && (
+          <div className="routine-tabs routine-player-tabs" role="tablist" aria-label={info.title}>
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                className={`routine-tab ${activeTab === tab.key ? 'is-active' : ''}`}
+                onClick={() => handleTab(tab.key)}
+                disabled={busy}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="routine-player-inner">
           <div className="routine-player-info">
             <span className="routine-player-step">{info.title}</span>
@@ -203,11 +229,11 @@ function RoutinePlayer() {
             </div>
             {needsSentences && (
               <small className="routine-player-hint">
-                Faça no mínimo {VERB_SENTENCES_REQUIRED} interações para seguir ({sentencesSent}/{VERB_SENTENCES_REQUIRED})
+                Na aba Digitação, faça no mínimo {VERB_SENTENCES_REQUIRED} interações para seguir ({sentencesSent}/{VERB_SENTENCES_REQUIRED})
               </small>
             )}
             {needsLessonTalk && (
-              <small className="routine-player-hint">Converse com o Don até concluir a lição para seguir</small>
+              <small className="routine-player-hint">Na aba Fala, converse com o Don até concluir a lição para seguir</small>
             )}
             {error && (
               <small className="routine-player-error" role="alert">

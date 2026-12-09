@@ -24,16 +24,80 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export const ROUTINE_STEP_TYPES: RoutineStepType[] = ['verbs', 'verbsSpeaking', 'lessonReading', 'lessonSpeaking', 'quiz'];
-export const IMPLEMENTED_STEP_TYPES: RoutineStepType[] = ['verbs', 'verbsSpeaking', 'lessonReading', 'lessonSpeaking'];
+export const ROUTINE_STEP_TYPES: RoutineStepType[] = ['verbs', 'lesson'];
 export const ROUTINE_MEDALS = [3, 7, 30];
 export const ROUTINE_MESSAGE = 'Hora da sua rotina com o Don! 🇮🇹';
 export const routineUrl = () => `${scheduleConfig.appUrl}/rotina`;
 
-export const DEFAULT_ROUTINE_STEPS: RoutineStep[] = ROUTINE_STEP_TYPES.map((type) => ({
-  type,
-  enabled: IMPLEMENTED_STEP_TYPES.includes(type),
-}));
+export const DEFAULT_ROUTINE_STEPS: RoutineStep[] = ROUTINE_STEP_TYPES.map((type) => ({ type, enabled: true }));
+
+const LEGACY_STEP_GROUP: Record<string, RoutineStepType> = {
+  verbs: 'verbs',
+  verbsSpeaking: 'verbs',
+  verbRegular: 'verbs',
+  verbIrregular: 'verbs',
+  lesson: 'lesson',
+  lessonReading: 'lesson',
+  lessonSpeaking: 'lesson',
+};
+
+const isCurrentSteps = (steps: any[] = []) =>
+  steps.length === ROUTINE_STEP_TYPES.length && steps.every((step) => ROUTINE_STEP_TYPES.includes(step?.type));
+
+const isCurrentPlan = (plan: any) => (plan?.screens ?? []).every((screen: any) => ROUTINE_STEP_TYPES.includes(screen?.type));
+
+function migrateSteps(steps: any[] = []): RoutineStep[] {
+  const result: RoutineStep[] = [];
+  for (const step of steps) {
+    const type = LEGACY_STEP_GROUP[step?.type];
+    if (!type) continue;
+    const existing = result.find((item) => item.type === type);
+    if (existing) existing.enabled = existing.enabled || Boolean(step.enabled);
+    else result.push({ type, enabled: Boolean(step.enabled) });
+  }
+  if (!result.some((step) => step.enabled)) return DEFAULT_ROUTINE_STEPS;
+  for (const type of ROUTINE_STEP_TYPES) {
+    if (!result.some((step) => step.type === type)) result.push({ type, enabled: false });
+  }
+  return result;
+}
+
+function migratePlan(plan: RoutinePlan): RoutinePlan {
+  const screens: RoutineScreen[] = [];
+  const mapped: number[] = [];
+  for (const screen of plan.screens as any[]) {
+    const type = LEGACY_STEP_GROUP[screen?.type];
+    let position = type ? screens.findIndex((item) => item.type === type) : -1;
+    if (type && position === -1) {
+      if (type === 'verbs') {
+        const verb = screen.verb ?? plan.verbs?.[0]?.infinitive;
+        if (verb) screens.push({ type, verb });
+      } else {
+        const { lessonId, lessonTitle, themeId, theme } = screen;
+        screens.push({ type, lessonId, lessonTitle, themeId, theme });
+      }
+      position = screens.length - 1;
+    }
+    mapped.push(position >= 0 ? position : Math.max(0, screens.length - 1));
+  }
+  const index = Math.min(mapped[plan.index ?? 0] ?? 0, Math.max(0, screens.length - 1));
+  return { ...plan, screens, index };
+}
+
+export async function migrateLegacyRoutine(user: any) {
+  const update: Record<string, any> = {};
+  if (user.routine && !isCurrentSteps(user.routine.steps)) {
+    user.routine = { ...user.routine, steps: migrateSteps(user.routine.steps) };
+    update.routine = user.routine;
+  }
+  if (user.routineToday && !isCurrentPlan(user.routineToday)) {
+    user.routineToday = migratePlan(user.routineToday);
+    update.routineToday = user.routineToday;
+  }
+  if (!Object.keys(update).length) return;
+  await mongoDb.updateOne('users', { userId: user.userId }, { $set: update });
+  logger.info({ userId: user.userId }, 'Rotina convertida para as etapas de verbo e lição');
+}
 
 export function defaultRoutine(user: any): Routine {
   return {
@@ -173,24 +237,15 @@ async function pickDailyVerbs(user: any): Promise<{ verbs: RoutineVerb[]; readVe
 
 export async function buildRoutinePlan(user: any, routine: Routine, dateKey: string) {
   const enabled = routine.steps.filter((step) => step.enabled).map((step) => step.type);
-  const needsVerbs = enabled.includes('verbs') || enabled.includes('verbsSpeaking');
-  const needsLesson = enabled.includes('lessonReading') || enabled.includes('lessonSpeaking');
-
-  const { verbs, readVerbs } = needsVerbs ? await pickDailyVerbs(user) : { verbs: [], readVerbs: undefined };
-  const lesson = needsLesson ? await nextLessonTheme(user) : null;
+  const { verbs, readVerbs } = enabled.includes('verbs') ? await pickDailyVerbs(user) : { verbs: [], readVerbs: undefined };
+  const lesson = enabled.includes('lesson') ? await nextLessonTheme(user) : null;
 
   const screens: RoutineScreen[] = [];
   for (const type of enabled) {
     if (type === 'verbs') {
-      for (const verb of verbs) {
-        screens.push({ type: verb.irregular ? 'verbIrregular' : 'verbRegular', verb: verb.infinitive });
-      }
-    } else if (type === 'verbsSpeaking') {
-      if (verbs.length) screens.push({ type: 'verbsSpeaking' });
-    } else if (type === 'lessonReading' || type === 'lessonSpeaking') {
-      if (lesson) screens.push({ type, ...lesson });
-    } else {
-      screens.push({ type });
+      for (const verb of verbs) screens.push({ type: 'verbs', verb: verb.infinitive });
+    } else if (lesson) {
+      screens.push({ type: 'lesson', ...lesson });
     }
   }
 

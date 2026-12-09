@@ -1,17 +1,24 @@
 import { startThemeConversation, startVerbPractice } from './conversation'
+import { ROUTINE_TABS } from './routine'
 
-export async function goToRoutineScreen({ plan, index, navigate, user }) {
+export async function goToRoutineScreen({ plan, index, navigate, user, tab }) {
   const screen = plan?.screens?.[index]
   if (!screen) return
-  if (screen.type === 'verbRegular' || screen.type === 'verbIrregular') {
+  const target = tab || ROUTINE_TABS[screen.type]?.[0]?.key
+  if (target === 'card') {
     navigate(`/verbs/card?verb=${encodeURIComponent(screen.verb)}`)
     return
   }
-  if (screen.type === 'lessonReading') {
+  if (target === 'typing') {
+    startVerbPractice({ user, verbs: plan.verbs })
+    navigate('/your-time?modo=texto')
+    return
+  }
+  if (target === 'reading') {
     navigate(`/lesson-time?lessonId=${encodeURIComponent(screen.lessonId)}&themeId=${encodeURIComponent(screen.themeId)}`)
     return
   }
-  if (screen.type === 'lessonSpeaking') {
+  if (target === 'speaking') {
     await startThemeConversation({
       user,
       lessonId: screen.lessonId,
@@ -20,10 +27,5 @@ export async function goToRoutineScreen({ plan, index, navigate, user }) {
       theme: screen.theme,
     })
     navigate('/your-time')
-    return
-  }
-  if (screen.type === 'verbsSpeaking') {
-    startVerbPractice({ user, verbs: plan.verbs })
-    navigate('/your-time?modo=texto')
   }
 }

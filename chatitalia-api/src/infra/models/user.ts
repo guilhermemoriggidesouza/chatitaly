@@ -58,7 +58,7 @@ export type User = {
     routineLastNotified?: string
 }
 
-export type RoutineStepType = 'verbs' | 'verbsSpeaking' | 'lessonReading' | 'lessonSpeaking' | 'quiz'
+export type RoutineStepType = 'verbs' | 'lesson'
 
 export type RoutineStep = {
     type: RoutineStepType,
@@ -73,7 +73,7 @@ export type Routine = {
     timezone: string
 }
 
-export type RoutineScreenType = 'verbRegular' | 'verbIrregular' | 'verbsSpeaking' | 'lessonReading' | 'lessonSpeaking' | 'quiz'
+export type RoutineScreenType = 'verbs' | 'lesson'
 
 export type RoutineScreen = {
     type: RoutineScreenType,

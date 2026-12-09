@@ -8,7 +8,7 @@ import {
   buildRoutinePlan,
   buildScoreboard,
   ensureRoutine,
-  IMPLEMENTED_STEP_TYPES,
+  migrateLegacyRoutine,
   ROUTINE_MEDALS,
   ROUTINE_STEP_TYPES,
   routineTimezone,
@@ -39,6 +39,7 @@ async function loadPremiumUser(req: Request, res: Response) {
     res.status(403).json({ error: 'premium required' });
     return null;
   }
+  await migrateLegacyRoutine(user);
   return user;
 }
 
@@ -48,7 +49,7 @@ function parseSteps(raw: any): RoutineStep[] | undefined {
   for (const item of raw) {
     const type = item?.type as RoutineStepType;
     if (!ROUTINE_STEP_TYPES.includes(type) || steps.some((step) => step.type === type)) return undefined;
-    steps.push({ type, enabled: IMPLEMENTED_STEP_TYPES.includes(type) && Boolean(item?.enabled) });
+    steps.push({ type, enabled: Boolean(item?.enabled) });
   }
   return steps;
 }

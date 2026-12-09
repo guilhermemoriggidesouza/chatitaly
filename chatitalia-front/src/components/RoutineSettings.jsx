@@ -219,20 +219,12 @@ export default function RoutineSettings({ onLocked }) {
             const info = ROUTINE_STEPS[step.type]
             if (!info) return null
             return (
-              <li key={step.type} className={`routine-step ${info.soon ? 'is-soon' : ''}`}>
+              <li key={step.type} className="routine-step">
                 <label className="routine-check">
-                  <input
-                    type="checkbox"
-                    checked={step.enabled}
-                    disabled={info.soon}
-                    onChange={() => toggleStep(step.type)}
-                  />
+                  <input type="checkbox" checked={step.enabled} onChange={() => toggleStep(step.type)} />
                   <span className="routine-check-box" aria-hidden="true" />
                   <span className="routine-check-text">
-                    <strong>
-                      {info.title}
-                      {info.soon && <span className="routine-soon">Em breve</span>}
-                    </strong>
+                    <strong>{info.title}</strong>
                     <small>{info.description}</small>
                   </span>
                 </label>

@@ -190,7 +190,8 @@ function YourTimePage() {
         ? routineState.today?.screens?.[routineState.viewIndex ?? routineState.today?.index]
         : null
       if (
-        routineScreen?.type === 'lessonSpeaking' &&
+        routineScreen?.type === 'lesson' &&
+        !isTextMode &&
         ['theme_completed', 'lesson_completed'].includes(response.plannerLogic)
       ) {
         routineState.markLessonTalkDone(routineState.today.date)

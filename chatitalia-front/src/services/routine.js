@@ -1,12 +1,20 @@
 export const ROUTINE_STEPS = {
-  verbs: { title: 'Verbo do dia', description: 'Um cartão de verbo por dia, alternando entre regular e irregular.' },
-  verbsSpeaking: { title: 'Escrita: prática dos verbos', description: 'Escreva frases com os verbos do dia e o Don corrige.' },
-  lessonReading: { title: 'Leitura da lição', description: 'Leia a sua próxima lição no capítulo.' },
-  lessonSpeaking: { title: 'Fala: prática da lição', description: 'Converse com o Don sobre essa lição.' },
-  quiz: { title: 'Quiz da lição', description: 'Perguntas rápidas sobre a lição.', soon: true },
+  verbs: { title: 'Verbo do dia', description: 'O cartão do verbo e a prática escrita com o Don.' },
+  lesson: { title: 'Lição', description: 'A leitura da sua próxima lição e a conversa com o Don.' },
 }
 
-export const IMPLEMENTED_SCREENS = ['verbRegular', 'verbIrregular', 'verbsSpeaking', 'lessonReading', 'lessonSpeaking']
+export const ROUTINE_TABS = {
+  verbs: [
+    { key: 'card', label: 'Verbo' },
+    { key: 'typing', label: 'Digitação' },
+  ],
+  lesson: [
+    { key: 'reading', label: 'Lição' },
+    { key: 'speaking', label: 'Fala' },
+  ],
+}
+
+export const IMPLEMENTED_SCREENS = ['verbs', 'lesson']
 
 export const ROUTINE_MEDALS = {
   3: { icon: '🥉', title: '3 dias seguidos' },
@@ -14,23 +22,18 @@ export const ROUTINE_MEDALS = {
   30: { icon: '🥇', title: '30 dias seguidos' },
 }
 
-const verbNames = (plan) => (plan?.verbs || []).map((verb) => verb.infinitive).join(' e ')
+export const screenInfo = (screen) =>
+  screen?.type === 'lesson'
+    ? { title: 'Lição', detail: screen.theme }
+    : { title: 'Verbo do dia', detail: screen?.verb }
 
-export const screenInfo = (screen, plan) => {
-  switch (screen?.type) {
-    case 'verbRegular':
-      return { title: 'Verbo regular', detail: screen.verb }
-    case 'verbIrregular':
-      return { title: 'Verbo irregular', detail: screen.verb }
-    case 'verbsSpeaking':
-      return { title: 'Escrita: prática dos verbos', detail: verbNames(plan) }
-    case 'lessonReading':
-      return { title: 'Leitura da lição', detail: screen.theme }
-    case 'lessonSpeaking':
-      return { title: 'Fala: prática da lição', detail: screen.theme }
-    default:
-      return { title: 'Quiz da lição', detail: 'Em breve' }
+export const routineTabFor = (location) => {
+  if (location.pathname === '/verbs/card') return 'card'
+  if (location.pathname === '/lesson-time') return 'reading'
+  if (location.pathname === '/your-time') {
+    return new URLSearchParams(location.search).get('modo') === 'texto' ? 'typing' : 'speaking'
   }
+  return ''
 }
 
 export const playableIndexes = (plan) =>
