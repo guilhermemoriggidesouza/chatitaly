@@ -14,6 +14,7 @@ import { useAchievementStore } from '../stores/achievementStore'
 import { sentencesFor, useRoutineStore, VERB_SENTENCES_REQUIRED } from '../stores/routineStore'
 import { toVerbPractice } from '../services/conversation'
 import { finishRoutineScreen } from '../services/routineNavigation'
+import { canSpeak, speakItalian, stopSpeaking } from '../services/speech'
 
 const bars = [26, 60, 18, 82, 36, 94, 44, 66, 24, 88, 52, 70, 28, 78, 40, 58]
 
@@ -36,6 +37,7 @@ function YourTimePage() {
   const [pulseHeights, setPulseHeights] = useState(bars)
   const [lessonProgress, setLessonProgress] = useState(null)
   const [textReply, setTextReply] = useState('')
+  const [isSpeaking, setIsSpeaking] = useState(false)
   const routineToday = useRoutineStore((state) => state.today)
   const verbSentences = useRoutineStore((state) => state.verbSentences)
   const routineTalkThemeId = useRoutineStore((state) => {
@@ -90,8 +92,25 @@ function YourTimePage() {
     loadLessonProgress(currentLessonId)
   }, [currentLessonId])
 
+  useEffect(() => stopSpeaking, [])
+
+  const stopListening = () => {
+    stopSpeaking()
+    setIsSpeaking(false)
+  }
+
+  const toggleListening = () => {
+    if (isSpeaking) {
+      stopListening()
+      return
+    }
+    setIsSpeaking(true)
+    speakItalian(savedTranscript, () => setIsSpeaking(false))
+  }
+
   const startRecording = async () => {
     if (isRecording || isTranscribing) return
+    stopListening()
     try {
       await audioRecorder.start()
       setIsEditing(false)
@@ -171,6 +190,7 @@ function YourTimePage() {
       },
     ]
 
+    stopListening()
     pushUserMessage(newMessage)
 
     try {
@@ -387,7 +407,7 @@ function YourTimePage() {
           </section>
         )}
 
-        {!isTextMode && <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        {!isTextMode && <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, alignItems: 'center' }}>
           {!isRequesting && !isTextMode &&
             <button
               type="button"
@@ -402,6 +422,18 @@ function YourTimePage() {
                   : 'Iniciar gravação'}
             </button>
           }
+
+          {isEditing && !isRecording && !isTranscribing && canSpeak() && (
+            <button
+              type="button"
+              className="record-button"
+              onClick={toggleListening}
+              disabled={isRequesting || !savedTranscript.trim()}
+              aria-label={isSpeaking ? 'Parar a pronúncia' : 'Ouvir a sua frase com a pronúncia em italiano'}
+            >
+              {isSpeaking ? 'Parar' : '🔊 Ouvir pronúncia'}
+            </button>
+          )}
 
           {isEditing && <button
             type="button"
