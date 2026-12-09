@@ -223,9 +223,6 @@ function RoutinePlayer() {
               >
                 <span style={{ width: `${indexes.length ? (position / indexes.length) * 100 : 0}%` }} />
               </div>
-              <small>
-                {position} de {indexes.length}
-              </small>
             </div>
             {needsSentences && (
               <small className="routine-player-hint">

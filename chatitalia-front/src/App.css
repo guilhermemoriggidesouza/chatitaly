@@ -6798,13 +6798,6 @@ body:has(.fn-sticky-cta) .cookie-consent {
   transition: width 0.3s ease;
 }
 
-.routine-player-progress small {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .routine-player-hint {
   color: var(--muted);
   font-size: 0.75rem;
