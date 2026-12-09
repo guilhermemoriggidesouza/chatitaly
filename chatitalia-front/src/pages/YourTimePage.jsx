@@ -186,7 +186,9 @@ function YourTimePage() {
         contextChatStore.context.lessonId || response.current?.lessonId
 
       const routineState = useRoutineStore.getState()
-      const routineScreen = routineState.playerOpen ? routineState.today?.screens?.[routineState.today?.index] : null
+      const routineScreen = routineState.playerOpen
+        ? routineState.today?.screens?.[routineState.viewIndex ?? routineState.today?.index]
+        : null
       if (
         routineScreen?.type === 'lessonSpeaking' &&
         ['theme_completed', 'lesson_completed'].includes(response.plannerLogic)

@@ -80,6 +80,7 @@ function RoutinePlayer() {
   const playerOpen = useRoutineStore((state) => state.playerOpen)
   const verbSentences = useRoutineStore((state) => state.verbSentences)
   const lessonTalkDate = useRoutineStore((state) => state.lessonTalkDate)
+  const viewIndex = useRoutineStore((state) => state.viewIndex)
   const barRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -134,22 +135,24 @@ function RoutinePlayer() {
   if (!playerOpen || !today) return <RoutineCelebration />
 
   const indexes = playableIndexes(today)
-  const current = currentPlayableIndex(today)
+  const reached = currentPlayableIndex(today)
+  const current = indexes.includes(viewIndex) && viewIndex < reached ? viewIndex : reached
+  const atFrontier = current === reached
   const position = indexes.indexOf(current) + 1
   const nextIndex = indexes.find((index) => index > current)
   const isLast = nextIndex === undefined
   const previousIndex = [...indexes].reverse().find((index) => index < current)
   const info = screenInfo(today.screens[current], today)
   const sentencesSent = sentencesFor(verbSentences, today.date)
-  const needsSentences = today.screens[current]?.type === 'verbsSpeaking' && sentencesSent < VERB_SENTENCES_REQUIRED
-  const needsLessonTalk = today.screens[current]?.type === 'lessonSpeaking' && lessonTalkDate !== today.date
+  const needsSentences =
+    atFrontier && today.screens[current]?.type === 'verbsSpeaking' && sentencesSent < VERB_SENTENCES_REQUIRED
+  const needsLessonTalk = atFrontier && today.screens[current]?.type === 'lessonSpeaking' && lessonTalkDate !== today.date
 
   const handleBack = () =>
     run(async () => {
       if (previousIndex === undefined) return
-      const data = await advanceRoutine(previousIndex)
-      await goToRoutineScreen({ plan: data.today, index: previousIndex, navigate, user })
-      useRoutineStore.getState().setStatus({ today: data.today })
+      useRoutineStore.getState().setViewIndex(previousIndex)
+      await goToRoutineScreen({ plan: today, index: previousIndex, navigate, user })
     })
 
   const handleNext = () =>
@@ -162,9 +165,15 @@ function RoutinePlayer() {
         store.celebrate({ streak: data.scoreboard?.streak ?? 0, newMedal: data.newMedal })
         return
       }
+      if (nextIndex <= reached) {
+        store.setViewIndex(nextIndex === reached ? null : nextIndex)
+        await goToRoutineScreen({ plan: today, index: nextIndex, navigate, user })
+        return
+      }
       const data = await advanceRoutine(nextIndex)
-      await goToRoutineScreen({ plan: data.today, index: nextIndex, navigate, user })
       store.setStatus({ today: data.today })
+      store.setViewIndex(null)
+      await goToRoutineScreen({ plan: data.today, index: nextIndex, navigate, user })
     })
 
   return (
@@ -216,17 +225,13 @@ function RoutinePlayer() {
             ‹
           </button>
           <button type="button" className="routine-player-next" onClick={handleNext} disabled={busy || needsSentences || needsLessonTalk}>
-            {busy ? <LoadingSpinner size={18} color="currentColor" /> : 'Concluir'}
+            {busy ? <LoadingSpinner size={18} color="currentColor" /> : isLast ? 'Concluir' : 'Avançar'}
           </button>
           <button
             type="button"
             className="routine-player-close"
             onClick={() => {
-              const store = useRoutineStore.getState()
-              store.closePlayer()
-              store.resetVerbSentences()
-              if (store.today) store.setStatus({ today: { ...store.today, index: 0 } })
-              advanceRoutine(0).catch(() => {})
+              useRoutineStore.getState().closePlayer()
               navigate('/rotina')
             }}
             aria-label="Sair da rotina"

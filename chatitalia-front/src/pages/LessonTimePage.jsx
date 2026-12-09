@@ -31,7 +31,7 @@ function LessonTimePage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const routineThemeId = useRoutineStore((state) => {
-    const screen = state.playerOpen ? state.today?.screens?.[state.today?.index] : null
+    const screen = state.playerOpen ? state.today?.screens?.[state.viewIndex ?? state.today?.index] : null
     return screen?.type === 'lessonReading' ? screen.themeId : ''
   })
   const readingInRoutine = Boolean(routineThemeId)

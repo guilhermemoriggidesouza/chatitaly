@@ -62,6 +62,7 @@ export const useRoutineStore = create((set) => ({
   today: null,
   scoreboard: null,
   playerOpen: false,
+  viewIndex: null,
   celebration: null,
   verbSentences: readSentences(),
   lessonTalkDate: readLessonTalk(),
@@ -75,12 +76,6 @@ export const useRoutineStore = create((set) => ({
       writeSentences(verbSentences)
       return { verbSentences }
     }),
-  resetVerbSentences: () => {
-    const verbSentences = { date: '', count: 0 }
-    writeSentences(verbSentences)
-    writeLessonTalk('')
-    set({ verbSentences, lessonTalkDate: '' })
-  },
   setStatus: ({ today, scoreboard }) =>
     set((state) => ({
       today: today === undefined ? state.today : today,
@@ -88,12 +83,13 @@ export const useRoutineStore = create((set) => ({
     })),
   openPlayer: (today) => {
     writeOpenRoutineDate(today?.date)
-    set({ today, playerOpen: true })
+    set({ today, playerOpen: true, viewIndex: null })
   },
   closePlayer: () => {
     writeOpenRoutineDate('')
-    set({ playerOpen: false })
+    set({ playerOpen: false, viewIndex: null })
   },
+  setViewIndex: (viewIndex) => set({ viewIndex }),
   celebrate: (celebration) => set({ celebration }),
   clearCelebration: () => set({ celebration: null }),
 }))

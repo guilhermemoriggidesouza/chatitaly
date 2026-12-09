@@ -185,9 +185,9 @@ router.post('/today/advance', requireAuth(), async (req: Request, res: Response)
   await mongoDb.updateOne(
     'users',
     { userId: user.userId, 'routineToday.date': dateKey },
-    { $set: { 'routineToday.index': index } },
+    { $max: { 'routineToday.index': index } },
   );
-  res.json({ today: { ...plan, index } });
+  res.json({ today: { ...plan, index: Math.max(plan.index ?? 0, index) } });
 });
 
 router.post('/today/complete', requireAuth(), async (req: Request, res: Response) => {
