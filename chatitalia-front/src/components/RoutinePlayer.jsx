@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { advanceRoutine, completeRoutine, getRoutineStatus } from '../infra/httpClient'
+import { getRoutineStatus } from '../infra/httpClient'
 import { readOpenRoutineDate, sentencesFor, useRoutineStore, VERB_SENTENCES_REQUIRED } from '../stores/routineStore'
 import { useUserStore } from '../stores/userStore'
 import { currentPlayableIndex, playableIndexes, ROUTINE_MEDALS, ROUTINE_TABS, routineTabFor, screenInfo } from '../services/routine'
-import { goToRoutineScreen } from '../services/routineNavigation'
+import { finishRoutineScreen, goToRoutineScreen } from '../services/routineNavigation'
 import LoadingSpinner from './LoadingSpinner'
 
 const CONFETTI = Array.from({ length: 36 }, (_, index) => ({
@@ -166,23 +166,12 @@ function RoutinePlayer() {
 
   const handleNext = () =>
     run(async () => {
-      const store = useRoutineStore.getState()
-      if (isLast) {
-        const data = await completeRoutine()
-        store.setStatus({ today: data.today, scoreboard: data.scoreboard })
-        store.closePlayer()
-        store.celebrate({ streak: data.scoreboard?.streak ?? 0, newMedal: data.newMedal })
-        return
-      }
-      if (nextIndex <= reached) {
-        store.setViewIndex(nextIndex === reached ? null : nextIndex)
+      if (!isLast && nextIndex <= reached) {
+        useRoutineStore.getState().setViewIndex(nextIndex === reached ? null : nextIndex)
         await goToRoutineScreen({ plan: today, index: nextIndex, navigate, user })
         return
       }
-      const data = await advanceRoutine(nextIndex)
-      store.setStatus({ today: data.today })
-      store.setViewIndex(null)
-      await goToRoutineScreen({ plan: data.today, index: nextIndex, navigate, user })
+      await finishRoutineScreen({ index: current, navigate, user })
     })
 
   return (

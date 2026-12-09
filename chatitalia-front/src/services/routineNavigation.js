@@ -1,5 +1,7 @@
+import { advanceRoutine, completeRoutine } from '../infra/httpClient'
+import { useRoutineStore } from '../stores/routineStore'
 import { startThemeConversation, startVerbPractice } from './conversation'
-import { ROUTINE_TABS } from './routine'
+import { playableIndexes, ROUTINE_TABS } from './routine'
 
 export async function goToRoutineScreen({ plan, index, navigate, user, tab }) {
   const screen = plan?.screens?.[index]
@@ -28,4 +30,20 @@ export async function goToRoutineScreen({ plan, index, navigate, user, tab }) {
     })
     navigate('/your-time')
   }
+}
+
+export async function finishRoutineScreen({ index, navigate, user }) {
+  const store = useRoutineStore.getState()
+  const nextIndex = playableIndexes(store.today).find((item) => item > index)
+  if (nextIndex === undefined) {
+    const data = await completeRoutine()
+    store.setStatus({ today: data.today, scoreboard: data.scoreboard })
+    store.closePlayer()
+    store.celebrate({ streak: data.scoreboard?.streak ?? 0, newMedal: data.newMedal })
+    return
+  }
+  const data = await advanceRoutine(nextIndex)
+  store.setStatus({ today: data.today })
+  store.setViewIndex(null)
+  await goToRoutineScreen({ plan: data.today, index: nextIndex, navigate, user })
 }

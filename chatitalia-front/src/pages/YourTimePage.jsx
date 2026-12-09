@@ -13,6 +13,7 @@ import { useContextChatStore } from '../stores/contextChatStore'
 import { useAchievementStore } from '../stores/achievementStore'
 import { sentencesFor, useRoutineStore, VERB_SENTENCES_REQUIRED } from '../stores/routineStore'
 import { toVerbPractice } from '../services/conversation'
+import { finishRoutineScreen } from '../services/routineNavigation'
 
 const bars = [26, 60, 18, 82, 36, 94, 44, 66, 24, 88, 52, 70, 28, 78, 40, 58]
 
@@ -37,6 +38,10 @@ function YourTimePage() {
   const [textReply, setTextReply] = useState('')
   const routineToday = useRoutineStore((state) => state.today)
   const verbSentences = useRoutineStore((state) => state.verbSentences)
+  const routineTalkThemeId = useRoutineStore((state) => {
+    const screen = state.playerOpen ? state.today?.screens?.[state.viewIndex ?? state.today?.index] : null
+    return screen?.type === 'lesson' && !isTextMode ? screen.themeId : ''
+  })
   const sentencesSent = routineToday?.date ? sentencesFor(verbSentences, routineToday.date) : 0
   const contextChatStore = useContextChatStore()
   const currentLessonId = contextChatStore.context.lessonId
@@ -186,15 +191,21 @@ function YourTimePage() {
         contextChatStore.context.lessonId || response.current?.lessonId
 
       const routineState = useRoutineStore.getState()
-      const routineScreen = routineState.playerOpen
-        ? routineState.today?.screens?.[routineState.viewIndex ?? routineState.today?.index]
-        : null
+      const routineIndex = routineState.playerOpen ? routineState.viewIndex ?? routineState.today?.index : null
+      const routineScreen = routineIndex == null ? null : routineState.today?.screens?.[routineIndex]
       if (
         routineScreen?.type === 'lesson' &&
         !isTextMode &&
         ['theme_completed', 'lesson_completed'].includes(response.plannerLogic)
       ) {
         routineState.markLessonTalkDone(routineState.today.date)
+        clearMessages()
+        try {
+          await finishRoutineScreen({ index: routineIndex, navigate, user })
+        } catch {
+          setStatus('Lição concluída! Toque em Avançar ou Concluir na barra da rotina.')
+        }
+        return
       }
 
       // Só redireciona para a tela de lições se REALMENTE havia uma lição em
@@ -305,6 +316,7 @@ function YourTimePage() {
             </div>
             <ol className="lesson-themes-list">
               {(lessonProgress.themes || []).map((theme, index) => {
+                if (routineTalkThemeId && theme.themeId !== routineTalkThemeId) return null
                 const isDone = (lessonProgress.themesDone || []).some((item) => item.themeId === theme.themeId)
                 const isCurrent = theme.themeId === contextChatStore.context.themeId
                 return (
