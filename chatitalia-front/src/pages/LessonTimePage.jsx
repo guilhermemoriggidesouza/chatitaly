@@ -4,11 +4,9 @@ import { useRoutineStore } from "../stores/routineStore";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
-  getBooks,
   getLesson,
   getUserLessons,
   resetLesson,
-  switchUserBook,
   markTutorialSeen,
 } from "../infra/httpClient";
 import { useMessageStore } from "../stores/messageStore";
@@ -32,9 +30,6 @@ function LessonTimePage() {
   const [showSummary, setShowSummary] = useState(false);
   const [isResettingLesson, setIsResettingLesson] = useState(false);
   const [loadingContentId, setLoadingContentId] = useState(null);
-  const [books, setBooks] = useState([]);
-  const [lessonsBookId, setLessonsBookId] = useState(null);
-  const [switchingBookId, setSwitchingBookId] = useState(null);
   const user = useUserStore((state) => state.user);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -79,10 +74,9 @@ function LessonTimePage() {
     }
   };
 
-  // Enquanto uma lição está iniciando / sendo refeita / trocando de livro,
+  // Enquanto uma lição está iniciando / sendo refeita,
   // a navegação pela lista de lições fica bloqueada.
-  const busy =
-    isStartingLesson || isResettingLesson || Boolean(switchingBookId);
+  const busy = isStartingLesson || isResettingLesson;
 
   const selectLesson = (lessonId) => {
     if (busy) return;
@@ -111,25 +105,6 @@ function LessonTimePage() {
       lessons.find((lesson) => lesson.lessonId === selectedLessonId) || null,
     [lessons, selectedLessonId],
   );
-
-  const switchBook = async (book) => {
-    // Já é o livro atual, ou não há usuário, ou já está trocando: ignora.
-    if (!user?.userId || switchingBookId || book.bookId === lessonsBookId)
-      return;
-
-    // O progresso de cada nível fica salvo: dá pra trocar e voltar sem perder nada.
-    try {
-      setSwitchingBookId(book.bookId);
-      setError(null);
-      await switchUserBook(user.userId, book.bookId);
-      setSelectedLessonId(null);
-      await loadLessons();
-    } catch (switchError) {
-      setError(switchError.message || "Não foi possível trocar de livro.");
-    } finally {
-      setSwitchingBookId(null);
-    }
-  };
 
   const nextThemeId = selectedLesson
     ? (selectedLesson.themesRemaining?.[0] || selectedLesson.themes?.[0])
@@ -178,7 +153,6 @@ function LessonTimePage() {
     try {
       const response = await getUserLessons();
       const nextLessons = response.lessons || [];
-      setLessonsBookId(response.bookId || null);
 
       // `?lessonId=...` (ex.: vindo de uma lição recém concluída) tem prioridade na seleção.
       const paramLessonId = searchParams.get("lessonId");
@@ -226,7 +200,7 @@ function LessonTimePage() {
   useEffect(() => {
     // Carrega assim que o usuário estiver disponível (traz o progresso: considerações finais).
     if (user?.userId) loadLessons();
-  }, [user?.userId]);
+  }, [user?.userId, user?.bookId]);
 
   const paramThemeId = searchParams.get("themeId");
   useEffect(() => {
@@ -260,17 +234,8 @@ function LessonTimePage() {
     return () => clearTimeout(timer);
   }, [paramThemeId, loading, lessons, setSearchParams]);
 
-  useEffect(() => {
-    // Livros disponíveis para os botões de nível (sempre até 3).
-    if (!user?.userId) return;
-    getBooks()
-      .then((data) => setBooks(data.books || []))
-      .catch(() => setBooks([]));
-  }, [user?.userId]);
-
   const tutorialOpen =
     lessons.length > 0 &&
-    books.length > 0 &&
     Boolean(selectedLesson) &&
     (tutorialRequested || !user.tutorialSeen);
 
@@ -330,34 +295,6 @@ function LessonTimePage() {
             >
               Como funciona
             </button>
-
-            {books.length > 0 && (
-              <div
-                className="lesson-level-filter"
-                role="group"
-                aria-label="Trocar de livro por nível"
-              >
-                <span className="lesson-level-filter-label">Níveis</span>
-                <div className="lesson-level-buttons">
-                  {books.map((book) => {
-                    const isCurrent = book.bookId === lessonsBookId;
-                    const isSwitching = switchingBookId === book.bookId;
-                    return (
-                      <button
-                        type="button"
-                        key={book.bookId}
-                        className={`lesson-level-button ${isCurrent ? "is-active" : ""}`}
-                        onClick={() => switchBook(book)}
-                        disabled={isCurrent || busy}
-                        aria-pressed={isCurrent}
-                      >
-                        {isSwitching ? "Trocando..." : book.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="lesson-list" aria-live="polite">

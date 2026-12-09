@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { useClerk } from '@clerk/react'
 import { useUserStore } from '../stores/userStore'
 import { COMPANY } from '../data/company'
+import ProfileMenu from './ProfileMenu'
 
 const NAV_LINKS = [
   { to: '/rotina', label: 'Rotina', premium: true },
   { to: '/lesson-time', label: 'Capítulos' },
   { to: '/your-time', label: 'Seu momento' },
   { to: '/verbs', label: 'Verbos', premium: true },
-  // Só aparece pra quem assina.
-  { to: '/cancel-subscription', label: 'Cancelar assinatura', onlyPremium: true }]
+]
 
 // Cadeado ao lado dos recursos de assinante, pra quem ainda não assina.
 function LockIcon() {
@@ -24,10 +23,8 @@ function LockIcon() {
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
-  const { signOut } = useClerk()
   const isPremium = useUserStore((state) => state.user.premium)
 
-  const links = NAV_LINKS.filter((link) => !link.onlyPremium || isPremium)
   const closeMenu = () => setIsOpen(false)
 
   // Trava o scroll do body enquanto o drawer mobile estiver aberto.
@@ -48,7 +45,7 @@ function Navbar() {
           </NavLink>
 
           <nav className="navbar-links" aria-label="Navegação principal">
-            {links.map((link) => (
+            {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -58,31 +55,27 @@ function Navbar() {
                 {link.premium && !isPremium && <LockIcon />}
               </NavLink>
             ))}
-            <button
-              type="button"
-              className="navbar-signout"
-              onClick={() => signOut()}
-            >
-              Sair
-            </button>
           </nav>
 
-          <button
-            type="button"
-            className="navbar-toggle"
-            aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={isOpen}
-            onClick={() => setIsOpen((open) => !open)}
-          >
-            <span className={`navbar-toggle-bar ${isOpen ? 'is-open' : ''}`} />
-            <span className={`navbar-toggle-bar ${isOpen ? 'is-open' : ''}`} />
-            <span className={`navbar-toggle-bar ${isOpen ? 'is-open' : ''}`} />
-          </button>
+          <div className="navbar-actions">
+            <ProfileMenu onOpen={closeMenu} />
+            <button
+              type="button"
+              className="navbar-toggle"
+              aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={isOpen}
+              onClick={() => setIsOpen((open) => !open)}
+            >
+              <span className={`navbar-toggle-bar ${isOpen ? 'is-open' : ''}`} />
+              <span className={`navbar-toggle-bar ${isOpen ? 'is-open' : ''}`} />
+              <span className={`navbar-toggle-bar ${isOpen ? 'is-open' : ''}`} />
+            </button>
+          </div>
         </div>
 
         <div className={`navbar-drawer ${isOpen ? 'is-open' : ''}`}>
           <nav className="navbar-drawer-links" aria-label="Navegação móvel">
-            {links.map((link) => (
+            {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -93,16 +86,6 @@ function Navbar() {
                 {link.premium && !isPremium && <LockIcon />}
               </NavLink>
             ))}
-            <button
-              type="button"
-              className="navbar-drawer-signout"
-              onClick={() => {
-                closeMenu()
-                signOut()
-              }}
-            >
-              Sair
-            </button>
           </nav>
         </div>
       </header>

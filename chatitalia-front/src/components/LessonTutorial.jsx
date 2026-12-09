@@ -25,9 +25,14 @@ const STEPS = [
     ),
   },
   {
-    target: '.lesson-level-buttons',
+    target: '.navbar-profile',
     title: 'Os níveis',
-    body: <p>Escolha o seu nível aqui. Pode trocar quando quiser: o progresso de cada um fica salvo.</p>,
+    body: (
+      <p>
+        Troque o seu nível no seu perfil, no ícone com a sua foto no topo. Pode trocar quando quiser: o progresso de
+        cada um fica salvo.
+      </p>
+    ),
   },
   {
     target: '.lesson-list',
