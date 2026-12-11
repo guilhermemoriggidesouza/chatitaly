@@ -13,7 +13,7 @@ import { useContextChatStore } from '../stores/contextChatStore'
 import { useAchievementStore } from '../stores/achievementStore'
 import { sentencesFor, useRoutineStore, VERB_SENTENCES_REQUIRED } from '../stores/routineStore'
 import { toVerbPractice } from '../services/conversation'
-import { finishRoutineScreen } from '../services/routineNavigation'
+import { completeRoutineNow, finishRoutineScreen, isLastRoutineScreen } from '../services/routineNavigation'
 import { canSpeak, speakItalian, stopSpeaking } from '../services/speech'
 
 const bars = [26, 60, 18, 82, 36, 94, 44, 66, 24, 88, 52, 70, 28, 78, 40, 58]
@@ -248,7 +248,17 @@ function YourTimePage() {
       })
       if (isTextMode) {
         setTextReply(messageStr)
-        if (routineToday?.date) useRoutineStore.getState().countVerbSentence(routineToday.date)
+        if (routineToday?.date) {
+          routineState.countVerbSentence(routineToday.date)
+          const sent = sentencesFor(useRoutineStore.getState().verbSentences, routineToday.date)
+          if (
+            routineScreen?.type === 'verbs' &&
+            sent >= VERB_SENTENCES_REQUIRED &&
+            isLastRoutineScreen(routineState.today, routineIndex)
+          ) {
+            completeRoutineNow().catch(() => {})
+          }
+        }
       } else {
         donStore.triggerDon({
           toListen: messageStr,

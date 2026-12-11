@@ -213,6 +213,9 @@ function RoutinePlayer() {
                 <span style={{ width: `${indexes.length ? (position / indexes.length) * 100 : 0}%` }} />
               </div>
             </div>
+            {today.completedAt && (
+              <small className="routine-player-hint">Rotina de hoje registrada ✓ Toque em Concluir para comemorar</small>
+            )}
             {needsSentences && (
               <small className="routine-player-hint">
                 Na aba Digitação, faça no mínimo {VERB_SENTENCES_REQUIRED} interações para seguir ({sentencesSent}/{VERB_SENTENCES_REQUIRED})

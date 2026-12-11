@@ -64,6 +64,7 @@ export const useRoutineStore = create((set) => ({
   playerOpen: false,
   viewIndex: null,
   celebration: null,
+  completion: null,
   verbSentences: readSentences(),
   lessonTalkDate: readLessonTalk(),
   markLessonTalkDone: (date) => {
@@ -90,6 +91,7 @@ export const useRoutineStore = create((set) => ({
     set({ playerOpen: false, viewIndex: null })
   },
   setViewIndex: (viewIndex) => set({ viewIndex }),
+  setCompletion: (completion) => set({ completion }),
   celebrate: (celebration) => set({ celebration }),
   clearCelebration: () => set({ celebration: null }),
 }))
